@@ -6,10 +6,14 @@
 // 列表里组织列退化显示为「组织已删除」，避免误删组织导致账号凭空消失。
 
 import { getOrgs, findOrg } from './orgStore.js'
+import { getCreatedAccounts } from './accountData.js'
 
 const STORAGE_KEY = 'tosslib_mirror_accounts'
 // 版本 1：初始种子（首次访问自动落库）
-const SEED_VERSION = 1
+// 版本 2：去掉「账号名称」，改为以登录账号标识；新增创建人（createdBy）字段
+// 版本 3：种子的备注与创建人补齐为真实感数据（不再出现空备注 / 空创建人）
+// 版本 4：创建人改取平台账号的用户名（与「账号管理」一致），旧数据需重建才能生效
+const SEED_VERSION = 4
 
 /** 账号状态 */
 export const MIRROR_ACCOUNT_STATUS = {
@@ -45,14 +49,23 @@ function buildSeed() {
   const pick = (i) => (orgs[i % orgs.length] || {}).id || ''
   const packs = ['lodash', 'spring-core', 'fastjson', 'requests', 'echarts', 'mybatis', 'guava', 'axios']
   const users = ['张牧之', '李慕白', '王砚秋', '陈望舒', '周清让', '吴听澜']
+  // 创建人取平台账号的用户名（与「账号管理」里的用户名一致），拿不到时退回通用账号名
+  const creators = (() => {
+    try {
+      const names = getCreatedAccounts().map((a) => a.username || a.name).filter(Boolean)
+      return names.length ? names : ['admin']
+    } catch (e) {
+      return ['admin']
+    }
+  })()
 
   const specs = [
-    { name: '研发一组-主账号', orgIndex: 0, login: 'rd1-mirror', enabled: true, days: 26 },
-    { name: '研发二组-主账号', orgIndex: 1, login: 'rd2-mirror', enabled: true, days: 24 },
-    { name: '测试组-只读账号', orgIndex: 2, login: 'qa-mirror', enabled: true, days: 21 },
-    { name: '架构组-共享账号', orgIndex: 3, login: 'arch-mirror', enabled: false, days: 18 },
-    { name: '外部合作方-临时账号', orgIndex: 4, login: 'partner-tmp', enabled: false, days: 12 },
-    { name: '运维组-主账号', orgIndex: 5, login: 'ops-mirror', enabled: true, days: 9 },
+    { orgIndex: 0, login: 'rd1-mirror', enabled: true, days: 26, remark: '研发一组构建专用' },
+    { orgIndex: 1, login: 'rd2-mirror', enabled: true, days: 24, remark: '研发二组构建专用' },
+    { orgIndex: 2, login: 'qa-mirror', enabled: true, days: 21, remark: '测试环境只读账号' },
+    { orgIndex: 3, login: 'arch-mirror', enabled: false, days: 18, remark: '架构组共享，暂停使用' },
+    { orgIndex: 4, login: 'partner-tmp', enabled: false, days: 12, remark: '外部合作方临时账号，到期停用' },
+    { orgIndex: 5, login: 'ops-mirror', enabled: true, days: 9, remark: '运维发布流水线使用' },
   ]
 
   return specs.map((s, i) => {
@@ -72,14 +85,14 @@ function buildSeed() {
     logs.sort((a, b) => (a.time < b.time ? 1 : -1))
     return {
       id: `mirror-${i + 1}`,
-      name: s.name,
       orgId: pick(s.orgIndex),
       loginName: s.login,
       password: 'Mirror@123',
       enabled: s.enabled,
-      remark: '',
+      remark: s.remark || '',
       createdAt: fmt(daysAgo(s.days)),
-      updatedBy: '系统预置',
+      createdBy: creators[i % creators.length],
+      updatedBy: creators[i % creators.length],
       logs,
     }
   })
@@ -139,17 +152,17 @@ function nextId(items) {
 }
 
 /** 新建：必须指定所属组织 */
-export function createMirrorAccount({ name, orgId, loginName, password, remark = '', operator = '平台管理员' }) {
+export function createMirrorAccount({ orgId, loginName, password, remark = '', operator = '平台管理员' }) {
   const items = getMirrorAccounts()
   const account = {
     id: nextId(items),
-    name: (name || '').trim(),
     orgId,
     loginName: (loginName || '').trim(),
     password: password || '',
     enabled: true,
     remark: (remark || '').trim(),
     createdAt: fmt(),
+    createdBy: operator,
     updatedBy: operator,
     logs: [],
   }

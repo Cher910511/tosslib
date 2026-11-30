@@ -56,7 +56,7 @@
               v-model.trim="mirrorKeyword"
               type="text"
               class="perm-input"
-              placeholder="搜索账号名称 / 登录账号"
+              placeholder="搜索账号"
             />
             <button type="button" class="perm-btn perm-btn--primary" @click="openMirrorCreate">新建账号</button>
           </template>
@@ -216,38 +216,40 @@
             clearable
           />
           <button
-            v-if="mirrorKeyword || mirrorOrgFilter || mirrorStatusFilter"
             type="button"
             class="perm-btn"
+            :disabled="!hasMirrorFilters"
             @click="clearMirrorFilters"
-          >清空筛选</button>
+          >重置</button>
         </div>
 
         <div class="perm-table-wrap">
           <table class="perm-table">
             <thead>
               <tr>
-                <th>账号名称</th>
+                <th>账号</th>
                 <th>所属组织</th>
-                <th>登录账号</th>
                 <th class="perm-col-status">状态</th>
+                <th>创建人</th>
                 <th>下载次数</th>
                 <th>最近拉取</th>
+                <th>备注</th>
                 <th class="perm-col-ops">操作</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="row in paginatedMirrorAccounts" :key="row.id">
-                <td>{{ row.name }}</td>
-                <td><span class="perm-orgrole-text">{{ row.orgName }}</span></td>
                 <td><code class="perm-code">{{ row.loginName }}</code></td>
+                <td><span class="perm-orgrole-text">{{ row.orgName }}</span></td>
                 <td class="perm-col-status">
                   <span class="perm-status" :class="row.enabled ? 'perm-status--normal' : 'perm-status--disabled'">
                     {{ row.statusName }}
                   </span>
                 </td>
+                <td>{{ row.createdBy || '—' }}</td>
                 <td>{{ row.downloadCount }}</td>
                 <td class="perm-muted">{{ row.lastDownloadAt || '—' }}</td>
+                <td class="perm-muted perm-col-remark">{{ row.remark || '—' }}</td>
                 <td class="perm-col-ops">
                   <button type="button" class="perm-link" @click="openMirrorEdit(row)">编辑</button>
                   <span class="perm-sep">|</span>
@@ -255,7 +257,7 @@
                     v-if="row.enabled"
                     type="button"
                     class="perm-link perm-link--danger"
-                    @click="toggleMirrorEnabled(row, false)"
+                    @click="askDisableMirror(row)"
                   >禁用</button>
                   <button
                     v-else
@@ -268,7 +270,7 @@
                 </td>
               </tr>
               <tr v-if="filteredMirrorAccounts.length === 0">
-                <td colspan="7" class="perm-empty">没有匹配的镜像源账号</td>
+                <td colspan="8" class="perm-empty">没有匹配的镜像源账号</td>
               </tr>
             </tbody>
           </table>
@@ -835,8 +837,72 @@
             <div class="perm-modal-body">
               <div class="perm-invite-grid">
                 <div class="perm-field">
-                  <label class="perm-label">账号名称 <span class="perm-req">*</span></label>
-                  <input v-model.trim="mirrorForm.name" type="text" class="perm-input perm-input--wide" placeholder="例如：研发一组-主账号" />
+                  <label class="perm-label">账号 <span class="perm-req">*</span></label>
+                  <input
+                    v-model.trim="mirrorForm.loginName"
+                    type="text"
+                    class="perm-input perm-input--wide"
+                    maxlength="64"
+                    :class="{ 'is-invalid': Boolean(mirrorForm.loginName) && Boolean(mirrorAccountNameErrorMsg) }"
+                    placeholder="请输入账号"
+                  />
+                  <span v-if="mirrorAccountNameErrorMsg" class="perm-field-error">{{ mirrorAccountNameErrorMsg }}</span>
+                  <span v-else class="perm-field-hint">3-64 位，支持中文、字母、数字及 . _ - @</span>
+                </div>
+                <div class="perm-field">
+                  <label class="perm-label">登录密码 <span class="perm-req">*</span></label>
+                  <div class="perm-pwd-field">
+                    <input
+                      v-model.trim="mirrorForm.password"
+                      :type="mirrorPwdVisible ? 'text' : 'password'"
+                      class="perm-input perm-input--wide"
+                      maxlength="64"
+                      autocomplete="new-password"
+                      :class="{ 'is-invalid': mirrorPasswordInvalid }"
+                      placeholder="请输入密码"
+                    />
+                    <button
+                      type="button"
+                      class="perm-pwd-eye"
+                      :title="mirrorPwdVisible ? '隐藏密码' : '查看密码'"
+                      @click="mirrorPwdVisible = !mirrorPwdVisible"
+                    >
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
+                        <circle cx="12" cy="12" r="2.5" />
+                        <path v-if="!mirrorPwdVisible" d="M4 20L20 4" />
+                      </svg>
+                    </button>
+                  </div>
+                  <span v-if="mirrorPasswordInvalid" class="perm-field-error">密码需 8-64 位，且至少包含数字、字母、符号中的两类</span>
+                  <span v-else class="perm-field-hint">8-64 位，至少包含数字、字母、符号中的两类</span>
+                </div>
+                <div class="perm-field">
+                  <label class="perm-label">确认密码 <span class="perm-req">*</span></label>
+                  <div class="perm-pwd-field">
+                    <input
+                      v-model.trim="mirrorForm.confirmPassword"
+                      :type="mirrorPwdConfirmVisible ? 'text' : 'password'"
+                      class="perm-input perm-input--wide"
+                      autocomplete="new-password"
+                      :class="{ 'is-invalid': mirrorPasswordMismatch }"
+                      placeholder="请再次输入密码"
+                    />
+                    <button
+                      type="button"
+                      class="perm-pwd-eye"
+                      :title="mirrorPwdConfirmVisible ? '隐藏密码' : '查看密码'"
+                      @click="mirrorPwdConfirmVisible = !mirrorPwdConfirmVisible"
+                    >
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
+                        <circle cx="12" cy="12" r="2.5" />
+                        <path v-if="!mirrorPwdConfirmVisible" d="M4 20L20 4" />
+                      </svg>
+                    </button>
+                  </div>
+                  <span v-if="mirrorPasswordMismatch" class="perm-field-error">两次输入的密码不一致</span>
+                  <span v-else class="perm-field-hint">请再次输入密码，需与上方一致</span>
                 </div>
                 <div class="perm-field">
                   <label class="perm-label">所属组织 <span class="perm-req">*</span></label>
@@ -846,14 +912,6 @@
                     :options="mirrorOrgFormOptions"
                     placeholder="请选择所属组织"
                   />
-                </div>
-                <div class="perm-field">
-                  <label class="perm-label">登录账号 <span class="perm-req">*</span></label>
-                  <input v-model.trim="mirrorForm.loginName" type="text" class="perm-input perm-input--wide" placeholder="镜像源登录用户名，平台内唯一" />
-                </div>
-                <div class="perm-field">
-                  <label class="perm-label">登录密码 <span class="perm-req">*</span></label>
-                  <input v-model.trim="mirrorForm.password" type="text" class="perm-input perm-input--wide" placeholder="镜像源登录密码" />
                 </div>
                 <div class="perm-field perm-field--full">
                   <label class="perm-label">备注</label>
@@ -887,7 +945,7 @@
               <button type="button" class="perm-dialog-close" @click="mirrorDeleteRow = null">&times;</button>
             </header>
             <div class="perm-modal-body">
-              <p class="perm-del-warn">确认删除账号 <b>{{ mirrorDeleteRow.name }}</b>（{{ mirrorDeleteRow.orgName }}）？</p>
+              <p class="perm-del-warn">确认删除账号 <b>{{ mirrorDeleteRow.loginName }}</b>（{{ mirrorDeleteRow.orgName }}）？</p>
               <ul class="perm-del-list">
                 <li>该账号当前下载记录 {{ mirrorDeleteRow.downloadCount }} 条，将同步清除</li>
                 <li>已使用该账号的构建任务需改用其他账号，否则拉取会失败</li>
@@ -895,7 +953,39 @@
             </div>
             <footer class="perm-modal-ft">
               <button type="button" class="perm-btn" @click="mirrorDeleteRow = null">取消</button>
-              <button type="button" class="perm-btn perm-btn--danger" @click="doDeleteMirror">确认删除</button>
+              <button
+                type="button"
+                class="perm-btn perm-btn--danger"
+                @click="doDeleteMirror"
+              >确认删除</button>
+            </footer>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
+    <!-- ===== 私有镜像源账号：停用二次提醒 ===== -->
+    <Teleport to="body">
+      <Transition name="perm-fade">
+        <div v-if="mirrorDisableRow" class="perm-modal-overlay" @click.self="mirrorDisableRow = null">
+          <div class="perm-modal perm-modal--sm">
+            <header class="perm-modal-hd">
+              <div class="perm-modal-hd-info">
+                <h3 class="perm-modal-title">停用镜像源账号</h3>
+                <p class="perm-modal-sub">停用后该账号立即失效，需重新启用才能继续拉取依赖</p>
+              </div>
+              <button type="button" class="perm-dialog-close" @click="mirrorDisableRow = null">&times;</button>
+            </header>
+            <div class="perm-modal-body">
+              <p class="perm-del-warn">确认停用账号 <b>{{ mirrorDisableRow.loginName }}</b>（{{ mirrorDisableRow.orgName }}）？</p>
+              <ul class="perm-del-list">
+                <li>正在使用该账号的构建任务会立即拉取失败</li>
+                <li>历史下载记录保留，重新启用后账号立即可用</li>
+              </ul>
+            </div>
+            <footer class="perm-modal-ft">
+              <button type="button" class="perm-btn" @click="mirrorDisableRow = null">取消</button>
+              <button type="button" class="perm-btn perm-btn--danger" @click="doDisableMirror">确认停用</button>
             </footer>
           </div>
         </div>
@@ -1521,7 +1611,8 @@ const mirrorStatusOptions = [
 const filteredMirrorAccounts = computed(() => {
   const kw = mirrorKeyword.value.toLowerCase()
   return mirrorAccounts.value.filter((a) => {
-    if (kw && !`${a.name} ${a.loginName}`.toLowerCase().includes(kw)) return false
+    // 搜索只按账号匹配
+    if (kw && !(a.loginName || '').toLowerCase().includes(kw)) return false
     if (mirrorOrgFilter.value && a.orgId !== mirrorOrgFilter.value) return false
     if (mirrorStatusFilter.value === 'enabled' && !a.enabled) return false
     if (mirrorStatusFilter.value === 'disabled' && a.enabled) return false
@@ -1534,6 +1625,11 @@ const paginatedMirrorAccounts = computed(() => {
   return filteredMirrorAccounts.value.slice(start, start + MIRROR_PAGE_SIZE)
 })
 
+/** 是否存在筛选条件（决定「重置」按钮是否可用） */
+const hasMirrorFilters = computed(
+  () => Boolean(mirrorKeyword.value || mirrorOrgFilter.value || mirrorStatusFilter.value),
+)
+
 function clearMirrorFilters() {
   mirrorKeyword.value = ''
   mirrorOrgFilter.value = ''
@@ -1545,11 +1641,49 @@ watch(mirrorTotalPages, (n) => { if (mirrorPage.value > n) mirrorPage.value = n 
 /* 新建 / 编辑 */
 const mirrorFormOpen = ref(false)
 const mirrorFormError = ref('')
-const mirrorForm = reactive({ id: '', name: '', orgId: '', loginName: '', password: '', remark: '' })
+const mirrorForm = reactive({ id: '', orgId: '', loginName: '', password: '', confirmPassword: '', remark: '' })
+
+/** 两次密码不一致（新建与编辑都校验） */
+const mirrorPasswordMismatch = computed(
+  () => Boolean(mirrorForm.confirmPassword) && mirrorForm.password !== mirrorForm.confirmPassword,
+)
+
+/** 两个密码框的明文/掩码切换（默认掩码，点小眼睛图标可看明文） */
+const mirrorPwdVisible = ref(false)
+const mirrorPwdConfirmVisible = ref(false)
+
+/* 账号与密码规则（对齐等保二级口径，前端即时提示 + 提交时再校验一次） */
+/** 账号校验：空值不报错（走灰色提示），非空但不合法时返回一句规则说明 */
+function mirrorAccountNameError(name) {
+  if (!name) return ''
+  const valid = name.length >= 3
+    && name.length <= 64
+    && !/\s/.test(name)
+    && /^[A-Za-z0-9\u4e00-\u9fa5]/.test(name)
+    && /^[A-Za-z0-9\u4e00-\u9fa5._@-]+$/.test(name)
+  return valid ? '' : '账号需 3-64 位，仅支持中文、字母、数字及 . _ - @'
+}
+
+// 密码：8-64 位可见 ASCII（不含空格），且「数字 / 字母 / 特殊字符」三类中至少包含两类
+function isValidMirrorPassword(pwd) {
+  if (!pwd) return false
+  if (pwd.length < 8 || pwd.length > 64) return false
+  if (!/^[\x21-\x7e]+$/.test(pwd)) return false
+  const kinds = [/[0-9]/, /[A-Za-z]/, /[^0-9A-Za-z]/].filter((re) => re.test(pwd)).length
+  return kinds >= 2
+}
+
+/** 输入过程中的即时错误文案（为空表示当前输入合法或尚未输入） */
+const mirrorAccountNameErrorMsg = computed(() => mirrorAccountNameError(mirrorForm.loginName))
+const mirrorPasswordInvalid = computed(
+  () => Boolean(mirrorForm.password) && !isValidMirrorPassword(mirrorForm.password),
+)
 
 function resetMirrorForm() {
-  Object.assign(mirrorForm, { id: '', name: '', orgId: '', loginName: '', password: '', remark: '' })
+  Object.assign(mirrorForm, { id: '', orgId: '', loginName: '', password: '', confirmPassword: '', remark: '' })
   mirrorFormError.value = ''
+  mirrorPwdVisible.value = false
+  mirrorPwdConfirmVisible.value = false
 }
 
 function openMirrorCreate() {
@@ -1560,32 +1694,42 @@ function openMirrorCreate() {
 function openMirrorEdit(row) {
   Object.assign(mirrorForm, {
     id: row.id,
-    name: row.name,
     orgId: row.orgId,
     loginName: row.loginName,
     password: row.password || '',
+    confirmPassword: row.password || '',
     remark: row.remark || '',
   })
   mirrorFormError.value = ''
+  mirrorPwdVisible.value = false
+  mirrorPwdConfirmVisible.value = false
   mirrorFormOpen.value = true
 }
 
 function closeMirrorForm() {
+  mirrorPwdVisible.value = false
+  mirrorPwdConfirmVisible.value = false
   mirrorFormOpen.value = false
 }
 
 function submitMirrorForm() {
-  if (!mirrorForm.name) { mirrorFormError.value = '请填写账号名称'; return }
   if (!mirrorForm.orgId) { mirrorFormError.value = '请选择所属组织'; return }
-  if (!mirrorForm.loginName) { mirrorFormError.value = '请填写登录账号'; return }
-  if (!mirrorForm.password) { mirrorFormError.value = '请填写登录密码'; return }
+  if (!mirrorForm.loginName) { mirrorFormError.value = '请输入账号'; return }
+  const nameError = mirrorAccountNameError(mirrorForm.loginName)
+  if (nameError) { mirrorFormError.value = nameError; return }
+  if (!mirrorForm.password) { mirrorFormError.value = '请输入密码'; return }
+  if (!isValidMirrorPassword(mirrorForm.password)) {
+    mirrorFormError.value = '密码需 8-64 位，且至少包含数字、字母、符号中的两类'
+    return
+  }
+  if (!mirrorForm.confirmPassword) { mirrorFormError.value = '请再次输入密码'; return }
+  if (mirrorForm.password !== mirrorForm.confirmPassword) { mirrorFormError.value = '两次输入的密码不一致'; return }
   const dup = mirrorAccounts.value.find((a) => a.loginName === mirrorForm.loginName && a.id !== mirrorForm.id)
-  if (dup) { mirrorFormError.value = '该登录账号已被其他镜像源账号占用'; return }
+  if (dup) { mirrorFormError.value = '该账号已被占用'; return }
 
   const operator = getCurrentUsername() || '平台管理员'
   if (mirrorForm.id) {
     updateMirrorAccount(mirrorForm.id, {
-      name: mirrorForm.name,
       orgId: mirrorForm.orgId,
       loginName: mirrorForm.loginName,
       password: mirrorForm.password,
@@ -1593,7 +1737,6 @@ function submitMirrorForm() {
     }, operator)
   } else {
     createMirrorAccount({
-      name: mirrorForm.name,
       orgId: mirrorForm.orgId,
       loginName: mirrorForm.loginName,
       password: mirrorForm.password,
@@ -1609,6 +1752,19 @@ function submitMirrorForm() {
 function toggleMirrorEnabled(row, enabled) {
   setMirrorAccountEnabled(row.id, enabled, getCurrentUsername() || '平台管理员')
   refreshMirrorAccounts()
+}
+
+/** 停用需二次提醒：点「禁用」先弹确认，确认后才真正停用 */
+const mirrorDisableRow = ref(null)
+
+function askDisableMirror(row) {
+  mirrorDisableRow.value = row
+}
+
+function doDisableMirror() {
+  if (!mirrorDisableRow.value) return
+  toggleMirrorEnabled(mirrorDisableRow.value, false)
+  mirrorDisableRow.value = null
 }
 
 /* 删除 */
@@ -2199,7 +2355,7 @@ function doCreateAccount() {
   line-height: 1.75;
   color: #6b7280;
 }
-
+/* 删除二次确认：勾选后才允许删除 */
 .perm-btn--danger {
   color: #fff;
   background: #dc2626;
@@ -2596,6 +2752,23 @@ function doCreateAccount() {
 .perm-label { font-size: 13px; font-weight: 500; color: #374151; }
 .perm-select--wide,
 .perm-input--wide { width: 100%; min-width: 0; }
+/* 密码框：右侧「查看 / 隐藏」切换明文 */
+.perm-pwd-field { position: relative; }
+.perm-pwd-field .perm-input { padding-right: 56px; }
+.perm-pwd-eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 12px;
+  color: #da203e;
+  cursor: pointer;
+}
+.perm-pwd-eye:hover { text-decoration: underline; }
 
 /* 行内文字操作 */
 /* ===== 私有镜像源账号 ===== */
@@ -2611,6 +2784,13 @@ function doCreateAccount() {
 .perm-sep {
   margin-right: 10px;
   color: #e5e7eb;
+}
+/* 镜像源账号：备注列超长省略 */
+.perm-col-remark {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .perm-table--compact th,
 .perm-table--compact td {
