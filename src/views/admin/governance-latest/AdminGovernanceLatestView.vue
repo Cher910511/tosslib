@@ -1069,6 +1069,7 @@ Commit：{{ detailItem.commitId || '--' }}
 
 <script setup>
 import { ref, reactive, computed, watch, onUnmounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import * as XLSX from 'xlsx'
 import BaselineCheckDialog from './components/BaselineCheckDialog.vue'
 import { INDICATORS, calcNationalScore, autoScoreRecord } from './data/govIndicators.js'
@@ -1091,7 +1092,17 @@ const drawerItem = ref(null)
 const reviewItem = ref(null)
 const reviewResult = ref('评审通过')
 const reviewComment = ref('')
-const activeStep = ref(0)
+const route = useRoute()
+const router = useRouter()
+
+/** URL 参数 ?step=1..5 可直接定位到某一步（内部用 0-based） */
+function stepFromQuery() {
+  const n = Number(route.query.step)
+  if (Number.isInteger(n) && n >= 1 && n <= 5) return n - 1
+  return 0
+}
+
+const activeStep = ref(stepFromQuery())
 const batchReviewTarget = ref(null)
 const batchReviewOpinion = ref('')
 const opinionHistoryItem = ref(null)
@@ -1139,6 +1150,23 @@ const steps = [
   { key: 'review', label: '治理成果验收'},
   { key: 'warehouse', label: '软件入库'},
 ]
+
+/** 步骤变化 → 写回 URL，复制地址栏即可直达该步 */
+watch(activeStep, (v) => {
+  const next = String(v + 1)
+  if (route.query.step === next) return
+  router.replace({ query: { ...route.query, step: next } })
+})
+
+/** 浏览器前进/后退或手工改地址 → 同步当前步骤 */
+watch(
+  () => route.query.step,
+  (val) => {
+    const n = Number(val)
+    if (!Number.isInteger(n) || n < 1 || n > steps.length) return
+    if (n - 1 !== activeStep.value) activeStep.value = n - 1
+  },
+)
 
 // ===== 数据模型：使用共享 store（审批入库页复用同一份软件列表） =====
 import { softwareList, genId, voidSoftware } from './data/governanceStore.js'
