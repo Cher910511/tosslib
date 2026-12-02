@@ -27,6 +27,9 @@ import ComponentDetailView from '../views/component-lib/ComponentDetailView.vue'
 import CodeAssistantView from '../views/assistant/CodeAssistantView.vue'
 import AdminGovernanceView from '../views/admin/AdminGovernanceView.vue'
 import AdminGovernanceStepsView from '../views/admin/AdminGovernanceStepsView.vue'
+import AdminGovernanceLegacyView from '../views/admin/governance-legacy/AdminGovernanceLegacyView.vue'
+import AdminGovernanceNewView from '../views/admin/governance-new/AdminGovernanceNewView.vue'
+import AdminGovernanceLatestView from '../views/admin/governance-latest/AdminGovernanceLatestView.vue'
 import AdminGovernanceDetail from '../views/admin/AdminGovernanceDetail.vue'
 import MyGovernanceTasksView from '../views/admin/MyGovernanceTasksView.vue'
 import WarehouseApprovalView from '../views/admin/WarehouseApprovalView.vue'
@@ -325,6 +328,27 @@ const routes = [
         name: 'admin-gov-steps',
         component: AdminGovernanceStepsView,
         meta: { adminTitle: '软件治理（五步版）' },
+      },
+      // 软件治理（旧版留档：扫描配置仅三类下拉 —— SCA / 版权 / 恶意代码）
+      {
+        path: 'admin-flow-steps-legacy',
+        name: 'admin-gov-steps-legacy',
+        component: AdminGovernanceLegacyView,
+        meta: { adminTitle: '软件治理（三类扫描）' },
+      },
+      // 软件治理（新需求版：基于三类扫描另开一版，供新需求迭代）
+      {
+        path: 'admin-flow-steps-new',
+        name: 'admin-gov-steps-new',
+        component: AdminGovernanceNewView,
+        meta: { adminTitle: '软件治理（回退）' },
+      },
+      // 软件治理（最新版：五步版 12 节点扫描的新副本，独立迭代）
+      {
+        path: 'admin-flow-steps-latest',
+        name: 'admin-gov-steps-latest',
+        component: AdminGovernanceLatestView,
+        meta: { adminTitle: '软件治理（最新版）' },
       },
       // 审批入库（平台管理员审核库主提交的软件）
       {
