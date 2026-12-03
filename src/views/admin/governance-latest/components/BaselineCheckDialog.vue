@@ -5,7 +5,6 @@
         <header class="bl-hd">
           <div class="bl-hd-main">
             <h3 id="bl-title" class="bl-title">基线指标核查</h3>
-            <p class="bl-sub">提示：需全部合格方可提交入库</p>
           </div>
           <div class="bl-hd-side">
             <button type="button" class="bl-close" aria-label="关闭" @click="close">✕</button>
@@ -86,6 +85,12 @@
         </div>
 
         <footer class="bl-ft">
+          <a
+            class="bl-ft-scan"
+            :href="scanDetailUrl"
+            target="_blank"
+            rel="noopener"
+          >{{ item?.name }} {{ item?.version }} 扫描详情</a>
           <div class="bl-ft-actions">
             <button type="button" class="bl-btn" @click="close">取消</button>
             <button v-if="!readonly" type="button" class="bl-btn bl-btn--primary" @click="save">保存结果</button>
@@ -108,6 +113,12 @@ const props = defineProps({
   readonly: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:visible', 'save'])
+
+/** 当前软件对应的扫描明细链接（按软件名过滤，新窗口打开不打断判定） */
+const scanDetailUrl = computed(() => {
+  const name = props.item?.name || ''
+  return `/software/scan-details?keyword=${encodeURIComponent(name)}`
+})
 
 const records = reactive({})
 
@@ -625,6 +636,14 @@ function save() {
   display: flex;
   gap: 8px;
 }
+/* 底部左侧：当前软件与版本的扫描详情入口 */
+.bl-ft-scan {
+  font-size: 12px;
+  color: #2563eb;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bl-ft-scan:hover { text-decoration: underline; }
 .bl-btn {
   padding: 7px 16px;
   border: 1px solid #dfe3e8;

@@ -531,7 +531,7 @@
             <!-- 扫描进度展开行 -->
             <tr v-if="item._scanOpen && activeStep === 2" class="gov-scan-detail-row">
               <td :colspan="colSpan" style="padding: 12px 40px;">
-                <!-- 扫描节点：整行进度条 + 12 个节点（小屏可横向拖动） -->
+                <!-- 扫描节点：整行进度条 + 五个环节 -->
                 <div class="gov-scan-flow">
                   <div class="gov-flow-inner">
                   <div class="gov-flow-bar">
@@ -1029,8 +1029,11 @@ Commit：{{ detailItem.commitId || '--' }}
             <button type="button" class="review-modal-close" @click="scanConfigDialog = null">&times;</button>
           </div>
           <div class="review-modal-body">
-            <p class="review-modal-desc" style="margin-bottom:12px;">
+            <p class="review-modal-desc" style="margin-bottom:8px;">
               将为 <strong>{{ scanConfigDialog.items.length }}</strong> 条软件保存扫描配置：共 {{ scanCfgNodes.length }} 个扫描节点，逐项选择工具。
+            </p>
+            <p class="review-modal-desc" style="margin-bottom:12px;color:#6b7280;font-size:12px;">
+              配置保存后对该批次全部软件生效，只改配置、不触发扫描；已产生扫描结果的软件如需更换工具，建议先清除扫描结果再重新执行，避免新旧结论混用。
             </p>
 
             <div class="scan-cfg-grid">

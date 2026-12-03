@@ -300,6 +300,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import SearchSelect from '../../components/common/SearchSelect.vue'
 
 const RISK_OPTIONS = [
@@ -338,7 +339,9 @@ const activeTab = ref('malware')
 const filterRisk = ref('')
 const filterType = ref('')
 const filterStatus = ref('')
-const filterKeyword = ref('')
+const route = useRoute()
+/** 关键字：支持从外部带参数跳转（如基线核查弹窗「查看扫描详情」按软件名过滤） */
+const filterKeyword = ref(String(route.query.keyword || ''))
 
 // ===== 分页 =====
 const page = ref(1)
