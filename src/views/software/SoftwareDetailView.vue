@@ -1,4 +1,5 @@
 <template>
+  <div class="detail-page" :class="{ 'has-check': !!govItem }">
   <div class="detail">
     <!-- ====== 英雄区 ====== -->
     <section class="hero-card">
@@ -1161,15 +1162,34 @@
       </div>
     </div>
   </Teleport>
+
+    <BaselineCheckSidebar v-if="govItem" :item="govItem" @saved="onBaselineSaved" />
+  </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import BaselineCheckSidebar from '../admin/governance-latest/components/BaselineCheckSidebar.vue'
+import { softwareList } from '../admin/governance-latest/data/governanceStore.js'
 import * as echarts from 'echarts'
 
 const route = useRoute()
 const router = useRouter()
+
+/**
+ * 从治理页带 ?govId=<治理软件id> 进入时，在右侧挂载「基线核查」侧栏，
+ * 让核查与详情在同一屏对照，不再跳来跳去。
+ */
+const govItem = computed(() => {
+  const id = String(route.query.govId || '')
+  if (!id) return null
+  return softwareList.value.find((s) => String(s.id) === id) || null
+})
+
+function onBaselineSaved() {
+  /* 侧栏内部已将判定写回治理软件并同步评估状态，此处保留扩展点 */
+}
 
 /* ===== 数据源 ===== */
 import { getComponentMock } from '../../data/componentDetailMocks.js'
@@ -2280,6 +2300,14 @@ const versionHistory = [
 </script>
 
 <style scoped>
+/* 详情页 + 右侧基线核查侧栏并排 */
+.detail-page { display: flex; gap: 16px; align-items: flex-start; }
+.detail-page .detail { flex: 1; min-width: 0; }
+@media (max-width: 1180px) {
+  .detail-page.has-check { flex-direction: column; }
+  .detail-page.has-check .detail { width: 100%; }
+  .detail-page .bcs { position: static; width: 100%; }
+}
 /* ============================================================
    排版修复 — 保持原有浅色配色，仅修复布局问题
    ============================================================ */
@@ -2466,7 +2494,8 @@ const versionHistory = [
    ============================================================ */
 .card-grid-2col {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* 与「版本信息」页签同宽：卡片铺满内容区，不再两列各占一半显得窄 */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .card-grid-1col { display: grid; grid-template-columns: 1fr; gap: 16px; }

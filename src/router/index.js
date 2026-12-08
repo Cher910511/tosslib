@@ -30,6 +30,11 @@ import AdminGovernanceStepsView from '../views/admin/AdminGovernanceStepsView.vu
 import AdminGovernanceLegacyView from '../views/admin/governance-legacy/AdminGovernanceLegacyView.vue'
 import AdminGovernanceNewView from '../views/admin/governance-new/AdminGovernanceNewView.vue'
 import AdminGovernanceLatestView from '../views/admin/governance-latest/AdminGovernanceLatestView.vue'
+import BaselineReviewView from '../views/admin/governance-latest/BaselineReviewView.vue'
+import GovScanDetailView from '../views/software/GovScanDetailView.vue'
+import ComponentGovernanceView from '../views/admin/governance-components/ComponentGovernanceView.vue'
+import AdminGovernanceComponentsView from '../views/admin/governance-components/AdminGovernanceComponentsView.vue'
+import ComponentTaskView from '../views/admin/governance-components/ComponentTaskView.vue'
 import AdminGovernanceDetail from '../views/admin/AdminGovernanceDetail.vue'
 import MyGovernanceTasksView from '../views/admin/MyGovernanceTasksView.vue'
 import WarehouseApprovalView from '../views/admin/WarehouseApprovalView.vue'
@@ -349,6 +354,41 @@ const routes = [
         name: 'admin-gov-steps-latest',
         component: AdminGovernanceLatestView,
         meta: { adminTitle: '软件治理（最新版）' },
+      },
+      // 软件扫描详情（治理软件视角，可展开基线核查侧栏）
+      {
+        path: 'gov-scan-detail',
+        name: 'gov-scan-detail',
+        component: GovScanDetailView,
+        meta: { adminTitle: '软件扫描详情' },
+      },
+      // 软件治理（组件入库）：复制最新版治理流程，在流程内选择组件入库
+      {
+        path: 'admin-components-flow',
+        name: 'admin-gov-components-flow',
+        component: AdminGovernanceComponentsView,
+        meta: { adminTitle: '软件治理（组件入库）' },
+      },
+      // 组件治理任务（全局共享，跨软件查看组件治理进度）
+      {
+        path: 'admin-component-tasks',
+        name: 'admin-component-tasks',
+        component: ComponentTaskView,
+        meta: { adminTitle: '组件治理任务' },
+      },
+      // 组件选择与治理任务（从扫描详情页进入）
+      {
+        path: 'admin-components',
+        name: 'admin-gov-components',
+        component: ComponentGovernanceView,
+        meta: { adminTitle: '组件选择（组件入库）' },
+      },
+      // 基线核查：左侧判定、右侧查看扫描详情
+      {
+        path: 'gov-baseline',
+        name: 'gov-baseline-review',
+        component: BaselineReviewView,
+        meta: { adminTitle: '基线核查' },
       },
       // 审批入库（平台管理员审核库主提交的软件）
       {

@@ -1,5 +1,5 @@
 <template>
-  <div class="admin-shell">
+  <div class="admin-shell" :class="{ 'is-embed': isEmbed }">
     <aside class="admin-aside">
       <div class="admin-brand">
         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none"><path fill="#DA203E" d="M16 0c8.837 0 16 7.163 16 16s-7.163 16-16 16c-3.567 0-6.86-1.168-9.52-3.14L9 13.643H4.775L2.96 25.273A15.93 15.93 0 0 1 0 16c0-1.381.175-2.722.504-4h11.56l-.476 3h4.05l.477-3h6.465l-.9 9h-6.994l.635-4h-4.05l-.72 4.53A3 3 0 0 0 13.514 25h9.071a3 3 0 0 0 2.943-2.418l.042-.283 1.1-11A3 3 0 0 0 23.685 8H2.142C4.908 3.218 10.078 0 16 0"></path></svg>
@@ -165,6 +165,26 @@
         >
           <span class="nav-ico" aria-hidden="true">⌗</span>
           软件治理（最新版）
+        </RouterLink>
+        <!-- 软件治理（组件入库）：复制最新版流程，在流程内选择组件入库 -->
+        <RouterLink
+          v-if="isOwner || isSuperAdmin"
+          class="admin-nav-item"
+          to="/software/admin-components-flow"
+          active-class="is-active"
+        >
+          <span class="nav-ico" aria-hidden="true">⬡</span>
+          软件治理（组件入库）
+        </RouterLink>
+        <!-- 组件治理任务：全局共享的任务中心 -->
+        <RouterLink
+          v-if="isOwner || isSuperAdmin"
+          class="admin-nav-item"
+          to="/software/admin-component-tasks"
+          active-class="is-active"
+        >
+          <span class="nav-ico" aria-hidden="true">☑</span>
+          组件治理任务
         </RouterLink>
         <!-- 我的待治理清单（一级菜单，库主可用） -->
         <RouterLink
@@ -532,6 +552,8 @@ import { USERS } from '../data/orgData.js'
 import { getMessages, getUnreadCount, markMessageRead, markAllRead } from '../data/messagesStore.js'
 import SearchSelect from '../components/common/SearchSelect.vue'
 const route = useRoute()
+/** 嵌入模式：被其他页面以 iframe 引用时（?embed=1）隐藏侧边栏与顶栏，只渲染内容区 */
+const isEmbed = computed(() => String(route.query.embed || '') === '1')
 const router = useRouter()
 
 /* —— 演示角色：与工作台共用 route.query.user，默认平台管理员 —— */
@@ -984,6 +1006,12 @@ const manualPageUrl = computed(() => {
   padding: 2px 4px;
   font-size: 12px;
   color: #9ca3af;
+}
+
+/* 嵌入模式：被 iframe 引用时隐藏侧边栏与顶栏，只显示内容区 */
+.admin-shell.is-embed .admin-aside,
+.admin-shell.is-embed .admin-header {
+  display: none;
 }
 
 .admin-main {

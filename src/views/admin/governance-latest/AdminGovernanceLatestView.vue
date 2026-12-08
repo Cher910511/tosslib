@@ -1934,7 +1934,9 @@ function singleWarehouse(item, status) {
 }
 
 // ===== 基线指标核查（替代国标评分） =====
+/** 基线核查：留在列表用弹窗快速判定 */
 function openScoreDialog(item) {
+  if (!item) return
   scoreItem.value = item
 }
 
@@ -2029,12 +2031,10 @@ function viewLog(item) {
 }
 
 // 详情跳转：未完成扫描 → 侧栏；已完成扫描 → 全页
+/** 点版本：进入软件扫描详情页（可在页内展开基线核查侧栏） */
 function goDetail(item) {
-  if (item.currentStep >= 3 && item.assessStatus === '评估完成') {
-    detailItem.value = item
-  } else {
-    drawerItem.value = item
-  }
+  if (!item) return
+  router.push({ path: '/software/gov-scan-detail', query: { id: item.id } })
 }
 
 /** 技术评估列表：固定打开详情侧边栏（与步骤 1/2 的「详情」一致） */
