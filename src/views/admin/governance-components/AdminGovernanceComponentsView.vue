@@ -322,8 +322,85 @@
         </div>
       </div>
 
+      <!-- 步骤5：Tab 切换（软件入库清单 / 组件入库需求反馈） -->
+      <div v-if="activeStep === 4" class="gov-inbound-tabs">
+        <button
+          type="button"
+          class="gov-inbound-tab"
+          :class="{ 'is-active': inboundTab === 'software' }"
+          @click="inboundTab = 'software'"
+        >软件入库清单</button>
+        <button
+          type="button"
+          class="gov-inbound-tab"
+          :class="{ 'is-active': inboundTab === 'component' }"
+          @click="inboundTab = 'component'"
+        >
+          组件入库需求反馈
+          <span v-if="demandSummary.pending" class="gov-inbound-badge">{{ demandSummary.pending }}</span>
+        </button>
+      </div>
+
+      <!-- 组件入库需求反馈：Excel 上传 → 核对 → 通过建任务 / 退回 -->
+      <section v-if="activeStep === 4 && inboundTab === 'component'" class="gov-demand-panel">
+        <div class="gov-demand-hd">
+          <span class="gov-demand-stats">
+            待核对 {{ demandSummary.pending }} · 已通过 {{ demandSummary.approved }} · 已退回 {{ demandSummary.rejected }}
+          </span>
+          <label class="gov-btn gov-btn--primary">
+            上传需求 Excel
+            <input type="file" accept=".xlsx,.xls,.csv" hidden @change="handleDemandUpload" />
+          </label>
+        </div>
+        <p class="gov-demand-hint">
+          模板字段：组件名称、组件版本、PURL、来源软件、用途说明。上传后进入需求清单，核对通过将批量创建组件入库任务（备份并生成下载地址），不通过则退回并说明原因。
+        </p>
+        <div class="gov-table-wrap">
+          <table class="gov-table">
+            <thead>
+              <tr>
+                <th>组件名称</th>
+                <th>版本</th>
+                <th>PURL</th>
+                <th>来源软件</th>
+                <th>用途说明</th>
+                <th>提交人</th>
+                <th>提交时间</th>
+                <th>状态</th>
+                <th class="col-op">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="d in componentDemands" :key="d.id">
+                <td>{{ d.name }}</td>
+                <td>{{ d.version }}</td>
+                <td class="gov-code">{{ d.purl || '—' }}</td>
+                <td>{{ d.softwareName }} {{ d.softwareVersion }}</td>
+                <td class="gov-demand-purpose" :title="d.purpose">{{ d.purpose || '—' }}</td>
+                <td>{{ d.submitter }}</td>
+                <td class="gov-muted">{{ d.submittedAt }}</td>
+                <td>
+                  <span class="gov-badge" :class="demandBadge(d.status)">{{ DEMAND_STATUS_LABEL[d.status] }}</span>
+                  <span v-if="d.rejectReason" class="gov-demand-reason" :title="d.rejectReason">退回原因</span>
+                </td>
+                <td class="col-op">
+                  <template v-if="d.status === 'pending'">
+                    <button type="button" class="gov-link-sub" @click="approveDemandRow(d.id)">核对通过</button>
+                    <button type="button" class="gov-link-sub" @click="rejectDemandRow(d.id)">退回</button>
+                  </template>
+                  <span v-else class="gov-muted">—</span>
+                </td>
+              </tr>
+              <tr v-if="!componentDemands.length">
+                <td colspan="9" class="gov-empty">暂无组件入库需求</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- 步骤5筛选栏：软件入库 -->
-      <div v-if="activeStep === 4" class="gov-filter-bar">
+      <div v-if="activeStep === 4 && inboundTab === 'software'" class="gov-filter-bar">
         <div class="gov-filter-field">
           <label class="gov-filter-label">软件名称</label>
           <span class="gov-filter-wrap">
@@ -370,7 +447,7 @@
       </div>
 
       <div class="gov-card">
-        <div class="gov-table-wrap">
+        <div v-if="activeStep !== 4 || inboundTab === 'software'" class="gov-table-wrap">
         <table class="gov-table">
           <thead>
             <tr>
@@ -1095,6 +1172,15 @@ import { INDICATORS, calcNationalScore, autoScoreRecord } from '../governance-la
 import { getInboundRequests, updateInboundStatus } from '../governance-latest/data/inboundRequests.js'
 import { SCAN_NODES, groupOfNode, enginesOf, engineDisplayName, normalizeScanConfig } from '../governance-latest/data/scanEngines.js'
 import { sbomOf, withGlobalState, dedupeByPurl } from './data/componentSbom.js'
+import {
+  componentDemands,
+  DEMAND_STATUS,
+  DEMAND_STATUS_LABEL,
+  addDemands,
+  approveDemand,
+  rejectDemand,
+  demandStats,
+} from './data/componentDemands.js'
 import ComponentPickSidebar from './ComponentPickSidebar.vue'
 import {
   baselineStats,
@@ -1109,6 +1195,54 @@ import {
 
 /** 组件遴选侧边栏：当前正在遴选组件的软件 */
 const compPickItem = ref(null)
+
+/* ===== 软件入库步骤：软件入库清单 / 组件入库需求反馈 ===== */
+const inboundTab = ref('software')
+const demandSummary = computed(() => demandStats())
+
+/** 需求状态徽标配色 */
+function demandBadge(status) {
+  if (status === DEMAND_STATUS.APPROVED) return 'badge--ok'
+  if (status === DEMAND_STATUS.REJECTED) return 'badge--fail'
+  return 'badge--warn'
+}
+
+/** 上传组件入库需求 Excel：解析后进入需求清单待核对 */
+function handleDemandUpload(e) {
+  const file = e.target.files && e.target.files[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = (ev) => {
+    try {
+      const wb = XLSX.read(ev.target.result, { type: 'array' })
+      const sheet = wb.Sheets[wb.SheetNames[0]]
+      const rows = XLSX.utils.sheet_to_json(sheet)
+      const n = addDemands(rows)
+      e.target.value = ''
+      if (!n) {
+        window.alert('未解析到有效行，请确认表头包含：组件名称、组件版本、PURL、来源软件、用途说明')
+        return
+      }
+      window.alert(`已导入 ${n} 条组件入库需求，待核对`)
+    } catch (err) {
+      window.alert(`Excel 解析失败：${err.message}`)
+    }
+  }
+  reader.readAsArrayBuffer(file)
+}
+
+/** 核对通过：批量创建组件入库任务（备份并生成下载地址） */
+function approveDemandRow(id) {
+  const { created, skipped } = approveDemand(id)
+  window.alert(`已核对通过：创建组件入库任务 ${created} 个${skipped ? `，跳过重复 ${skipped} 个` : ''}`)
+}
+
+/** 核对退回：记录退回原因 */
+function rejectDemandRow(id) {
+  const reason = window.prompt('请输入退回原因', '来源软件 SBOM 中不存在该组件')
+  if (reason === null) return
+  rejectDemand(id, reason)
+}
 function openComponentPick(item) {
   compPickItem.value = item
 }
@@ -3624,4 +3758,42 @@ select.gov-filter-input {
   border-bottom: 1px dashed #f0a7b5;
 }
 .gov-component-count:hover { color: #b02a44; }
+/* ===== 软件入库步骤：Tab 与组件入库需求反馈 ===== */
+.gov-inbound-tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.gov-inbound-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: #6b7280;
+  cursor: pointer;
+}
+.gov-inbound-tab:hover { color: #374151; }
+.gov-inbound-tab.is-active { color: #da203e; border-bottom-color: #da203e; font-weight: 600; }
+.gov-inbound-badge {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #da203e;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.gov-demand-panel { display: flex; flex-direction: column; gap: 12px; }
+.gov-demand-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gov-demand-stats { font-size: 13px; color: #6b7280; }
+.gov-demand-hd .gov-btn { cursor: pointer; }
+.gov-demand-hint { margin: 0; font-size: 12px; line-height: 1.7; color: #9ca3af; }
+.gov-demand-purpose { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gov-demand-reason { margin-left: 6px; font-size: 11.5px; color: #dc2626; cursor: help; }
 </style>

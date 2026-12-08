@@ -88,7 +88,6 @@
               <th>提交人</th>
               <th>提交时间</th>
               <th>治理状态</th>
-              <th>进度</th>
               <th class="col-op">操作</th>
             </tr>
           </thead>
@@ -114,9 +113,6 @@
               <td class="gov-muted">{{ t.submittedAt || '—' }}</td>
               <td>
                 <span class="gov-badge" :class="badgeOf(t.status)">{{ TASK_STATUS_LABEL[t.status] }}</span>
-              </td>
-              <td>
-                <span class="gov-progress"><i :style="{ width: progressOf(t) + '%' }" /></span>
               </td>
               <td class="col-op">
                 <button type="button" class="gov-link-sub" @click="openDetail(t)">详情</button>

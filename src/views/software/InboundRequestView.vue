@@ -1,6 +1,25 @@
 <template>
   <div class="ir-page">
-    <form class="ir-form-card" novalidate @submit.prevent="submitRequest">
+    <!-- Tab：软件入库需求反馈 / 组件入库需求反馈 -->
+    <div class="ir-tabs">
+      <button
+        type="button"
+        class="ir-tab"
+        :class="{ 'is-active': activeTab === 'software' }"
+        @click="activeTab = 'software'"
+      >软件入库需求反馈</button>
+      <button
+        type="button"
+        class="ir-tab"
+        :class="{ 'is-active': activeTab === 'component' }"
+        @click="activeTab = 'component'"
+      >
+        组件入库需求反馈
+        <span v-if="demandSummary.pending" class="ir-tab-badge">{{ demandSummary.pending }}</span>
+      </button>
+    </div>
+
+    <form v-if="activeTab === 'software'" class="ir-form-card" novalidate @submit.prevent="submitRequest">
       <!-- 标题 -->
       <div class="ir-page-header">
         <h1 class="ir-page-title">软件入库需求反馈</h1>
@@ -114,6 +133,124 @@
         </Transition>
       </div>
     </form>
+
+    <!-- 组件入库需求反馈：与软件需求同一套表单结构 -->
+    <form v-if="activeTab === 'component'" class="ir-form-card" novalidate @submit.prevent="submitComponentDemand">
+      <!-- 标题 -->
+      <div class="ir-page-header">
+        <h1 class="ir-page-title">组件入库需求反馈</h1>
+        <button type="button" class="ir-template-btn" @click="downloadComponentTemplate">下载模板</button>
+      </div>
+
+      <!-- 意见反馈 -->
+      <div class="ir-field">
+        <label class="ir-label" for="ir-comp-opinion">
+          意见反馈
+          <span class="ir-required" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          id="ir-comp-opinion"
+          v-model.trim="cForm.opinion"
+          class="ir-input ir-textarea"
+          rows="4"
+          placeholder="请输入对本批次组件入库的意见或说明"
+          :class="{ 'is-invalid': cShouldValidate && cErrors.opinion }"
+          @blur="cTouch"
+        ></textarea>
+        <p v-if="cShouldValidate && cErrors.opinion" class="ir-error">{{ cErrors.opinion }}</p>
+      </div>
+
+      <!-- 上传 Excel -->
+      <div class="ir-field">
+        <label class="ir-label" for="ir-comp-file">上传 Excel 清单</label>
+        <div
+          class="ir-upload"
+          :class="{ 'is-dragover': cDragOver }"
+          @dragover.prevent="cDragOver = true"
+          @dragleave.prevent="cDragOver = false"
+          @drop.prevent="onComponentDrop"
+        >
+          <input
+            id="ir-comp-file"
+            ref="compFileInputRef"
+            type="file"
+            accept=".xlsx,.xls"
+            class="ir-upload-input"
+            @change="onComponentFileChange"
+          />
+          <button type="button" class="ir-upload-btn" @click="compFileInputRef?.click()">
+            点击选择 Excel 文件
+          </button>
+          <p class="ir-upload-hint">每次限传一个文件，选择后点击“解析”生成表格。单个文件≤100MB，表格须含“组件名称、组件版本、PURL、来源软件、用途说明”五列。</p>
+        </div>
+        <div v-if="cFileName" class="ir-file-item">
+          <span class="ir-file-name" :title="cFileName">{{ cFileName }}</span>
+          <span class="ir-file-size">{{ formatSize(cFileSize) }}</span>
+          <button type="button" class="ir-parse-btn" :disabled="cParsing" @click="parseComponentFile">
+            {{ cParsing ? '解析中…' : (cItems.length ? '重新解析' : '解析') }}
+          </button>
+          <button type="button" class="ir-file-remove" title="移除文件并清空结果" @click="clearComponentAll">✕</button>
+        </div>
+        <p v-if="cErrors.file" class="ir-error">{{ cErrors.file }}</p>
+      </div>
+
+      <!-- 解析结果 -->
+      <div v-if="cItems.length" class="ir-parse-block">
+        <div class="ir-parse-hd">
+          <h3 class="ir-parse-title">解析结果（共 {{ cItems.length }} 条）</h3>
+          <button type="button" class="ir-parse-clear" @click="clearComponentAll">清空</button>
+        </div>
+        <div class="ir-table-wrap">
+          <table class="ir-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>组件名称</th>
+                <th>组件版本</th>
+                <th>PURL</th>
+                <th>来源软件</th>
+                <th>用途说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, i) in cPagedItems" :key="i">
+                <td class="ir-table-num">{{ (cParsePage - 1) * PARSE_PAGE_SIZE + i + 1 }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.version }}</td>
+                <td class="ir-table-url" :title="row.purl">{{ row.purl }}</td>
+                <td>{{ row.softwareName }}</td>
+                <td class="ir-demand-purpose" :title="row.purpose">{{ row.purpose }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer v-if="cParsePageCount > 1" class="ir-pager">
+          <span class="ir-pager-total">共 {{ cItems.length }} 条 · 第 {{ cParsePage }}/{{ cParsePageCount }} 页</span>
+          <div class="ir-pager-btns">
+            <button type="button" class="ir-page-btn" :disabled="cParsePage <= 1" @click="cParsePage -= 1">上一页</button>
+            <button
+              v-for="p in cParsePageCount"
+              :key="p"
+              type="button"
+              class="ir-page-btn"
+              :class="{ 'is-active': p === cParsePage }"
+              @click="cParsePage = p"
+            >{{ p }}</button>
+            <button type="button" class="ir-page-btn" :disabled="cParsePage >= cParsePageCount" @click="cParsePage += 1">下一页</button>
+          </div>
+        </footer>
+      </div>
+
+      <!-- 提交按钮 -->
+      <div class="ir-actions">
+        <button type="submit" class="ir-submit" :disabled="!cCanSubmit">
+          {{ cSubmitting ? '提交中…' : '提交清单' }}
+        </button>
+        <Transition name="ir-msg">
+          <span v-if="cSubmitted" class="ir-success">已提交，等待后台审核</span>
+        </Transition>
+      </div>
+    </form>
   </div>
 </template>
 
@@ -121,6 +258,15 @@
 import { reactive, ref, computed, onUnmounted } from 'vue'
 import * as XLSX from 'xlsx'
 import { addInboundRequest } from '../../data/inboundRequests.js'
+import {
+  componentDemands,
+  DEMAND_STATUS,
+  DEMAND_STATUS_LABEL,
+  addDemands,
+  approveDemand,
+  rejectDemand,
+  demandStats,
+} from '../admin/governance-components/data/componentDemands.js'
 
 // 必填四列的表头关键词（兼容轻微差异）
 const COLUMN_MAP = {
@@ -142,6 +288,194 @@ const isDragOver = ref(false)
 const fileName = ref('')
 const fileSize = ref(0)
 const items = ref([])
+
+/* ===== 组件入库需求反馈（Tab）===== */
+const activeTab = ref('software')
+const demandSummary = computed(() => demandStats())
+
+/* ===== 组件入库需求：上传框 + 解析（与软件表单同一套交互） ===== */
+const compFileInputRef = ref(null)
+const compFile = ref(null)
+const cDragOver = ref(false)
+const cFileName = ref('')
+const cFileSize = ref(0)
+const cParsing = ref(false)
+const cSubmitting = ref(false)
+const cFileError = ref('')
+const cItems = ref([])
+const cParsePage = ref(1)
+
+/* 表单：意见反馈必填（与软件需求完全一致） */
+const cForm = reactive({ opinion: '' })
+const cTouched = ref(false)
+const cSubmitted = ref(false)
+const cShouldValidate = computed(() => cTouched.value)
+const cErrors = computed(() => {
+  const e = {}
+  if (!cForm.opinion) e.opinion = '请填写意见反馈'
+  if (cFileError.value) e.file = cFileError.value
+  return e
+})
+const cCanSubmit = computed(() => !!cItems.value.length && !!cForm.opinion && !cSubmitting.value)
+
+function cTouch() {
+  cTouched.value = true
+}
+
+const cPagedItems = computed(() => {
+  const start = (cParsePage.value - 1) * PARSE_PAGE_SIZE
+  return cItems.value.slice(start, start + PARSE_PAGE_SIZE)
+})
+const cParsePageCount = computed(() => Math.max(1, Math.ceil(cItems.value.length / PARSE_PAGE_SIZE)))
+
+const COMPONENT_COLUMN_MAP = {
+  组件名称: 'name',
+  组件版本: 'version',
+  版本: 'version',
+  PURL: 'purl',
+  来源软件: 'softwareName',
+  用途说明: 'purpose',
+}
+
+function onComponentFileChange(e) {
+  const file = e.target.files && e.target.files[0]
+  if (!file) return
+  if (file.size > MAX_FILE_SIZE) {
+    cFileError.value = '文件超过 100MB 限制'
+    return
+  }
+  cFileError.value = ''
+  cFileName.value = file.name
+  cFileSize.value = file.size
+  compFile.value = file
+  cItems.value = []
+  cParsePage.value = 1
+}
+
+function onComponentDrop(e) {
+  cDragOver.value = false
+  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]
+  if (!file) return
+  if (file.size > MAX_FILE_SIZE) {
+    cFileError.value = '文件超过 100MB 限制'
+    return
+  }
+  cFileError.value = ''
+  cFileName.value = file.name
+  cFileSize.value = file.size
+  compFile.value = file
+  cItems.value = []
+  cParsePage.value = 1
+}
+
+async function parseComponentFile() {
+  if (!compFile.value) return
+  cParsing.value = true
+  cFileError.value = ''
+  try {
+    const buf = await compFile.value.arrayBuffer()
+    const wb = XLSX.read(buf, { type: 'array' })
+    const sheet = wb.Sheets[wb.SheetNames[0]]
+    const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' })
+    const mapped = rows
+      .map((r) => {
+        const out = {}
+        Object.keys(r).forEach((k) => {
+          const key = COMPONENT_COLUMN_MAP[String(k).trim()]
+          if (key) out[key] = String(r[k] ?? '').trim()
+        })
+        return out
+      })
+      .filter((r) => r.name)
+    if (!mapped.length) {
+      cFileError.value = '未解析到有效数据，请确认表头含“组件名称、组件版本、PURL、来源软件、用途说明”'
+      cItems.value = []
+    } else {
+      cItems.value = mapped
+      cParsePage.value = 1
+    }
+  } catch (err) {
+    cFileError.value = `解析失败：${err.message}`
+  } finally {
+    cParsing.value = false
+  }
+}
+
+function clearComponentAll() {
+  cFileName.value = ''
+  cFileSize.value = 0
+  cItems.value = []
+  cParsePage.value = 1
+  cFileError.value = ''
+  compFile.value = null
+}
+
+/** 提交清单：校验意见反馈与解析结果，进入组件入库需求清单（待核对） */
+function submitComponentDemand() {
+  cTouched.value = true
+  if (!cCanSubmit.value) return
+  cSubmitting.value = true
+  try {
+    const n = addDemands(cItems.value, '组织管理员')
+    if (!n) return
+    cSubmitted.value = true
+    cForm.opinion = ''
+    cTouched.value = false
+    clearComponentAll()
+    setTimeout(() => {
+      cSubmitted.value = false
+    }, 3000)
+  } finally {
+    cSubmitting.value = false
+  }
+}
+
+function downloadComponentTemplate() {
+  const sheet = XLSX.utils.aoa_to_sheet([
+    ['组件名称', '组件版本', 'PURL', '来源软件', '用途说明'],
+    ['log4j-core', '2.20.0', 'pkg:maven/org.apache.logging.log4j/log4j-core@2.20.0', 'OpenSSL', '日志组件，需持续跟踪版本'],
+  ])
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, sheet, '组件入库需求')
+  XLSX.writeFile(wb, '组件入库需求模板.xlsx')
+}
+
+/** 上传组件入库需求 Excel：解析后进入需求清单待核对 */
+function handleDemandUpload(e) {
+  const file = e.target.files && e.target.files[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = (ev) => {
+    try {
+      const wb = XLSX.read(ev.target.result, { type: 'array' })
+      const sheet = wb.Sheets[wb.SheetNames[0]]
+      const rows = XLSX.utils.sheet_to_json(sheet)
+      const n = addDemands(rows)
+      e.target.value = ''
+      if (!n) {
+        window.alert('未解析到有效行，请确认表头包含：组件名称、组件版本、PURL、来源软件、用途说明')
+        return
+      }
+      window.alert(`已导入 ${n} 条组件入库需求，待核对`)
+    } catch (err) {
+      window.alert(`Excel 解析失败：${err.message}`)
+    }
+  }
+  reader.readAsArrayBuffer(file)
+}
+
+/** 核对通过：批量创建组件入库任务（备份并生成下载地址） */
+function approveDemandRow(id) {
+  const { created, skipped } = approveDemand(id)
+  window.alert(`已核对通过：创建组件入库任务 ${created} 个${skipped ? `，跳过重复 ${skipped} 个` : ''}`)
+}
+
+/** 核对退回：记录退回原因 */
+function rejectDemandRow(id) {
+  const reason = window.prompt('请输入退回原因', '来源软件 SBOM 中不存在该组件')
+  if (reason === null) return
+  rejectDemand(id, reason)
+}
 
 /* —— 解析结果表格分页（每页 10 条） —— */
 const PARSE_PAGE_SIZE = 10
@@ -761,4 +1095,63 @@ async function submitRequest() {
 .ir-msg-leave-to {
   opacity: 0;
 }
+/* ===== Tab：软件入库需求反馈 / 组件入库需求反馈 ===== */
+.ir-tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.ir-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: #6b7280;
+  cursor: pointer;
+}
+.ir-tab:hover { color: #374151; }
+.ir-tab.is-active { color: #da203e; border-bottom-color: #da203e; font-weight: 600; }
+.ir-tab-badge {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #da203e;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* ===== 组件入库需求反馈 ===== */
+.ir-demand { display: flex; flex-direction: column; gap: 10px; }
+.ir-demand .ir-template-btn { cursor: pointer; }
+.ir-demand-hint { margin: 0; font-size: 12px; line-height: 1.7; color: #9ca3af; }
+.ir-demand-stats { font-size: 13px; color: #6b7280; }
+.ir-demand-purpose { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ir-demand-badge {
+  padding: 1px 8px;
+  border-radius: 9px;
+  background: #fef3c7;
+  color: #d97706;
+  font-size: 11.5px;
+}
+.ir-demand-badge.is-approved { background: #dcfce7; color: #16a34a; }
+.ir-demand-badge.is-rejected { background: #fee2e2; color: #dc2626; }
+.ir-demand-reason { margin-left: 6px; font-size: 11.5px; color: #dc2626; cursor: help; }
+.ir-demand-link {
+  padding: 0;
+  margin-right: 10px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #da203e;
+  cursor: pointer;
+}
+.ir-demand-link:hover { text-decoration: underline; }
+.ir-demand-empty { padding: 24px 0; text-align: center; color: #9ca3af; }
 </style>

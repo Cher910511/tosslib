@@ -421,10 +421,58 @@
           <button type="button" class="vt-tab-modal-close" @click="showSelectSoftware = false">×</button>
         </div>
         <div class="vt-tab-modal-body">
-          <!-- 搜索框 -->
-          <div class="vt-tab-card-search" style="margin-bottom:12px;max-width:100%">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input v-model="importSearch" type="text" class="vt-tab-card-input" :placeholder="importTab === 'software' ? '搜索软件名称...' : '搜索组件名称...'" />
+          <!-- 第一行：名称搜索 + 版本 -->
+          <div class="vt-tab-im-filter-row">
+            <div class="vt-tab-card-search" style="max-width:100%">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input v-model="curFilter.search" type="text" class="vt-tab-card-input" :placeholder="importTab === 'software' ? '搜索软件名称...' : '搜索组件名称...'" />
+            </div>
+            <input v-model="curFilter.version" class="vt-tab-im-input" type="text" placeholder="版本" />
+          </div>
+
+          <!-- 第二行：下拉筛选（软件 3 个：语言/技术栈/来源；组件 2 个：语言/来源） -->
+          <div class="vt-tab-im-filters" :class="{ 'vt-tab-im-filters--two': importTab === 'component' }">
+            <SearchSelect
+              v-model="curFilter.lang"
+              class="vt-tab-im-ss"
+              :options="importLangOptions"
+              placeholder="全部编程语言"
+              all-label="全部编程语言"
+              clearable
+              small
+            />
+            <SearchSelect
+              v-if="importTab === 'software'"
+              v-model="curFilter.techStack"
+              class="vt-tab-im-ss"
+              :options="importTechStackOptions"
+              placeholder="全部技术栈"
+              all-label="全部技术栈"
+              clearable
+              small
+            />
+            <SearchSelect
+              v-model="curFilter.source"
+              class="vt-tab-im-ss"
+              :options="importSourceOptions"
+              placeholder="全部数据来源"
+              all-label="全部数据来源"
+              clearable
+              small
+            />
+          </div>
+
+          <!-- 全选全部结果（跨页，适配大数量） -->
+          <div class="vt-tab-im-bulkbar">
+            <span class="vt-tab-im-bulkbar-info">
+              当前结果 {{ currentImportList.length }} 条 · 已选 {{ selectedNewSoftwareIds.length }} 条
+            </span>
+            <button type="button" class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs" @click="selectAllFiltered">
+              全选全部结果
+            </button>
+            <button type="button" class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs" @click="clearAllFilteredSelection">
+              取消全部选择
+            </button>
           </div>
           <!-- Tab 切换栏 -->
           <div class="vt-tab-im-tabs">
@@ -460,8 +508,9 @@
                     <th>软件名称</th>
                     <th>版本</th>
                     <th>编程语言</th>
-                    <th>开源许可证</th>
+                    <th>技术栈</th>
                     <th style="text-align:center">漏洞数</th>
+                    <th>数据来源</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -480,14 +529,15 @@
                     <td class="vt-tab-im-name">{{ r.name }}</td>
                     <td class="vt-tab-im-cell">{{ r.version }}</td>
                     <td class="vt-tab-im-cell"><span class="vt-tab-im-lang">{{ r.lang }}</span></td>
-                    <td class="vt-tab-im-cell"><span class="vt-tab-im-license">{{ r.license }}</span></td>
+                    <td class="vt-tab-im-cell">{{ r.techStack || '—' }}</td>
                     <td class="vt-tab-im-cell" style="text-align:center">
                       <span v-if="r.vulnCount > 0" class="vt-tab-im-vuln">{{ r.vulnCount }}</span>
                       <span v-else class="vt-tab-im-safe">0</span>
                     </td>
+                    <td class="vt-tab-im-cell">{{ r.source || '—' }}</td>
                   </tr>
                   <tr v-if="filteredImportSoftware.length === 0">
-                    <td colspan="6" class="vt-tab-empty-cell">暂无可用软件</td>
+                    <td colspan="7" class="vt-tab-empty-cell">暂无可用软件</td>
                   </tr>
                 </tbody>
               </table>
@@ -505,6 +555,7 @@
                     <th>组件名称</th>
                     <th>组件版本</th>
                     <th>编程语言</th>
+                    <th>数据来源</th>
                     <th>开源许可证</th>
                   </tr>
                 </thead>
@@ -524,10 +575,11 @@
                     <td class="vt-tab-im-name">{{ r.name }}</td>
                     <td class="vt-tab-im-cell">{{ r.version }}</td>
                     <td class="vt-tab-im-cell"><span class="vt-tab-im-lang">{{ r.lang }}</span></td>
+                    <td class="vt-tab-im-cell">{{ r.source || '—' }}</td>
                     <td class="vt-tab-im-cell"><span class="vt-tab-im-license">{{ r.license }}</span></td>
                   </tr>
                   <tr v-if="filteredImportComponent.length === 0">
-                    <td colspan="5" class="vt-tab-empty-cell">暂无可用组件</td>
+                    <td colspan="6" class="vt-tab-empty-cell">暂无可用组件</td>
                   </tr>
                 </tbody>
               </table>
@@ -719,9 +771,14 @@ const releaseTrain = ref(null)
 const releaseRemark = ref('')
 const releaseStartTime = ref('')
 const releaseEndTime = ref('')
-const importSearch = ref('')
 const importTab = ref('software')
 const importPage = ref(1)
+/** 软件/组件两套独立筛选状态：互不影响，切换 Tab 各自保留 */
+const importFilters = reactive({
+  software: { search: '', version: '', lang: '', techStack: '', source: '' },
+  component: { search: '', version: '', lang: '', source: '' },
+})
+const curFilter = computed(() => importFilters[importTab.value])
 const IMPORT_PAGE_SIZE_OPTIONS = [
   { value: 10, label: '10条/页' },
   { value: 20, label: '20条/页' },
@@ -873,34 +930,144 @@ const colspanCount = computed(() => {
 
 // 模拟组件数据
 const mockImportComponents = [
-  { id: 201, name: 'vue-router', version: '4.3.0', software: 'Vue.js', lang: 'JavaScript', license: 'MIT' },
-  { id: 202, name: 'react-dom', version: '18.2.0', software: 'React', lang: 'JavaScript', license: 'MIT' },
-  { id: 203, name: 'react-native', version: '0.73.6', software: 'React', lang: 'JavaScript', license: 'MIT' },
-  { id: 204, name: 'spring-boot-starter-web', version: '3.2.3', software: 'Spring Boot', lang: 'Java', license: 'Apache-2.0' },
-  { id: 205, name: '@angular/core', version: '17.3.4', software: 'Angular', lang: 'TypeScript', license: 'MIT' },
-  { id: 206, name: '@angular/router', version: '17.3.4', software: 'Angular', lang: 'TypeScript', license: 'MIT' },
-  { id: 207, name: '@nestjs/common', version: '10.3.8', software: 'NestJS', lang: 'TypeScript', license: 'MIT' },
-  { id: 208, name: 'tensorflow-core', version: '2.16.1', software: 'TensorFlow', lang: 'Python', license: 'Apache-2.0' },
-  { id: 209, name: 'nuxt', version: '3.12.0', software: 'Nuxt.js', lang: 'JavaScript', license: 'MIT' },
-  { id: 210, name: 'next', version: '14.2.3', software: 'Next.js', lang: 'JavaScript', license: 'MIT' },
+  { id: 201, name: 'vue-router', version: '4.3.0', software: 'Vue.js', lang: 'JavaScript', techStack: 'WEB技术', source: 'HUAWEI', license: 'MIT' },
+  { id: 202, name: 'react-dom', version: '18.2.0', software: 'React', lang: 'JavaScript', techStack: 'WEB技术', source: 'HUAWEI', license: 'MIT' },
+  { id: 203, name: 'react-native', version: '0.73.6', software: 'React', lang: 'JavaScript', techStack: '安卓应用与框架', source: 'ISACAS', license: 'MIT' },
+  { id: 204, name: 'spring-boot-starter-web', version: '3.2.3', software: 'Spring Boot', lang: 'Java', techStack: '通用开发库技术', source: 'ISACAS', license: 'Apache-2.0' },
+  { id: 205, name: '@angular/core', version: '17.3.4', software: 'Angular', lang: 'TypeScript', techStack: 'WEB技术', source: 'HUAWEI', license: 'MIT' },
+  { id: 206, name: '@angular/router', version: '17.3.4', software: 'Angular', lang: 'TypeScript', techStack: 'WEB技术', source: 'HUAWEI', license: 'MIT' },
+  { id: 207, name: '@nestjs/common', version: '10.3.8', software: 'NestJS', lang: 'TypeScript', techStack: '通用开发库技术', source: 'ISACAS', license: 'MIT' },
+  { id: 208, name: 'tensorflow-core', version: '2.16.1', software: 'TensorFlow', lang: 'Python', techStack: '人工智能技术', source: 'ISACAS', license: 'Apache-2.0' },
+  { id: 209, name: 'nuxt', version: '3.12.0', software: 'Nuxt.js', lang: 'JavaScript', techStack: 'WEB技术', source: 'HUAWEI', license: 'MIT' },
+  { id: 210, name: 'next', version: '14.2.3', software: 'Next.js', lang: 'JavaScript', techStack: 'WEB技术', source: 'HUAWEI', license: 'MIT' },
 ]
 
-// 弹窗 - 软件列表（已过滤通过）
-const filteredImportSoftware = computed(() => {
-  const q = importSearch.value.trim().toLowerCase()
-  let items = reviewResults.filter(r => r.reviewResult === '通过')
-  if (q) items = items.filter(r => r.name.toLowerCase().includes(q))
-  return items
+/* ===== 选择弹窗：多维筛选（名称 / 版本 / 编程语言 / 技术栈 / 数据来源） ===== */
+
+/** 技术栈分类（平台标准 41 类） */
+const TECH_STACKS = [
+  '大数据分析技术', 'PaaS', '存储及文件系统技术', 'SOA技术', 'Rel-MC', '安全组件', '研发工具',
+  '媒体软件技术', '数据压缩技术', '分布式通信技术', '编译器与编程语言技术', 'WEB技术',
+  '分布式中间件', '软件兼容性技术', '虚拟化技术', 'openstack', '操作系统技术', '数据库技术',
+  '区块链技术', '搜索技术', '可编程逻辑', 'NP', '光器件', '能源', '处理器', '存储器', '交换网',
+  '器件', 'ADDA', '计算硬件网卡', '安卓应用与框架', '应用多媒体', '通信协议应用', '软件测试',
+  '通用开发库技术', '人工智能技术', '桌面应用与框架技术', '文本处理技术', '鸿蒙应用与框架',
+  '字体技术', '云计算技术',
+]
+
+/** 编程语言（平台标准） */
+const LANGUAGES = [
+  'Python', 'C/C++', 'Java', 'C#', 'JavaScript', 'SQL', 'Go', 'Visual Basic', 'Fortran',
+  'Delphi/Object Pascal', 'MATLAB', 'Rust', 'Ruby', 'PHP', 'R', 'Swift', 'Assembly language',
+  'Kotlin', 'TypeScript', 'Scala',
+]
+
+/** 数据来源 */
+const DATA_SOURCES = ['HUAWEI', 'ISACAS']
+
+const importLangOptions = LANGUAGES.map(l => ({ label: l, value: l }))
+const importTechStackOptions = TECH_STACKS.map(t => ({ label: t, value: t }))
+const importSourceOptions = DATA_SOURCES.map(s => ({ label: s, value: s }))
+
+/** 统一匹配：按指定 Tab 的筛选状态匹配（软件与组件各用各的条件） */
+function matchImportRow(r, tab) {
+  const f = importFilters[tab]
+  const kw = f.search.trim().toLowerCase()
+  const v = f.version.trim().toLowerCase()
+  if (kw && !`${r.name} ${r.software || ''}`.toLowerCase().includes(kw)) return false
+  if (v && !String(r.version || '').toLowerCase().includes(v)) return false
+  if (f.lang && r.lang !== f.lang) return false
+  if (f.techStack && r.techStack !== f.techStack) return false
+  if (f.source && r.source !== f.source) return false
+  return true
+}
+
+/* ===== 演示数据：41 技术栈 × 20 语言 × 2 来源 = 1640 条
+   保证任一筛选条件（技术栈/语言/来源）都有几十条以上结果 ===== */
+const SOFTWARE_NAME_POOL = [
+  'OpenSSL', 'Spring Boot', 'Vue.js', 'React', 'Angular', 'Django', 'Flask', 'Kubernetes',
+  'Redis', 'MySQL', 'Nginx', 'TensorFlow', 'PyTorch', 'Kafka', 'Elasticsearch', 'PostgreSQL',
+  'RabbitMQ', 'NestJS', 'Next.js', 'Nuxt.js',
+]
+const COMPONENT_NAME_POOL = [
+  'vue-router', 'react-dom', 'react-native', 'spring-boot-starter-web', '@angular/core',
+  '@angular/router', '@nestjs/common', 'tensorflow-core', 'nuxt', 'next', 'axios', 'lodash',
+  'jackson-databind', 'log4j-core', 'guava', 'netty-all', 'commons-io', 'okhttp', 'slf4j-api',
+  'protobuf-java',
+]
+
+function buildImportCatalog(kind) {
+  const pool = kind === 'software' ? SOFTWARE_NAME_POOL : COMPONENT_NAME_POOL
+  const baseId = kind === 'software' ? 300000 : 400000
+  const rows = []
+  let seq = 0
+  TECH_STACKS.forEach((tech) => {
+    LANGUAGES.forEach((lang) => {
+      DATA_SOURCES.forEach((source) => {
+        seq += 1
+        rows.push({
+          id: baseId + seq,
+          name: pool[seq % pool.length],
+          version: `${1 + (seq % 4)}.${seq % 12}.${seq % 9}`,
+          lang,
+          techStack: tech,
+          source,
+          software: kind === 'component' ? pool[(seq * 7) % pool.length] : undefined,
+          license: seq % 3 === 0 ? 'Apache-2.0' : 'MIT',
+          vulnCount: seq % 7 === 0 ? 1 + (seq % 4) : 0,
+          scanStatus: seq % 2 === 0 ? '已扫描' : '未扫描',
+          reviewResult: '通过',
+        })
+      })
+    })
+  })
+  return rows
+}
+
+const IMPORT_SOFTWARE_CATALOG = buildImportCatalog('software')
+const IMPORT_COMPONENT_CATALOG = buildImportCatalog('component')
+
+/** 软件库全部数据：评审通过的软件（补技术栈/来源）+ 演示目录 */
+const allImportSoftware = computed(() => {
+  const real = reviewResults
+    .filter(r => r.reviewResult === '通过')
+    .map((r, i) => {
+      const seed = Math.abs(Number(r.id) || i + 1)
+      return {
+        ...r,
+        techStack: r.techStack || TECH_STACKS[seed % TECH_STACKS.length],
+        source: r.source || DATA_SOURCES[seed % DATA_SOURCES.length],
+      }
+    })
+  return [...real, ...IMPORT_SOFTWARE_CATALOG]
 })
 
-// 弹窗 - 组件列表（按搜索过滤）
-const filteredImportComponent = computed(() => {
-  const q = importSearch.value.trim().toLowerCase()
-  if (!q) return mockImportComponents
-  return mockImportComponents.filter(
-    r => r.name.toLowerCase().includes(q) || r.software.toLowerCase().includes(q),
-  )
-})
+/** 组件库全部数据 */
+const allImportComponent = IMPORT_COMPONENT_CATALOG
+
+// 弹窗 - 软件列表（按软件自己的筛选条件）
+const filteredImportSoftware = computed(() => allImportSoftware.value.filter(r => matchImportRow(r, 'software')))
+
+// 弹窗 - 组件列表（按组件自己的筛选条件）
+const filteredImportComponent = computed(() => allImportComponent.filter(r => matchImportRow(r, 'component')))
+
+/** 当前结果集（按 Tab 取软件或组件） */
+const currentImportList = computed(() =>
+  importTab.value === 'software' ? filteredImportSoftware.value : filteredImportComponent.value,
+)
+
+/** 全选全部结果（跨页，适配上万条数据） */
+function selectAllFiltered() {
+  const set = new Set(selectedNewSoftwareIds.value)
+  currentImportList.value.forEach(r => set.add(r.id))
+  selectedNewSoftwareIds.value = [...set]
+}
+
+/** 取消选择当前结果 */
+function clearAllFilteredSelection() {
+  const ids = new Set(currentImportList.value.map(r => r.id))
+  selectedNewSoftwareIds.value = selectedNewSoftwareIds.value.filter(id => !ids.has(id))
+}
 
 // 弹窗分页
 const importTotalPages = computed(() => {
@@ -948,7 +1115,12 @@ function toggleAllComponentPage() {
   }
 }
 
-watch(importSearch, () => { importPage.value = 1 })
+// 任一 Tab 的任一筛选项变化 → 回到第 1 页（两套条件各自保留，切换不清空）
+watch(
+  () => [importFilters.software, importFilters.component],
+  () => { importPage.value = 1 },
+  { deep: true },
+)
 watch(importTab, () => { importPage.value = 1 })
 watch(importPageSize, () => { importPage.value = 1 })
 
@@ -1234,7 +1406,7 @@ function toggleNewSoftware(id) {
 function confirmAddSoftware() {
   if (!activeTrain.value) return
   selectedNewSoftwareIds.value.forEach(id => {
-    const r = reviewResults.find(r => r.id === id)
+    const r = allImportSoftware.value.find(x => x.id === id) || allImportComponent.find(x => x.id === id)
     if (r && !activeTrain.value.softwareList.some(s => s.name === r.name)) {
       const existingIds = activeTrain.value.softwareList.map(s => s.id)
       const newId = Math.max(...existingIds, 1000) + 1
@@ -1988,7 +2160,18 @@ watch(activeTrainId, () => {
   animation: modalIn 0.2s ease;
 }
 
-.vt-tab-modal--wide { width: 720px; }
+/* 选择弹窗固定高度：内容区内部滚动，避免筛选/翻页时弹窗忽大忽小 */
+.vt-tab-modal--wide {
+  width: 720px;
+  height: min(780px, 90vh);
+  max-height: 90vh;
+}
+/* 内容区纵向 flex：筛选/看板/分页固定，列表占剩余空间自行滚动，外层弹窗不出滚动条 */
+.vt-tab-modal--wide .vt-tab-modal-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 .vt-tab-modal--xl { width: 960px; }
 
 @keyframes modalIn {
@@ -2119,7 +2302,11 @@ watch(activeTrainId, () => {
 .vt-tab-form-software-list-wrap {
   border: 1px solid #e5e7eb;
   border-radius: 6px;
-  max-height: 260px;
+  /* 高度交给弹窗剩余空间（flex:1），内部自己滚动，外层弹窗不出现滚动条 */
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;
   overflow-y: auto;
 }
 
@@ -2323,4 +2510,46 @@ watch(activeTrainId, () => {
 .vt-tab-viewers { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 0px; font-size: 12px; color: #374151; }
 .vt-tab-viewers-label { color: #6b7280; flex-shrink: 0; }
 .vt-tab-viewer-all { color: #9ca3af; }
+/* ===== 选择弹窗：多维筛选 + 跨页全选 ===== */
+/* 第一行：名称搜索 + 版本（类名避开表格行的 vt-tab-im-row） */
+.vt-tab-im-filter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+/* 第二行：下拉筛选（软件 3 列 / 组件 2 列） */
+.vt-tab-im-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.vt-tab-im-filters--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vt-tab-im-input {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  color: #374151;
+  outline: none;
+}
+.vt-tab-im-input:focus { border-color: #da203e; }
+.vt-tab-im-ss { width: 100%; min-width: 0; }
+.vt-tab-im-bulkbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid #eef0f3;
+  border-radius: 6px;
+  background: #fcfcfd;
+}
+.vt-tab-im-bulkbar-info { font-size: 12px; color: #6b7280; margin-right: auto; }
 </style>
