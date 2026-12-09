@@ -144,7 +144,7 @@
                 </h2>
                 <div class="vt-tab-card-header-actions">
                   <template v-if="activeTrain.status === '待发车'">
-                    <button type="button" class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs" @click="showSelectSoftware = true">从软件/组件库导入</button>
+                    <button type="button" class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs" @click="openImportPicker">从软件/组件库导入</button>
                   </template>
                   <button type="button" class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs" @click="toggleVersionInfo">
                     {{ showVersionInfo ? '收起信息树' : '版本火车信息树' }}
@@ -438,6 +438,7 @@
               :options="importLangOptions"
               placeholder="全部编程语言"
               all-label="全部编程语言"
+             
               clearable
               small
             />
@@ -448,6 +449,7 @@
               :options="importTechStackOptions"
               placeholder="全部技术栈"
               all-label="全部技术栈"
+             
               clearable
               small
             />
@@ -457,22 +459,22 @@
               :options="importSourceOptions"
               placeholder="全部数据来源"
               all-label="全部数据来源"
+             
               clearable
               small
             />
           </div>
 
-          <!-- 全选全部结果（跨页，适配大数量） -->
-          <div class="vt-tab-im-bulkbar">
+          <!-- 选择操作栏：按钮随 Tab 切换，全选后进入批量模式 -->
+          <div class="vt-tab-im-bulkbar" :class="{ 'is-locked': bulkLocked }">
             <span class="vt-tab-im-bulkbar-info">
-              当前结果 {{ currentImportList.length }} 条 · 已选 {{ selectedNewSoftwareIds.length }} 条
+              已选 {{ selectedNewSoftwareIds.length }} 条（软件 {{ selectedSoftwareCount }} · 组件 {{ selectedComponentCount }}）
             </span>
-            <button type="button" class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs" @click="selectAllFiltered">
-              全选全部结果
-            </button>
-            <button type="button" class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs" @click="clearAllFilteredSelection">
-              取消全部选择
-            </button>
+            <button
+              type="button"
+              class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs"
+              @click="bulkLocked ? exitBulkLock() : selectAllCurrentTab()"
+            >{{ bulkLocked ? '取消全选' : (importTab === 'software' ? '全选软件' : '全选组件') }}</button>
           </div>
           <!-- Tab 切换栏 -->
           <div class="vt-tab-im-tabs">
@@ -500,7 +502,7 @@
                 <thead>
                   <tr>
                     <th style="width:28px;text-align:center">
-                      <span class="vt-tab-im-check" @click.stop="toggleAllSoftwarePage">
+                      <span class="vt-tab-im-check" @click.stop="bulkLocked ? null : toggleAllSoftwarePage">
                         <span v-if="allSoftwarePageSelected" class="vt-tab-im-check--on">✓</span>
                         <span v-else class="vt-tab-im-check--off">○</span>
                       </span>
@@ -518,7 +520,7 @@
                     v-for="r in paginatedImportSoftware"
                     :key="r.id"
                     class="vt-tab-im-row"
-                    @click="toggleNewSoftware(r.id)"
+                    @click="bulkLocked ? null : toggleNewSoftware(r.id)"
                   >
                     <td style="text-align:center">
                       <span class="vt-tab-im-check">
@@ -547,16 +549,16 @@
                 <thead>
                   <tr>
                     <th style="width:28px;text-align:center">
-                      <span class="vt-tab-im-check" @click.stop="toggleAllComponentPage">
+                      <span class="vt-tab-im-check" @click.stop="bulkLocked ? null : toggleAllComponentPage">
                         <span v-if="allComponentPageSelected" class="vt-tab-im-check--on">✓</span>
                         <span v-else class="vt-tab-im-check--off">○</span>
                       </span>
                     </th>
                     <th>组件名称</th>
-                    <th>组件版本</th>
+                    <th>版本</th>
                     <th>编程语言</th>
-                    <th>数据来源</th>
                     <th>开源许可证</th>
+                    <th>数据来源</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -564,7 +566,7 @@
                     v-for="r in paginatedImportComponent"
                     :key="r.id"
                     class="vt-tab-im-row"
-                    @click="toggleNewSoftware(r.id)"
+                    @click="bulkLocked ? null : toggleNewSoftware(r.id)"
                   >
                     <td style="text-align:center">
                       <span class="vt-tab-im-check">
@@ -575,8 +577,8 @@
                     <td class="vt-tab-im-name">{{ r.name }}</td>
                     <td class="vt-tab-im-cell">{{ r.version }}</td>
                     <td class="vt-tab-im-cell"><span class="vt-tab-im-lang">{{ r.lang }}</span></td>
-                    <td class="vt-tab-im-cell">{{ r.source || '—' }}</td>
                     <td class="vt-tab-im-cell"><span class="vt-tab-im-license">{{ r.license }}</span></td>
+                    <td class="vt-tab-im-cell">{{ r.source || '—' }}</td>
                   </tr>
                   <tr v-if="filteredImportComponent.length === 0">
                     <td colspan="6" class="vt-tab-empty-cell">暂无可用组件</td>
@@ -587,6 +589,7 @@
           </div>
           <!-- 分页器 -->
           <div class="vt-tab-import-pager">
+            <span class="vt-tab-import-total">共 {{ currentImportList.length }} 条</span>
             <button type="button" class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs" :disabled="importPage <= 1" @click="importPage = Math.max(1, importPage - 1)">‹</button>
             <span class="vt-tab-import-page-current">{{ importPage }}</span>
             <button type="button" class="vt-tab-btn vt-tab-btn-outline vt-tab-btn-xs" :disabled="importPage >= importTotalPages" @click="importPage = Math.min(importTotalPages, importPage + 1)">›</button>
@@ -598,9 +601,15 @@
         <div class="vt-tab-modal-footer">
           <div class="vt-tab-footer-left">
             <span class="vt-tab-form-soft-count">已选 {{ selectedNewSoftwareIds.length }} 项</span>
+            <span v-if="bulkLocked" class="vt-tab-im-alert-inline"> 注意：全选后不支持逐条编辑，请取消全选后再逐条编辑。</span>
           </div>
           <button type="button" class="vt-tab-btn vt-tab-btn-ghost" @click="showSelectSoftware = false">取消</button>
-          <button type="button" class="vt-tab-btn vt-tab-btn-primary" @click="confirmAddSoftware" :disabled="selectedNewSoftwareIds.length === 0">确认添加 ({{ selectedNewSoftwareIds.length }})</button>
+          <button
+            type="button"
+            class="vt-tab-btn vt-tab-btn-primary"
+            @click="confirmAdd"
+            :disabled="selectedNewSoftwareIds.length === 0"
+          >确认添加 ({{ selectedNewSoftwareIds.length }})</button>
         </div>
       </div>
     </div>
@@ -779,6 +788,28 @@ const importFilters = reactive({
   component: { search: '', version: '', lang: '', source: '' },
 })
 const curFilter = computed(() => importFilters[importTab.value])
+
+/** 批量锁定按 Tab 隔离：软件与组件各自独立 */
+const bulkLockedByTab = reactive({ software: false, component: false })
+const bulkLocked = computed(() => bulkLockedByTab[importTab.value])
+
+function resetBulkLock() {
+  bulkLockedByTab.software = false
+  bulkLockedByTab.component = false
+}
+
+function openImportPicker() {
+  resetBulkLock()
+  selectedNewSoftwareIds.value = []
+  showSelectSoftware.value = true
+}
+
+/** 取消批量：只清当前 Tab 这一类的选择，另一类保留 */
+function exitBulkLock() {
+  const isSoftware = importTab.value === 'software'
+  bulkLockedByTab[importTab.value] = false
+  selectedNewSoftwareIds.value = selectedNewSoftwareIds.value.filter(id => (isSoftware ? id >= 400000 : id < 400000))
+}
 const IMPORT_PAGE_SIZE_OPTIONS = [
   { value: 10, label: '10条/页' },
   { value: 20, label: '20条/页' },
@@ -1009,6 +1040,7 @@ function buildImportCatalog(kind) {
           id: baseId + seq,
           name: pool[seq % pool.length],
           version: `${1 + (seq % 4)}.${seq % 12}.${seq % 9}`,
+          type: kind,
           lang,
           techStack: tech,
           source,
@@ -1056,11 +1088,30 @@ const currentImportList = computed(() =>
   importTab.value === 'software' ? filteredImportSoftware.value : filteredImportComponent.value,
 )
 
-/** 全选全部结果（跨页，适配上万条数据） */
-function selectAllFiltered() {
+/** 按钮随 Tab 走：软件 Tab 全选软件、组件 Tab 全选组件 */
+function selectAllCurrentTab() {
+  if (importTab.value === 'software') selectAllSoftware()
+  else selectAllComponent()
+}
+
+/** 已选拆分：软件与组件各选了多少 */
+const selectedSoftwareCount = computed(() => selectedNewSoftwareIds.value.filter(id => id < 400000).length)
+const selectedComponentCount = computed(() => selectedNewSoftwareIds.value.filter(id => id >= 400000).length)
+
+/** 全选软件加入：把软件库当前筛选结果全部加入选择（锁定只作用于软件 Tab） */
+function selectAllSoftware() {
   const set = new Set(selectedNewSoftwareIds.value)
-  currentImportList.value.forEach(r => set.add(r.id))
+  allImportSoftware.value.filter(r => matchImportRow(r, 'software')).forEach(r => set.add(r.id))
   selectedNewSoftwareIds.value = [...set]
+  bulkLockedByTab.software = true
+}
+
+/** 全选组件加入：把组件库当前筛选结果全部加入选择（锁定只作用于组件 Tab） */
+function selectAllComponent() {
+  const set = new Set(selectedNewSoftwareIds.value)
+  allImportComponent.filter(r => matchImportRow(r, 'component')).forEach(r => set.add(r.id))
+  selectedNewSoftwareIds.value = [...set]
+  bulkLockedByTab.component = true
 }
 
 /** 取消选择当前结果 */
@@ -1403,31 +1454,58 @@ function toggleNewSoftware(id) {
   else selectedNewSoftwareIds.value.push(id)
 }
 
-function confirmAddSoftware() {
-  if (!activeTrain.value) return
+/** 把当前选择写入版本火车，返回实际新增条数（同名同版本跳过） */
+function addSelectedToTrain() {
+  if (!activeTrain.value) return 0
+  let added = 0
+  const list = activeTrain.value.softwareList
+  let maxId = Math.max(...list.map(s => s.id), 1000)
   selectedNewSoftwareIds.value.forEach(id => {
     const r = allImportSoftware.value.find(x => x.id === id) || allImportComponent.find(x => x.id === id)
-    if (r && !activeTrain.value.softwareList.some(s => s.name === r.name)) {
-      const existingIds = activeTrain.value.softwareList.map(s => s.id)
-      const newId = Math.max(...existingIds, 1000) + 1
-      activeTrain.value.softwareList.push({
-        id: newId,
-        name: r.name,
-        type: 'software',
-        version: '1.0.0',
-        lang: r.lang,
-        license: r.license,
-        scanStatus: r.scanStatus || '未扫描',
-        reviewResult: r.reviewResult || '待定',
-        reviewOpinion: r.reviewOpinion || '',
-        status: '待发布',
-        scanned: r.scanStatus === '已扫描',
-      })
-    }
+    if (!r) return
+    if (list.some(s => s.name === r.name && s.version === r.version)) return
+    maxId += 1
+    list.push({
+      id: maxId,
+      name: r.name,
+      type: r.type || 'software',
+      version: r.version || '1.0.0',
+      lang: r.lang,
+      license: r.license,
+      scanStatus: r.scanStatus || '未扫描',
+      reviewResult: r.reviewResult || '待定',
+      reviewOpinion: r.reviewOpinion || '',
+      status: '待发布',
+      scanned: r.scanStatus === '已扫描',
+    })
+    added += 1
   })
+  return added
+}
+
+/** 版本一：逐条确认添加 */
+function confirmAddSoftware() {
+  if (!activeTrain.value) return
+  const added = addSelectedToTrain()
   selectedNewSoftwareIds.value = []
   showSelectSoftware.value = false
-  showToast('软件已添加到版本火车')
+  showToast(`已添加 ${added} 项到版本火车`)
+}
+
+/** 底部确认添加：版本二全选锁定后走批量提交，其余走逐条写入 */
+function confirmAdd() {
+  if (bulkLocked.value) confirmAddAll()
+  else confirmAddSoftware()
+}
+
+/** 版本二：全选后直接批量添加，不做逐条编辑 */
+function confirmAddAll() {
+  if (!activeTrain.value || !selectedNewSoftwareIds.value.length) return
+  const added = addSelectedToTrain()
+  selectedNewSoftwareIds.value = []
+  resetBulkLock()
+  showSelectSoftware.value = false
+  showToast(`已提交 ${added} 条，后台正在批量添加`)
 }
 
 // 监听 activeTrainId 变化重置选择
@@ -2467,6 +2545,7 @@ watch(activeTrainId, () => {
   padding-top: 12px;
   border-top: 1px solid #f3f4f6;
 }
+.vt-tab-import-total { margin-right: auto; font-size: 12px; color: #6b7280; }
 
 .vt-tab-import-page-current {
   display: inline-flex;
@@ -2552,4 +2631,12 @@ watch(activeTrainId, () => {
   background: #fcfcfd;
 }
 .vt-tab-im-bulkbar-info { font-size: 12px; color: #6b7280; margin-right: auto; }
+
+/* 批量锁定态 */
+.vt-tab-im-bulkbar.is-locked { border-color: #fbd5dc; background: #fff7f8; }
+
+/* 批量锁定提示：确认按钮组左侧的内联提示文字 */
+.vt-tab-im-alert-inline { margin-left: 10px; font-size: 12px; color: #c2740c; }
+.vt-tab-im-input:disabled,
+.vt-tab-card-input:disabled { background: #f9fafb; color: #9ca3af; cursor: not-allowed; }
 </style>
