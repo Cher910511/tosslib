@@ -184,7 +184,7 @@
           active-class="is-active"
         >
           <span class="nav-ico" aria-hidden="true">☑</span>
-          组件治理任务
+          组件治理
         </RouterLink>
         <!-- 我的待治理清单（一级菜单，库主可用） -->
         <RouterLink

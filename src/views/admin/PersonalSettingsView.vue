@@ -129,6 +129,10 @@
               <label class="mg-label">审核状态</label>
               <SearchSelect v-model="govFilters.status" class="mg-input" :options="STATUS_OPTIONS" all-label="全部" />
             </div>
+            <div class="mg-field">
+              <label class="mg-label">治理负责人</label>
+              <SearchSelect v-model="govFilters.owner" class="mg-input" :options="OWNER_OPTIONS" all-label="全部" />
+            </div>
           </div>
         </div>
 
@@ -139,13 +143,12 @@
               <tr>
                 <th>软件名称</th>
                 <th>版本</th>
-                <th>软件地址</th>
+                <th>源码托管地址</th>
                 <th>治理负责人</th>
                 <th>提交时间</th>
                 <th>入库时间</th>
                 <th>审核状态</th>
                 <th>原因</th>
-                <th>操作</th>
               </tr>
             </thead>
             <tbody>
@@ -153,10 +156,10 @@
                 <td class="mg-name">{{ item.name }}</td>
                 <td>
                   <button
-                    v-if="item.warehouseStatus === '已入库'"
+                    v-if="isScanned(item)"
                     type="button"
                     class="mg-version-link"
-                    @click="goSoftwareDetail(item)"
+                    @click="openComponentGovernance(item)"
                   >{{ item.version }}</button>
                   <span v-else>{{ item.version }}</span>
                 </td>
@@ -168,18 +171,9 @@
                 <td>{{ item.warehouseTime || '—' }}</td>
                 <td><span class="mg-status" :class="'mg-status--' + item.warehouseStatus">{{ item.warehouseStatus }}</span></td>
                 <td class="mg-reject-reason" :title="reasonOf(item)">{{ reasonOf(item) }}</td>
-                <td>
-                  <button
-                    v-if="canReopen(item)"
-                    type="button"
-                    class="mg-op-link"
-                    @click="openReopen(item)"
-                  >重新发起治理</button>
-                  <span v-else class="mg-muted">—</span>
-                </td>
               </tr>
               <tr v-if="!govPaginated.length">
-                <td colspan="9" class="mg-empty">暂无治理清单数据</td>
+                <td colspan="8" class="mg-empty">暂无治理清单数据</td>
               </tr>
             </tbody>
           </table>
@@ -201,6 +195,72 @@
             </label>
           </div>
         </footer>
+      </div>
+
+      <!-- ========== 组件入库：从已扫描完成的软件中选择组件 ========== -->
+      <div v-if="componentPicker" class="mg-dialog-mask" @click.self="closeComponentPicker">
+        <div class="mg-dialog mg-dialog--wide" role="dialog" aria-modal="true">
+          <h3 class="mg-dialog-title">
+            {{ componentPicker.name }} {{ componentPicker.version }} · 选择入库组件
+          </h3>
+          <p class="mg-dialog-text">
+            扫描出 {{ componentRows.length }} 个组件，已选 {{ selectedComponentIds.length }} 个。提交后进入组件治理任务（备份 → 扫描 → 审核 → 入库）。
+          </p>
+          <div class="mg-comp-bar">
+            <button type="button" class="mg-btn mg-btn--outline" @click="selectAllComponents">全选组件</button>
+            <button type="button" class="mg-btn mg-btn--outline" @click="clearComponentSelection">清空选择</button>
+          </div>
+          <div class="mg-table-wrap mg-comp-table">
+            <table class="mg-table">
+              <thead>
+                <tr>
+                  <th class="mg-comp-check-col">选</th>
+                  <th>组件名称</th>
+                  <th>版本</th>
+                  <th>生态</th>
+                  <th>许可证</th>
+                  <th>依赖类型</th>
+                  <th>漏洞数</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="c in componentPageItems" :key="c.id" class="mg-comp-row" @click="toggleComponent(c.id)">
+                  <td>
+                    <span class="mg-comp-check" :class="{ 'is-on': selectedComponentIds.includes(c.id) }">
+                      {{ selectedComponentIds.includes(c.id) ? '✓' : '○' }}
+                    </span>
+                  </td>
+                  <td class="mg-name">{{ c.name }}</td>
+                  <td>{{ c.version }}</td>
+                  <td>{{ c.eco }}</td>
+                  <td>{{ c.license }}</td>
+                  <td>{{ c.depType === 'direct' ? '直接依赖' : '间接依赖' }}</td>
+                  <td>{{ c.vulnCount || 0 }}</td>
+                </tr>
+                <tr v-if="!componentRows.length">
+                  <td colspan="7" class="mg-empty">该软件暂无扫描组件</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <footer class="mg-comp-pager">
+            <span class="mg-total">共 {{ componentRows.length }} 条</span>
+            <div class="mg-pager">
+              <button type="button" class="mg-page-btn" :disabled="componentPage <= 1" @click="componentPage -= 1">‹</button>
+              <span class="mg-page-btn is-active">{{ componentPage }}</span>
+              <button type="button" class="mg-page-btn" :disabled="componentPage >= componentPageCount" @click="componentPage += 1">›</button>
+            </div>
+          </footer>
+          <div class="mg-dialog-ft">
+            <button type="button" class="mg-dialog-btn" @click="closeComponentPicker">取消</button>
+            <button
+              type="button"
+              class="mg-dialog-btn mg-dialog-btn--primary"
+              :disabled="!selectedComponentIds.length"
+              @click="submitComponents"
+            >提交到组件治理任务 ({{ selectedComponentIds.length }})</button>
+          </div>
+        </div>
       </div>
 
       <!-- ========== 重新发起治理确认 ========== -->
@@ -250,6 +310,8 @@ import { ref, reactive, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getInboundRequests } from '../../data/inboundRequests.js'
 import { softwareList, voidedList, reopenGovernance } from '../../data/governanceStore.js'
+import { sbomOf, dedupeByPurl } from './governance-components/data/componentSbom.js'
+import { createTasks } from './governance-components/data/componentTasks.js'
 import { USERS } from '../../data/orgData.js'
 import SearchSelect from '../../components/common/SearchSelect.vue'
 
@@ -314,9 +376,16 @@ const myGovernanceItems = computed(() => {
 
 /* —— 筛选 —— */
 const govFilterOpen = ref(true)
-const govFilters = reactive({ name: '', version: '', status: '' })
+const govFilters = reactive({ name: '', version: '', status: '', owner: '' })
+
+/** 治理负责人选项：取当前清单中出现过的负责人去重 */
+const OWNER_OPTIONS = computed(() =>
+  [...new Set(myGovernanceItems.value.map((i) => i.govOwner).filter(Boolean))]
+    .map((o) => ({ value: o, label: o })),
+)
 
 const STATUS_OPTIONS = [
+  { value: '已扫描', label: '已扫描' },
   { value: '待审批', label: '待审批' },
   { value: '已入库', label: '已入库' },
   { value: '已拒绝', label: '已拒绝' },
@@ -335,13 +404,93 @@ const filteredItems = computed(() => {
   if (name) list = list.filter((i) => i.name.toLowerCase().includes(name))
   if (version) list = list.filter((i) => (i.version || '').toLowerCase().includes(version))
   if (govFilters.status) list = list.filter((i) => i.warehouseStatus === govFilters.status)
-  return list
+  if (govFilters.owner) list = list.filter((i) => (i.govOwner || '') === govFilters.owner)
+  // 审核状态轮转排序：已扫描 → 待审批 → 已入库 → 已拒绝 → 已作废 各取一条循环，
+  // 首屏即可看到全部状态，同类记录之间保持原有顺序
+  const statusOrder = ['已扫描', '待审批', '已入库', '已拒绝', '已作废']
+  const buckets = statusOrder.map((s) => list.filter((i) => i.warehouseStatus === s))
+  const others = list.filter((i) => !statusOrder.includes(i.warehouseStatus))
+  const out = []
+  const grouped = buckets.reduce((sum, b) => sum + b.length, 0)
+  for (let idx = 0; out.length < grouped; idx += 1) {
+    let pushed = false
+    buckets.forEach((b) => {
+      if (b[idx]) {
+        out.push(b[idx])
+        pushed = true
+      }
+    })
+    if (!pushed) break
+  }
+  return [...out, ...others]
 })
+
+/* —— 组件入库：提交人从已扫描完成的软件中挑选需要治理入库的组件 —— */
+const componentPicker = ref(null)
+const componentRows = ref([])
+const selectedComponentIds = ref([])
+const componentPage = ref(1)
+const COMPONENT_PAGE_SIZE = 10
+
+const componentPageCount = computed(() => Math.max(1, Math.ceil(componentRows.value.length / COMPONENT_PAGE_SIZE)))
+const componentPageItems = computed(() => {
+  const start = (componentPage.value - 1) * COMPONENT_PAGE_SIZE
+  return componentRows.value.slice(start, start + COMPONENT_PAGE_SIZE)
+})
+
+/** 能否进入组件遴选：只有已拒绝、已作废的软件不可点，其余状态均可 */
+function isScanned(item) {
+  if (!item) return false
+  return item.warehouseStatus !== '已拒绝' && item.warehouseStatus !== '已作废'
+}
+
+/** 打开组件选择：展示该软件扫描出的组件清单 */
+function openComponentPicker(item) {
+  if (!isScanned(item)) {
+    window.alert('该软件尚未完成扫描，暂无组件可入库')
+    return
+  }
+  componentPicker.value = item
+  componentRows.value = dedupeByPurl(sbomOf(item))
+  selectedComponentIds.value = []
+  componentPage.value = 1
+}
+
+function closeComponentPicker() {
+  componentPicker.value = null
+  componentRows.value = []
+  selectedComponentIds.value = []
+}
+
+function toggleComponent(id) {
+  const set = new Set(selectedComponentIds.value)
+  if (set.has(id)) set.delete(id)
+  else set.add(id)
+  selectedComponentIds.value = [...set]
+}
+
+function selectAllComponents() {
+  selectedComponentIds.value = componentRows.value.map((c) => c.id)
+}
+
+function clearComponentSelection() {
+  selectedComponentIds.value = []
+}
+
+/** 提交到组件治理任务：备份 → 扫描 → 审核 → 入库 */
+function submitComponents() {
+  if (!componentPicker.value || !selectedComponentIds.value.length) return
+  const chosen = componentRows.value.filter((c) => selectedComponentIds.value.includes(c.id))
+  const { created, skipped } = createTasks(chosen, componentPicker.value)
+  window.alert(`已提交 ${created} 个组件进入组件治理任务${skipped ? `，跳过重复 ${skipped} 个` : ''}`)
+  closeComponentPicker()
+}
 
 function clearGovFilter() {
   govFilters.name = ''
   govFilters.version = ''
   govFilters.status = ''
+  govFilters.owner = ''
   govPage.value = 1
 }
 
@@ -355,6 +504,14 @@ function reasonOf(item) {
 /** 已入库软件版本点击 → 软件详情 */
 function goSoftwareDetail(item) {
   router.push({ name: 'software-detail', query: { name: item.name, version: item.version } })
+}
+
+/** 已扫描完成 → 进入组件遴选页（原侧栏选择器整页化），勾选组件后提交组件治理 */
+function openComponentGovernance(item) {
+  router.push({
+    name: 'admin-gov-components',
+    query: { software: String(item.id), name: item.name, version: item.version },
+  })
 }
 
 /* ===== 重新发起治理：原作废记录保持终态，另起一轮新治理 ===== */
@@ -769,7 +926,17 @@ watch(govPageSize, () => { govPage.value = 1 })
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  /* 固定列宽，避免各列随内容宽窄不一 */
+  table-layout: fixed;
 }
+.mg-table th:nth-child(1) { width: 13%; }
+.mg-table th:nth-child(2) { width: 9%; }
+.mg-table th:nth-child(3) { width: 22%; }
+.mg-table th:nth-child(4) { width: 11%; }
+.mg-table th:nth-child(5) { width: 12%; }
+.mg-table th:nth-child(6) { width: 12%; }
+.mg-table th:nth-child(7) { width: 8%; }
+.mg-table th:nth-child(8) { width: 13%; }
 .mg-table th,
 .mg-table td {
   padding: 12px 10px;
@@ -777,6 +944,8 @@ watch(govPageSize, () => { govPage.value = 1 })
   border-bottom: 1px solid #f0f0f0;
   vertical-align: middle;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mg-table th {
   font-weight: 500;
@@ -876,7 +1045,7 @@ watch(govPageSize, () => { govPage.value = 1 })
   max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #2563eb;
+  color: #4b5563;
   font-size: 12px;
 }
 .mg-version-link {
@@ -954,6 +1123,11 @@ watch(govPageSize, () => { govPage.value = 1 })
   border-radius: 4px;
   font-size: 12px;
   font-weight: 500;
+}
+.mg-status--已扫描 {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
 }
 .mg-status--待审批 {
   color: #b45309;
@@ -1057,4 +1231,26 @@ watch(govPageSize, () => { govPage.value = 1 })
   white-space: nowrap;
   border: 0;
 }
+/* ===== 组件入库选择弹窗 ===== */
+.mg-ops { white-space: nowrap; }
+.mg-op-link--comp { margin-left: 10px; }
+.mg-dialog--wide { width: 860px; max-width: 92vw; }
+.mg-comp-bar { display: flex; gap: 8px; margin-bottom: 8px; }
+.mg-comp-table { max-height: 360px; overflow-y: auto; }
+.mg-comp-check-col { width: 36px; text-align: center; }
+.mg-comp-row { cursor: pointer; }
+.mg-comp-row:hover { background: #f9fafb; }
+.mg-comp-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid #d1d5db;
+  font-size: 10px;
+  color: transparent;
+}
+.mg-comp-check.is-on { background: #da203e; border-color: #da203e; color: #fff; }
+.mg-comp-pager { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
 </style>

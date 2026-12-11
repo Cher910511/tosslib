@@ -152,7 +152,6 @@ const stats = computed(() => {
   return {
     asset: all.filter((c) => c.globalState === 'asset').length,
     running: all.filter((c) => c.globalState === 'running').length,
-    failed: all.filter((c) => c.globalState === 'failed').length,
     none: all.filter((c) => c.globalState === 'none').length,
   }
 })

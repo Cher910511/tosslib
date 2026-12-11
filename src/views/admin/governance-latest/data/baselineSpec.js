@@ -23,7 +23,7 @@ export const BASELINE_SPEC = [
     name: '高危及以上漏洞控制',
     desc: '检查软件及依赖是否存在可被利用且未有效处置的高危及以上漏洞',
     method: '存在高危/超危漏洞（CVSS>7）且未被修复判为不合格；重点关注未授权访问、权限绕过、数据泄露',
-    auto: false,
+    auto: true,
     type: 'sca',
     tool: '工具已支持，结论需人工确认',
     ref: '漏洞 & 组件列表',

@@ -12,16 +12,13 @@
     </header>
 
     <BaselineCheckList
+      ref="listRef"
       class="bcs-list"
       :item="item"
       :highlight-id="highlightId"
       @select="(id) => emit('select', id)"
       @saved="(it) => emit('saved', it)"
     />
-
-    <footer class="bcs-ft">
-      <span class="bcs-tip">选择即保存 · 14 项全部合格后可提交入库</span>
-    </footer>
   </aside>
 </template>
 
@@ -43,10 +40,11 @@ const emit = defineEmits(['toggle', 'select', 'saved'])
   flex-shrink: 0;
   /* 高度由外层 grid 拉伸决定（与左侧同高），自身不再限制高度 */
   min-height: 0;
-  border: 1px solid #eef0f3;
+  border: 1px solid #dbe0e9;
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+  /* 白底靠整卡边框与左侧内容区分 */
+  background: #ffffff;
+  box-shadow: 0 1px 5px rgba(17, 24, 39, 0.05);
   overflow: hidden;
 }
 .bcs-hd {
@@ -55,34 +53,34 @@ const emit = defineEmits(['toggle', 'select', 'saved'])
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
-  border-bottom: 1px solid #f0f2f4;
-  background: #fcfcfd;
+  border-bottom: 1px solid #e1e6ef;
+  background: #3355c4;
 }
 .bcs-hd-main { min-width: 0; }
-.bcs-title { display: block; font-size: 13px; font-weight: 600; color: #111827; }
+.bcs-title { display: block; font-size: 13px; font-weight: 600; color: #fff; }
 .bcs-sub {
   display: block;
   margin-top: 2px;
   font-size: 11.5px;
-  color: #6b7280;
+  color: rgba(255, 255, 255, 0.84);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.bcs-sub em { margin-left: 4px; font-style: normal; color: #2563eb; }
+.bcs-sub em { margin-left: 4px; font-style: normal; color: #fff; }
 .bcs-toggle {
   flex-shrink: 0;
   width: 22px;
   height: 22px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 5px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.16);
   font-size: 12px;
   line-height: 1;
-  color: #6b7280;
+  color: #fff;
   cursor: pointer;
 }
-.bcs-toggle:hover { background: #f3f4f6; }
+.bcs-toggle:hover { background: rgba(255, 255, 255, 0.28); }
 .bcs-list { flex: 1; min-height: 0; padding: 0 12px; }
 .bcs-ft {
   display: flex;
@@ -90,8 +88,8 @@ const emit = defineEmits(['toggle', 'select', 'saved'])
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
-  border-top: 1px solid #f0f2f4;
-  background: #fcfcfd;
+  border-top: 1px solid #eceff3;
+  background: #fff;
 }
 .bcs-tip { font-size: 11px; color: #9ca3af; }
 .bcs-save {

@@ -13,13 +13,27 @@ import { ref } from 'vue'
 
 /** 依赖类型 */
 export const DEP_TYPE = { DIRECT: 'direct', TRANSITIVE: 'transitive' }
-/** 资产状态：未入库 / 已提交待治理 / 已在资产库 */
-export const ASSET_STATE = { NONE: 'none', PENDING: 'pending', ASSET: 'asset' }
+/** 资产状态：未入库 / 已提交待治理 / 已在资产库 / 曾入库后被出库 / 已拒绝 / 已作废 */
+export const ASSET_STATE = {
+  NONE: 'none',
+  PENDING: 'pending',
+  ASSET: 'asset',
+  REMOVED: 'removed',
+  REJECTED: 'rejected',
+  VOIDED: 'voided',
+}
 /** 入库建议：推荐入库 / 待确认 / 不推荐 */
 export const RECOMMEND = { RECOMMEND: 'recommend', CONFIRM: 'confirm', SKIP: 'skip' }
 
 export const DEP_TYPE_LABEL = { direct: '直接依赖', transitive: '间接依赖' }
-export const ASSET_STATE_LABEL = { none: '未入库', pending: '待治理', asset: '已入库' }
+export const ASSET_STATE_LABEL = {
+  none: '未入库',
+  pending: '待治理',
+  asset: '已入库',
+  removed: '已出库',
+  rejected: '已拒绝',
+  voided: '已作废',
+}
 export const RECOMMEND_LABEL = { recommend: '推荐入库', confirm: '待确认', skip: '不推荐' }
 
 const LIBS = [
@@ -70,9 +84,20 @@ function makeComponent(i) {
   const vulnCount = i % 11 === 0 ? 1 + (i % 4) : i % 7 === 0 ? 1 : 0
   const riskLevel = vulnCount >= 3 ? 'high' : vulnCount > 0 ? 'medium' : 'none'
   const license = i % 13 === 0 ? pick(['GPL-3.0', 'LGPL-2.1'], i) : lic || pick(LICENSES, i)
-  // 资产状态：约 8% 已在资产库，约 6% 已提交待治理，其余未入库
+  // 资产状态：约 8% 已在资产库、3% 已出库、2% 已拒绝、2% 已作废、6% 治理中，其余未入库
   const mod = i % 100
-  const assetState = mod < 8 ? ASSET_STATE.ASSET : mod < 14 ? ASSET_STATE.PENDING : ASSET_STATE.NONE
+  const assetState =
+    mod < 8
+      ? ASSET_STATE.ASSET
+      : mod < 11
+        ? ASSET_STATE.REMOVED
+        : mod < 13
+          ? ASSET_STATE.REJECTED
+          : mod < 15
+            ? ASSET_STATE.VOIDED
+            : mod < 21
+              ? ASSET_STATE.PENDING
+              : ASSET_STATE.NONE
 
   const component = {
     id: `cmp-${String(i + 1).padStart(4, '0')}`,
@@ -101,7 +126,12 @@ function makeComponent(i) {
  *  - 其余（深层、低价值间接依赖）→ 不推荐
  */
 export function recommendOf(c) {
-  if (c.assetState === ASSET_STATE.ASSET) return RECOMMEND.SKIP
+  // 已入库、已出库、已拒绝：不参与推荐（遴选列表也不再展示）
+  if (
+    c.assetState === ASSET_STATE.ASSET ||
+    c.assetState === ASSET_STATE.REMOVED ||
+    c.assetState === ASSET_STATE.REJECTED
+  ) return RECOMMEND.SKIP
   if (!c.version || !c.purl) return RECOMMEND.CONFIRM
   if (c.depType === DEP_TYPE.DIRECT || c.level <= 2) return RECOMMEND.RECOMMEND
   if (c.riskLevel === 'high' || c.license === 'GPL-3.0') return RECOMMEND.RECOMMEND
@@ -111,7 +141,7 @@ export function recommendOf(c) {
 /** 全量 SBOM 组件（演示：1200 条，真实场景可达数千条，必须分页加载） */
 export const sbomComponents = ref(Array.from({ length: 1200 }, (_, i) => makeComponent(i)))
 
-/** 提交组件入库：勾选的未入库组件进入「待治理」，已入库/已提交的不重复处理 */
+/** 提交组件入库：仅未入库组件进入「待治理」，其余状态一律不重复处理 */
 export function submitComponentIds(ids) {
   const set = new Set(ids)
   let submitted = 0
@@ -129,13 +159,17 @@ export function submitComponentIds(ids) {
   return { submitted, skipped }
 }
 
-/** 统计：按推荐分类 + 资产状态汇总 */
+/** 统计：按推荐分类 + 资产状态汇总（推荐分类只统计未入库与已作废这类可提交候选） */
 export function componentStats(list) {
   const total = list.length
-  const recommend = list.filter((c) => c.assetState !== ASSET_STATE.ASSET && c.recommend === RECOMMEND.RECOMMEND).length
-  const confirm = list.filter((c) => c.assetState !== ASSET_STATE.ASSET && c.recommend === RECOMMEND.CONFIRM).length
-  const skipped = list.filter((c) => c.assetState !== ASSET_STATE.ASSET && c.recommend === RECOMMEND.SKIP).length
+  const candidate = (c) => c.assetState === ASSET_STATE.NONE || c.assetState === ASSET_STATE.VOIDED
+  const recommend = list.filter((c) => candidate(c) && c.recommend === RECOMMEND.RECOMMEND).length
+  const confirm = list.filter((c) => candidate(c) && c.recommend === RECOMMEND.CONFIRM).length
+  const skipped = list.filter((c) => candidate(c) && c.recommend === RECOMMEND.SKIP).length
   const asset = list.filter((c) => c.assetState === ASSET_STATE.ASSET).length
   const pending = list.filter((c) => c.assetState === ASSET_STATE.PENDING).length
-  return { total, recommend, confirm, skipped, asset, pending }
+  const removed = list.filter((c) => c.assetState === ASSET_STATE.REMOVED).length
+  const rejected = list.filter((c) => c.assetState === ASSET_STATE.REJECTED).length
+  const voided = list.filter((c) => c.assetState === ASSET_STATE.VOIDED).length
+  return { total, recommend, confirm, skipped, asset, pending, removed, rejected, voided }
 }

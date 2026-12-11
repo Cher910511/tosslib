@@ -17,11 +17,6 @@
             </div>
             <span class="hero-meta-divider" />
             <div class="hero-meta-cell">
-              <span class="hero-meta-k">评分</span>
-              <span class="hero-meta-v hero-meta-v--score">{{ displayPkg.score ?? '—' }}</span>
-            </div>
-            <span class="hero-meta-divider" />
-            <div class="hero-meta-cell">
               <span class="hero-meta-k">漏洞</span>
               <span class="hero-meta-v hero-meta-v--vuln-line">
                 <span v-if="!displayPkg.vulnCount && displayPkg.vulnCount !== 0" class="hero-vuln-empty">—</span>
@@ -937,23 +932,6 @@
             </div>
           </div>
         </div>
-        <!-- 评分 -->
-        <div class="info-card-fill">
-          <div class="card-header">
-            <span class="card-header-ico">★</span>
-            <span class="card-title">评分</span>
-          </div>
-          <div class="stat-grid-2">
-            <div class="stat-card stat-card--accent">
-              <span class="stat-val">{{ scoreData.scorecard ?? '—' }}</span>
-              <span class="stat-lbl">Scorecard</span>
-            </div>
-            <div class="stat-card stat-card--accent">
-              <span class="stat-val">{{ scoreData.criticality ?? '—' }}</span>
-              <span class="stat-lbl">Criticality</span>
-            </div>
-          </div>
-        </div>
         <!-- 贡献者列表 -->
         <div class="info-card-fill info-card-fill--wide">
           <div class="card-header">
@@ -1005,9 +983,6 @@
               <div class="version-mid">
                 <span class="version-date">{{ row.released }}</span>
                 <span class="version-vuln">{{ row.vulnCount ?? '—' }} 个漏洞</span>
-              </div>
-              <div class="version-right">
-                <span class="version-score">评分 {{ row.score }}</span>
               </div>
             </div>
           </div>
@@ -1090,9 +1065,7 @@
             <div class="vd-dl-row"><dt>漏洞类别</dt><dd>{{ zerodayDetail.vulnerability_types || '—' }}</dd></div>
             <div class="vd-dl-row"><dt>涉及组件</dt><dd>{{ zerodayDetail.affected_components || '—' }}</dd></div>
             <div class="vd-dl-row"><dt>涉及文件</dt><dd class="mono-text">{{ zerodayDetail.affected_files || '—' }}</dd></div>
-            <!-- 风险评分 / 发布时间：0Day 样例未提供，按文档要求显示「—」，
-                 不用等级、自评向量或平台同步时间替代 -->
-            <div class="vd-dl-row"><dt>风险评分</dt><dd class="vd-muted">—</dd></div>
+            <!-- 发布时间：0Day 样例未提供，按文档要求显示「—」 -->
             <div class="vd-dl-row"><dt>发布时间</dt><dd class="vd-muted">—</dd></div>
           </dl>
           <section class="vd-section"><h4>漏洞描述</h4><p>{{ zerodayDetail.summary || '—' }}</p></section>

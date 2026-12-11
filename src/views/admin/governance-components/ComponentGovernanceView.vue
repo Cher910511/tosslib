@@ -3,102 +3,54 @@
     <!-- 页头 -->
     <header class="cg-hd">
       <div>
-        <h1 class="cg-title">组件遴选</h1>
+        <h1 class="cg-title">
+          <span class="cg-title-soft">{{ currentSoftware.name }} {{ currentSoftware.version }}</span>
+          组件遴选
+        </h1>
         <p class="cg-sub">
-          当前软件：<b class="cg-soft">{{ currentSoftware.name }} {{ currentSoftware.version }}</b>
-          · 列表仅包含该软件 SBOM 中的依赖组件，勾选后提交组件治理，不影响软件本身入库。
+          列表仅包含该软件的依赖组件（已进行去重），勾选后提交组件治理，不影响软件本身入库。
+          仅【未治理】组件可提交治理，已入库、治理中、已拒绝、已作废的组件不支持提交。
         </p>
       </div>
     </header>
 
-    <!-- 统计卡：范围＝当前软件版本 -->
-    <section class="cg-stats">
-      <div class="cg-stat">
-        <span class="cg-stat-val">{{ stats.total }}</span>
-        <span class="cg-stat-lbl">SBOM 组件总数</span>
-      </div>
-      <div class="cg-stat cg-stat--muted">
-        <span class="cg-stat-val">{{ stats.asset }}</span>
-        <span class="cg-stat-lbl">已入库</span>
-      </div>
-      <div class="cg-stat cg-stat--pending">
-        <span class="cg-stat-val">{{ stats.running }}</span>
-        <span class="cg-stat-lbl">治理中</span>
-      </div>
-      <div class="cg-stat cg-stat--ok">
-        <span class="cg-stat-val">{{ stats.none }}</span>
-        <span class="cg-stat-lbl">未治理</span>
-      </div>
-      <div class="cg-stat cg-stat--warn">
-        <span class="cg-stat-val">{{ stats.failed }}</span>
-        <span class="cg-stat-lbl">治理失败</span>
-      </div>
-      <div class="cg-stat cg-stat--selected">
-        <span class="cg-stat-val">{{ stats.selected }}</span>
-        <span class="cg-stat-lbl">本次已选择</span>
-      </div>
-    </section>
-
     <!-- 筛选：Tab + 条件 -->
     <section class="cg-filter">
-      <div class="cg-tabs">
-        <button
-          v-for="t in TABS"
-          :key="t.key"
-          type="button"
-          class="cg-tab"
-          :class="{ 'is-active': activeTab === t.key }"
-          @click="activeTab = t.key"
-        >{{ t.label }}</button>
+      <div class="cg-filter-hd">
+        <span class="cg-filter-title">筛选信息</span>
+        <button type="button" class="cg-filter-clear" @click="clearFilters">清空</button>
       </div>
 
-      <div class="cg-conds">
-        <input v-model="keyword" class="cg-input" type="search" placeholder="搜索组件名称 / PURL" />
-        <select v-model="ecoFilter" class="cg-select">
-          <option value="">全部生态</option>
-          <option v-for="e in ecoOptions" :key="e" :value="e">{{ e }}</option>
-        </select>
-        <select v-model="depType" class="cg-select">
-          <option value="">全部依赖类型</option>
-          <option value="direct">直接依赖</option>
-          <option value="transitive">间接依赖</option>
-        </select>
-        <select v-model="levelFilter" class="cg-select">
-          <option value="">全部层级</option>
-          <option value="1">一级</option>
-          <option value="2">二级</option>
-          <option value="3">三级及以上</option>
-        </select>
-        <select v-model="licenseFilter" class="cg-select">
-          <option value="">全部许可证</option>
-          <option v-for="l in licenseOptions" :key="l" :value="l">{{ l }}</option>
-        </select>
-        <select v-model="riskFilter" class="cg-select">
-          <option value="">全部风险</option>
-          <option value="high">有高危漏洞</option>
-          <option value="has">有漏洞</option>
-          <option value="none">无漏洞</option>
-        </select>
-        <select v-model="stateFilter" class="cg-select">
-          <option value="">全部入库状态</option>
-          <option value="asset">已入库</option>
-          <option value="running">治理中</option>
-          <option value="none">未治理</option>
-          <option value="failed">治理失败</option>
-        </select>
+      <div class="cg-filter-grid">
+        <div class="cg-field">
+          <label class="cg-label">组件名称</label>
+          <input v-model="keyword" class="cg-input" type="search" placeholder="搜索组件名称" />
+        </div>
+        <div class="cg-field">
+          <label class="cg-label">版本</label>
+          <input v-model.trim="versionFilter" class="cg-input" type="text" placeholder="请输入版本号" />
+        </div>
+        <div class="cg-field">
+          <label class="cg-label">依赖类型</label>
+          <select v-model="depType" class="cg-select">
+            <option value="">全部依赖类型</option>
+            <option value="direct">直接依赖</option>
+            <option value="transitive">间接依赖</option>
+          </select>
+        </div>
+        <div class="cg-field">
+          <label class="cg-label">入库状态</label>
+          <select v-model="stateFilter" class="cg-select">
+            <option value="">全部入库状态</option>
+            <option value="none">未治理</option>
+            <option value="running">治理中</option>
+            <option value="asset">已入库</option>
+            <option value="voided">已作废</option>
+            <option value="rejected">已拒绝</option>
+            <option value="removed">已出库</option>
+          </select>
+        </div>
       </div>
-    </section>
-
-    <!-- 快捷选择：只勾选，不直接提交 -->
-    <section class="cg-strategy">
-      <span class="cg-strategy-lbl">快捷选择</span>
-      <button type="button" class="cg-strategy-btn" @click="applyStrategy('basic')">选择直接依赖</button>
-      <button type="button" class="cg-strategy-btn" @click="applyStrategy('core')">选择核心依赖（直接 + 一级间接）</button>
-      <button type="button" class="cg-strategy-btn" @click="applyStrategy('risk')">选择风险组件</button>
-      <button type="button" class="cg-strategy-btn" @click="applyStrategy('none')">选择全部未治理</button>
-      <button type="button" class="cg-strategy-btn cg-strategy-btn--ghost" @click="selectFiltered">按当前筛选全选（跨页）</button>
-      <button type="button" class="cg-strategy-btn cg-strategy-btn--ghost" @click="clearSelection">清空选择</button>
-      <span class="cg-strategy-hint">筛选共 {{ filtered.length }} 条，已选 {{ selectedIds.length }} 条</span>
     </section>
 
     <!-- 表格 -->
@@ -116,13 +68,10 @@
             </th>
             <th>组件名称</th>
             <th>版本</th>
+            <th>组织编号</th>
             <th>PURL</th>
             <th>依赖类型</th>
-            <th class="cg-num">层级</th>
-            <th>许可证</th>
-            <th>漏洞风险</th>
             <th>入库状态</th>
-            <th>操作</th>
           </tr>
         </thead>
         <tbody>
@@ -131,33 +80,25 @@
               <input
                 type="checkbox"
                 :checked="isSelected(c.id)"
-                :disabled="c.globalState === 'asset' || c.globalState === 'running'"
+                :disabled="!selectable(c)"
                 @change="toggleRow(c.id, $event.target.checked)"
               />
             </td>
             <td class="cg-name">{{ c.name }}</td>
             <td class="cg-ver">{{ c.version || '—' }}</td>
+            <td class="cg-group" :title="c.group || ''">{{ c.group || '—' }}</td>
             <td class="cg-purl" :title="c.purl || ''">{{ c.purl || '—' }}</td>
             <td>
               <span class="cg-tag" :class="c.depType === 'direct' ? 'cg-tag--direct' : ''">
                 {{ DEP_TYPE_LABEL[c.depType] }}
               </span>
             </td>
-            <td class="cg-num">{{ c.level }}</td>
-            <td>{{ c.license || '—' }}</td>
-            <td>
-              <span v-if="c.vulnCount" class="cg-risk" :class="'is-' + c.riskLevel">{{ c.vulnCount }} 个</span>
-              <span v-else class="cg-muted">—</span>
-            </td>
             <td>
               <span class="cg-state" :class="'is-' + c.globalState">{{ GLOBAL_STATE_LABEL[c.globalState] }}</span>
             </td>
-            <td>
-              <button type="button" class="cg-link" @click="openDetail(c)">查看详情</button>
-            </td>
           </tr>
           <tr v-if="!paged.length">
-            <td colspan="10" class="cg-empty">当前筛选条件下没有组件</td>
+            <td colspan="7" class="cg-empty">当前筛选条件下没有组件</td>
           </tr>
         </tbody>
       </table>
@@ -165,11 +106,21 @@
 
     <!-- 分页 -->
     <footer class="cg-pager">
-      <span class="cg-pager-info">共 {{ filtered.length }} 条 · 第 {{ page }} / {{ pageCount }} 页</span>
+      <span class="cg-pager-info">共 {{ filtered.length }} 条</span>
       <div class="cg-pager-actions">
-        <button type="button" class="cg-btn" :disabled="page <= 1" @click="page -= 1">上一页</button>
-        <button type="button" class="cg-btn" :disabled="page >= pageCount" @click="page += 1">下一页</button>
-        <select v-model.number="pageSize" class="cg-select">
+        <button type="button" class="cg-page-btn" :disabled="page <= 1" aria-label="上一页" @click="page -= 1">‹</button>
+        <template v-for="(p, idx) in pageItems" :key="`${p}-${idx}`">
+          <span v-if="p === '…'" class="cg-page-ellipsis">…</span>
+          <button
+            v-else
+            type="button"
+            class="cg-page-btn"
+            :class="{ 'is-active': p === page }"
+            @click="page = p"
+          >{{ p }}</button>
+        </template>
+        <button type="button" class="cg-page-btn" :disabled="page >= pageCount" aria-label="下一页" @click="page += 1">›</button>
+        <select v-model.number="pageSize" class="cg-page-size">
           <option :value="20">20 条 / 页</option>
           <option :value="50">50 条 / 页</option>
           <option :value="100">100 条 / 页</option>
@@ -206,10 +157,8 @@
       <div class="cg-modal-box">
         <h3 class="cg-modal-title">确认提交组件治理？</h3>
         <p class="cg-modal-text">
-          本次共选择 <b>{{ confirmSummary.selected }}</b> 个组件，其中
-          <b>{{ confirmSummary.selectable }}</b> 个可提交治理，
-          {{ confirmSummary.asset }} 个已入库，{{ confirmSummary.running }} 个治理中。
-          确认后将针对 {{ confirmSummary.selectable }} 个组件创建组件治理任务。
+          本次选择 <b>{{ confirmSummary.selected }}</b> 个组件进行治理，确认后将针对
+          <b>{{ confirmSummary.selected }}</b> 个组件创建组件治理任务。
         </p>
         <div class="cg-modal-actions">
           <button type="button" class="cg-btn" @click="confirmVisible = false">取消</button>
@@ -233,7 +182,7 @@
           <div><dt>许可证</dt><dd>{{ detailComponent.license || '—' }}</dd></div>
           <div>
             <dt>依赖类型</dt>
-            <dd>{{ DEP_TYPE_LABEL[detailComponent.depType] }} · 层级 {{ detailComponent.level }}</dd>
+            <dd>{{ DEP_TYPE_LABEL[detailComponent.depType] }}</dd>
           </div>
           <div>
             <dt>漏洞</dt>
@@ -286,33 +235,20 @@ const currentSoftware = computed(() => ({
 /** 当前软件版本的 SBOM 组件（按 PURL 去重，并带全局入库/治理状态） */
 const components = computed(() => withGlobalState(dedupeByPurl(sbomOf(currentSoftware.value))))
 
-const TABS = [
-  { key: 'all', label: '全部组件' },
-  { key: 'none', label: '未治理' },
-  { key: 'running', label: '治理中' },
-  { key: 'asset', label: '已入库' },
-  { key: 'failed', label: '治理失败' },
-]
+/** 可勾选状态：仅「未治理」；已入库、治理中、已拒绝、已作废均不支持提交 */
+const SELECTABLE_STATES = ['none']
+function selectable(c) {
+  return SELECTABLE_STATES.includes(c.globalState)
+}
 
-const activeTab = ref('all')
 const keyword = ref('')
+const versionFilter = ref('')
 const depType = ref('')
-const levelFilter = ref('')
-const licenseFilter = ref('')
-const riskFilter = ref('')
-const ecoFilter = ref('')
 const stateFilter = ref('')
 const page = ref(1)
 const pageSize = ref(20)
 const selectedIds = ref([])
 const toast = ref('')
-
-const licenseOptions = computed(() =>
-  [...new Set(components.value.map((c) => c.license))].filter(Boolean).sort(),
-)
-const ecoOptions = computed(() =>
-  [...new Set(components.value.map((c) => c.eco))].filter(Boolean).sort(),
-)
 
 /** 软件范围统计：总数 / 已入库 / 治理中 / 未治理 / 本次已选 */
 const stats = computed(() => {
@@ -322,41 +258,60 @@ const stats = computed(() => {
     total: list.length,
     asset: list.filter((c) => c.globalState === 'asset').length,
     running: list.filter((c) => c.globalState === 'running').length,
-    failed: list.filter((c) => c.globalState === 'failed').length,
     none: list.filter((c) => c.globalState === 'none').length,
     selected: selectedIds.value.length,
-    selectable: list.filter((c) => selectedSet.has(c.id) && c.globalState === 'none').length,
+    selectable: list.filter((c) => selectedSet.has(c.id) && selectable(c)).length,
   }
 })
 
 const filtered = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
-  return components.value.filter((c) => {
-    if (activeTab.value !== 'all' && c.globalState !== activeTab.value) return false
+  const ver = versionFilter.value.trim().toLowerCase()
+  const list = components.value.filter((c) => {
+    // 已出库：不在遴选范围展示；已入库、已拒绝仍展示但不可勾选
+    if (c.globalState === 'removed') return false
     if (stateFilter.value && c.globalState !== stateFilter.value) return false
-    if (ecoFilter.value && c.eco !== ecoFilter.value) return false
     if (depType.value && c.depType !== depType.value) return false
-    if (levelFilter.value) {
-      const lv = Number(levelFilter.value)
-      if (lv === 3 ? c.level < 3 : c.level !== lv) return false
-    }
-    if (licenseFilter.value && c.license !== licenseFilter.value) return false
-    if (riskFilter.value === 'high' && c.riskLevel !== 'high') return false
-    if (riskFilter.value === 'has' && !c.vulnCount) return false
-    if (riskFilter.value === 'none' && c.vulnCount) return false
-    if (kw && !c.name.toLowerCase().includes(kw) && !(c.purl || '').toLowerCase().includes(kw)) return false
+    if (ver && !(c.version || '').toLowerCase().includes(ver)) return false
+    if (kw && !c.name.toLowerCase().includes(kw)) return false
     return true
   })
+  // 按状态轮转，首屏即可看到未治理/治理中/已入库/已作废
+  return list
 })
 
+/** 清空筛选条件，回到第一页 */
+function clearFilters() {
+  keyword.value = ''
+  versionFilter.value = ''
+  depType.value = ''
+  stateFilter.value = ''
+  page.value = 1
+}
+
 watch(
-  [activeTab, keyword, depType, levelFilter, licenseFilter, riskFilter, pageSize],
+  [keyword, versionFilter, depType, stateFilter, pageSize],
   () => {
     page.value = 1
   },
 )
 
 const pageCount = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize.value)))
+
+/** 页码序列：页数多时用省略号收拢，保留首尾与当前页附近 */
+const pageItems = computed(() => {
+  const total = pageCount.value
+  const cur = page.value
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  const items = [1]
+  if (cur > 3) items.push('…')
+  const start = Math.max(2, cur - 1)
+  const end = Math.min(total - 1, cur + 1)
+  for (let i = start; i <= end; i += 1) items.push(i)
+  if (cur < total - 2) items.push('…')
+  items.push(total)
+  return items
+})
 const paged = computed(() => {
   const start = (page.value - 1) * pageSize.value
   return filtered.value.slice(start, start + pageSize.value)
@@ -368,7 +323,7 @@ function isSelected(id) {
 }
 
 const pageAllChecked = computed(
-  () => paged.value.length > 0 && paged.value.every((c) => c.assetState === 'asset' || isSelected(c.id)),
+  () => paged.value.length > 0 && paged.value.every((c) => !selectable(c) || isSelected(c.id)),
 )
 const pageSomeChecked = computed(
   () => paged.value.some((c) => isSelected(c.id)) && !pageAllChecked.value,
@@ -390,7 +345,7 @@ function toggleRow(id, on) {
 function togglePage(on) {
   const set = new Set(selectedIds.value)
   paged.value.forEach((c) => {
-    if (c.assetState === ASSET_STATE.ASSET) return
+    if (!selectable(c)) return
     if (on) set.add(c.id)
     else set.delete(c.id)
   })
@@ -399,28 +354,6 @@ function togglePage(on) {
 
 function clearSelection() {
   selectedIds.value = []
-}
-
-/** 按当前筛选条件全选（跨分页），只勾选未治理组件 */
-function selectFiltered() {
-  const set = new Set(selectedIds.value)
-  filtered.value.forEach((c) => {
-    if (c.globalState === 'none') set.add(c.id)
-  })
-  selectedIds.value = [...set]
-  showToast(`已按当前筛选勾选未治理组件，共选 ${selectedIds.value.length} 个`)
-}
-
-/** 快捷选择：只勾选「未治理」组件，已入库/治理中不可重复提交 */
-function applyStrategy(kind) {
-  const pool = components.value.filter((c) => c.globalState === 'none')
-  let list = []
-  if (kind === 'basic') list = pool.filter((c) => c.depType === 'direct')
-  else if (kind === 'core') list = pool.filter((c) => c.depType === 'direct' || c.level <= 2)
-  else if (kind === 'risk') list = pool.filter((c) => c.riskLevel === 'high' || c.license === 'GPL-3.0')
-  else if (kind === 'none') list = pool
-  selectedIds.value = list.map((c) => c.id)
-  showToast(`已勾选 ${list.length} 个未治理组件，可继续手动调整`)
 }
 
 let toastTimer = null
@@ -479,7 +412,17 @@ function confirmSubmit() {
 }
 
 /* ===== 页头 ===== */
-.cg-title { margin: 0; font-size: 18px; font-weight: 600; color: #111827; }
+.cg-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #111827;
+}
+/* 软件名称与版本：比标题更醒目 */
+.cg-title-soft { font-size: 22px; font-weight: 700; color: #da203e; }
 .cg-sub { margin: 6px 0 0; font-size: 12.5px; line-height: 1.7; color: #6b7280; max-width: 980px; }
 .cg-soft { color: #111827; font-weight: 600; }
 
@@ -515,15 +458,49 @@ function confirmSubmit() {
 /* ===== 筛选 ===== */
 .cg-filter {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 14px;
   border: 1px solid #eef0f3;
   border-radius: 10px;
   background: #fff;
 }
+.cg-filter-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cg-filter-title { font-size: 15px; font-weight: 600; color: #111827; }
+/* 筛选项卡片：标签在左、控件在右，一行三个 */
+.cg-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+.cg-field {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.cg-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  text-align: left;
+  white-space: nowrap;
+}
+.cg-filter-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cg-tabs { display: flex; gap: 18px; }
+.cg-filter-clear {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #374151;
+  cursor: pointer;
+}
+.cg-filter-clear:hover { border-color: #da203e; color: #da203e; }
 .cg-tab {
   padding: 6px 0;
   border: none;
@@ -536,53 +513,27 @@ function confirmSubmit() {
 }
 .cg-tab:hover { color: #111827; }
 .cg-tab.is-active { color: #111827; font-weight: 600; border-bottom-color: #da203e; }
-.cg-conds { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .cg-input,
 .cg-select {
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid #e0e4e9;
-  border-radius: 6px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
   background: #fff;
   font-family: inherit;
-  font-size: 12.5px;
-  color: #374151;
+  font-size: 13px;
+  color: #111827;
+  box-sizing: border-box;
   outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.cg-input { width: 220px; }
+.cg-input::placeholder { color: #9ca3af; }
 .cg-input:focus,
-.cg-select:focus { border-color: #da203e; }
-
-/* ===== 快捷策略 ===== */
-.cg-strategy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border: 1px solid #eef0f3;
-  border-radius: 10px;
-  background: #fcfcfd;
+.cg-select:focus {
+  border-color: #da203e;
+  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
 }
-.cg-strategy-lbl { font-size: 12px; color: #6b7280; }
-.cg-strategy-btn {
-  padding: 5px 12px;
-  border: 1px solid #f3c9d2;
-  border-radius: 6px;
-  background: #fff5f7;
-  font-family: inherit;
-  font-size: 12px;
-  color: #b02a44;
-  cursor: pointer;
-}
-.cg-strategy-btn:hover { background: #ffe9ee; }
-.cg-strategy-btn--ghost {
-  border-color: #e0e4e9;
-  background: #fff;
-  color: #374151;
-}
-.cg-strategy-btn--ghost:hover { background: #f6f7f9; }
-.cg-strategy-hint { margin-left: auto; font-size: 11.5px; color: #9ca3af; }
 
 /* ===== 表格 ===== */
 .cg-table-wrap {
@@ -612,6 +563,27 @@ function confirmSubmit() {
 .cg-col-check { width: 36px; }
 .cg-num { text-align: center; }
 .cg-name { font-weight: 500; color: #111827; }
+/* 组件名称可点，打开详情抽屉 */
+.cg-name-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #111827;
+  cursor: pointer;
+}
+.cg-name-link:hover { color: #da203e; text-decoration: underline; }
+/* 组织编号（groupId） */
+.cg-group {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #374151;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
 .cg-ver { color: #374151; }
 .cg-purl {
   max-width: 280px;
@@ -630,10 +602,21 @@ function confirmSubmit() {
 .cg-risk.is-high { background: #fef2f2; color: #dc2626; }
 .cg-risk.is-medium { background: #fffbeb; color: #b45309; }
 .cg-risk.is-none { background: #f3f4f6; color: #6b7280; }
-.cg-state { font-size: 11.5px; }
-.cg-state.is-asset { color: #6b7280; }
-.cg-state.is-pending { color: #2563eb; }
-.cg-state.is-none { color: #9ca3af; }
+/* 入库状态：标签样式 */
+.cg-state {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.cg-state.is-none { color: #6b7280; background: #f3f4f6; border-color: #e5e7eb; }
+.cg-state.is-running { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+.cg-state.is-asset { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+.cg-state.is-voided { color: #7c3aed; background: #f5f3ff; border-color: #ddd6fe; }
+.cg-state.is-rejected { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+.cg-state.is-removed { color: #92400e; background: #fffbeb; border-color: #fde68a; }
 .cg-rec { padding: 1px 7px; border-radius: 9px; font-size: 11px; }
 .cg-rec.is-recommend { background: #ecfdf5; color: #059669; }
 .cg-rec.is-confirm { background: #fffbeb; color: #b45309; }
@@ -648,7 +631,34 @@ function confirmSubmit() {
   font-size: 12px;
   color: #6b7280;
 }
-.cg-pager-actions { display: flex; align-items: center; gap: 8px; }
+.cg-pager-actions { display: flex; align-items: center; gap: 6px; }
+.cg-page-btn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  color: #374151;
+  cursor: pointer;
+}
+.cg-page-btn:hover:not(:disabled) { border-color: #da203e; color: #da203e; }
+.cg-page-btn.is-active { border-color: #da203e; background: #fff1f3; color: #da203e; font-weight: 600; }
+.cg-page-btn:disabled { color: #c7cbd1; cursor: not-allowed; }
+.cg-page-ellipsis { padding: 0 4px; color: #9ca3af; }
+.cg-page-size {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  color: #374151;
+  outline: none;
+}
 
 /* ===== 底部操作条 ===== */
 .cg-bar {

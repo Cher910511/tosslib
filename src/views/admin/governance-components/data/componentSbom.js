@@ -72,7 +72,7 @@ export function sbomOf(software) {
   const list = []
 
   for (let i = 0; i < count; i += 1) {
-    const [name, group, eco, lic] = POOL[(seed + i * 7) % POOL.length]
+    const [name, group, eco, lic] = POOL[(seed + i * 3) % POOL.length]
     const depType = i % 4 === 0 ? 'direct' : 'transitive'
     const level = depType === 'direct' ? 1 : 2 + (i % 3)
     const version = `${1 + ((seed + i) % 4)}.${(seed + i) % 12}.${i % 9}`
@@ -88,6 +88,7 @@ export function sbomOf(software) {
       version,
       purl,
       eco,
+      group,
       depType,
       level,
       license,
@@ -97,6 +98,46 @@ export function sbomOf(software) {
       depPath: depType === 'direct' ? `${software?.name || '当前软件'} → ${name}` : `${software?.name || '当前软件'} → 间接依赖层级 ${level}`,
     })
   }
+
+  // 演示数据：部分组件既是当前软件的直接依赖、又被其他组件间接引入（同名同版本各出现一次）
+  const BOTH_NAMES = ['commons-io', 'guava', 'log4j-core', 'jackson-databind', 'openssl', 'netty-all']
+  BOTH_NAMES.forEach((nm, idx) => {
+    const entry = POOL.find((p) => p[0] === nm)
+    if (!entry) return
+    const [, group, eco, lic] = entry
+    const version = `2.${idx}.0`
+    const purl = `pkg:${eco}/${group}/${nm}@${version}`
+    const indirectLevel = 2 + (idx % 3)
+    list.push({
+      id: `${sid}-both-${idx}-direct`,
+      name: nm,
+      version,
+      purl,
+      eco,
+      group,
+      depType: 'direct',
+      level: 1,
+      license: lic,
+      vulnCount: 0,
+      riskLevel: 'none',
+      depPath: `${software?.name || '当前软件'} → ${nm}`,
+    })
+    list.push({
+      id: `${sid}-both-${idx}-indirect`,
+      name: nm,
+      version,
+      purl,
+      eco,
+      group,
+      depType: 'transitive',
+      level: indirectLevel,
+      license: lic,
+      vulnCount: 0,
+      riskLevel: 'none',
+      depPath: `${software?.name || '当前软件'} → 间接依赖层级 ${indirectLevel}`,
+    })
+  })
+
   return list
 }
 
@@ -108,19 +149,27 @@ export function globalStateOf(purl) {
   const task = componentTasks.value.find((t) => t.purl === purl)
   if (task) {
     if (task.status === TASK_STATUS.STORED) return 'asset'
-    if (task.status === TASK_STATUS.FAILED) return 'failed'
+    // 治理失败并入审核环节，不单独作为状态暴露
     return 'running'
   }
-  // 无任务时：按资产库判断（演示用哈希，约 1/8 已在库）
-  if (hash(purl) % 8 === 0) return 'asset'
+  // 无任务时：按资产库判断（演示用哈希分布）
+  // 已入库 12% / 已出库 3% / 已拒绝 2% / 已作废 3% / 治理中 10%，其余未治理
+  const h = hash(purl) % 100
+  if (h < 12) return 'asset'
+  if (h < 15) return 'removed'
+  if (h < 17) return 'rejected'
+  if (h < 20) return 'voided'
+  if (h < 30) return 'running'
   return 'none'
 }
 
 export const GLOBAL_STATE_LABEL = {
   asset: '已入库',
   running: '治理中',
-  failed: '治理失败',
   none: '未治理',
+  removed: '已出库',
+  rejected: '已拒绝',
+  voided: '已作废',
 }
 
 /** 给 SBOM 组件补上全局状态与引用信息 */
@@ -151,11 +200,25 @@ export function recordReferences(components, software) {
 }
 
 /** 按 PURL 去重（同一软件内可能因依赖路径不同重复出现） */
+/**
+ * 按 PURL 去重：同一组件在依赖树中可能既是直接依赖、又被别的组件间接引入。
+ * 展示保留层级最小的一条（直接依赖优先），同时记录全部依赖形态，
+ * 供列表标注「兼间接」与详情页展示完整依赖路径。
+ */
 export function dedupeByPurl(list) {
   const map = new Map()
   list.forEach((c) => {
     const old = map.get(c.purl)
-    if (!old || c.level < old.level) map.set(c.purl, c)
+    if (!old) {
+      map.set(c.purl, { ...c, depTypes: [c.depType], indirectCount: c.depType === 'transitive' ? 1 : 0 })
+      return
+    }
+    if (!old.depTypes.includes(c.depType)) old.depTypes.push(c.depType)
+    if (c.depType === 'transitive') old.indirectCount = (old.indirectCount || 0) + 1
+    if (c.level < old.level) map.set(c.purl, { ...c, depTypes: old.depTypes, indirectCount: old.indirectCount })
   })
-  return [...map.values()]
+  return [...map.values()].map((c) => ({
+    ...c,
+    bothDep: c.depTypes.includes('direct') && c.depTypes.includes('transitive'),
+  }))
 }

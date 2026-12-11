@@ -7,6 +7,13 @@
             <h3 id="bl-title" class="bl-title">基线指标核查</h3>
           </div>
           <div class="bl-hd-side">
+            <button
+              v-if="!readonly"
+              type="button"
+              class="bl-oneclick"
+              title="按扫描结论一键判定所有自动项为合格"
+              @click="oneClickAuto"
+            >一键自动判定</button>
             <button type="button" class="bl-close" aria-label="关闭" @click="close">✕</button>
           </div>
         </header>
@@ -21,13 +28,6 @@
           <span v-if="stats.fail" class="bl-chip bl-chip--bad">{{ stats.fail }} 项不合格</span>
           <span v-if="stats.pending" class="bl-chip bl-chip--pending">{{ stats.pending }} 项待判定</span>
           <span v-if="allPassed" class="bl-chip bl-chip--ok">基线全部合格，可提交入库</span>
-          <button
-            v-if="!readonly"
-            type="button"
-            class="bl-oneclick"
-            title="按扫描结论一键判定所有自动项为合格"
-            @click="oneClickAuto"
-          >一键判定自动项</button>
         </div>
 
         <div class="bl-body">
@@ -54,23 +54,23 @@
               </thead>
               <tbody>
                 <template v-for="row in activeRows" :key="row.id">
-                  <tr>
+                  <tr :class="{ 'bl-row--locked': row.locked }">
                     <td class="bl-col-name">
                       <span class="bl-ind-name">{{ row.name }}</span>
                       <span class="bl-ind-desc" :title="row.method || row.desc">{{ row.desc }}</span>
                       <span v-if="row.hint" class="bl-ind-hint">{{ row.hint }}</span>
                     </td>
                     <td class="bl-col-mode">
-                      <span class="bl-mode" :class="row.auto ? 'bl-mode--auto' : 'bl-mode--manual'">
-                        {{ row.auto ? '自动' : '人工' }}
+                      <span class="bl-mode" :class="row.locked ? 'bl-mode--locked' : (row.auto ? 'bl-mode--auto' : 'bl-mode--manual')">
+                        {{ row.locked ? '默认合格' : (row.auto ? '自动' : '人工') }}
                       </span>
-                      <span v-if="row.auto && row.engineName" class="bl-engine">{{ row.engineName }}</span>
-                      <span v-if="row.auto && row.edited" class="bl-engine bl-edited">已人工改判</span>
+                      <span v-if="row.auto && row.engineName && !row.locked" class="bl-engine">{{ row.engineName }}</span>
+                      <span v-if="row.auto && row.edited && !row.locked" class="bl-engine bl-edited">已人工改判</span>
                     </td>
                     <td class="bl-col-result">
                       <PassToggle
                         :model-value="row.result"
-                        :disabled="readonly"
+                        :disabled="readonly || row.locked"
                         @update:model-value="(v) => onResultChange(row.id, v)"
                       />
                     </td>
@@ -96,6 +96,42 @@
             <button v-if="!readonly" type="button" class="bl-btn bl-btn--primary" @click="save">保存结果</button>
           </div>
         </footer>
+
+        <!-- 一键自动判定：确认 -->
+        <div v-if="autoConfirmVisible" class="bl-layer" @click.self="autoConfirmVisible = false">
+          <div class="bl-confirm" role="dialog" aria-modal="true">
+            <h4 class="bl-confirm-title">一键自动判定</h4>
+            <p class="bl-confirm-text">
+              将按扫描结论把 <strong>{{ autoJudgeTargets.length }}</strong> 项自动指标判定为合格，人工指标保持待判定。
+            </p>
+            <p v-if="!autoJudgeTargets.length" class="bl-confirm-hint">当前没有需要自动判定的指标。</p>
+            <div class="bl-confirm-actions">
+              <button type="button" class="bl-btn" @click="autoConfirmVisible = false">取消</button>
+              <button
+                type="button"
+                class="bl-btn bl-btn--primary"
+                :disabled="!autoJudgeTargets.length"
+                @click="confirmAutoJudge"
+              >确认判定</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 一键自动判定：结果 -->
+        <div v-if="autoResult" class="bl-layer" @click.self="closeAutoResult">
+          <div class="bl-confirm" role="dialog" aria-modal="true">
+            <h4 class="bl-confirm-title">自动判定完成</h4>
+            <p class="bl-confirm-text">
+              本次判定 <strong>{{ autoResult.judged }}</strong> 项自动指标，当前合格
+              <strong>{{ autoResult.pass }}</strong> / {{ autoResult.total }} 项。
+            </p>
+            <p v-if="autoResult.fail" class="bl-confirm-hint">{{ autoResult.fail }} 项不合格，需人工处理。</p>
+            <p v-if="autoResult.pending" class="bl-confirm-hint">仍有 {{ autoResult.pending }} 项需人工判定。</p>
+            <div class="bl-confirm-actions">
+              <button type="button" class="bl-btn bl-btn--primary" @click="closeAutoResult">知道了</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </Teleport>
@@ -178,8 +214,12 @@ function scanHintOf(id, item) {
  * 自动项的自动结论：pass 合格 / fail 不合格 / pending 数据不足。
  * 与 scanHintOf 的口径保持一致，只是把结论落到「合格 / 不合格」上。
  */
+/** 默认合格的指标：敏感数据安全 / 完整性保护 / 源码获取与来源追溯，先按合格处理并灰显 */
+const DEFAULT_PASS_IDS = ['bs-07', 'bs-08', 'bs-12']
+
 function autoResultOf(id, item) {
   if (!item) return 'pending'
+  if (DEFAULT_PASS_IDS.includes(id)) return 'pass'
   const done = (v) => Math.min(v || 0, 100) >= 100
   switch (id) {
     case 'bs-02': {
@@ -230,6 +270,8 @@ const rows = computed(() => {
       hint: scanHintOf(id, props.item),
       result,
       autoResult,
+      // 默认合格项：界面灰显、不可改判
+      locked: !!records[id]?.locked,
       // 只有人工改判的结果与自动结论不一致时才提示「已人工改判」
       edited: !!autoResult && result !== 'pending' && result !== autoResult,
     }
@@ -253,11 +295,11 @@ const summaryClass = computed(() => {
   return 'is-pending'
 })
 
-/** 当前 Tab 展示的基线行（按筛选条件过滤） */
+/** 当前展示的基线行：默认合格项即使在「只看未判定」下也保留，仅标灰 */
 const activeRows = computed(() => {
   const items = baselineRows.value
   if (filterMode.value === 'todo') {
-    return items.filter((r) => r.result !== 'pass')
+    return items.filter((r) => r.locked || r.result !== 'pass')
   }
   return items
 })
@@ -266,15 +308,33 @@ const activeRows = computed(() => {
  * 一键判定：把「自动判定项」按扫描结论批量置为合格。
  * 人工判定项不参与——必须逐项判定，避免一键糊弄失去治理意义。
  */
+/** 自动项里结论还不是合格的条目：确认弹窗的数量依据 */
+const autoJudgeTargets = computed(() =>
+  rows.value.filter((r) => r.auto && records[r.id] && records[r.id].result !== 'pass'),
+)
+
+const autoConfirmVisible = ref(false)
+const autoResult = ref(null)
+
 function oneClickAuto() {
+  autoConfirmVisible.value = true
+}
+
+function confirmAutoJudge() {
   const now = new Date().toLocaleString('zh-CN')
-  rows.value.forEach((r) => {
-    if (!r.auto) return
+  const judged = autoJudgeTargets.value.length
+  autoJudgeTargets.value.forEach((r) => {
     const rec = records[r.id]
-    if (!rec || rec.result === 'pass') return
+    if (!rec) return
     rec.result = 'pass'
     rec.at = now
   })
+  autoConfirmVisible.value = false
+  autoResult.value = { judged, ...stats.value }
+}
+
+function closeAutoResult() {
+  autoResult.value = null
 }
 
 /** 打开时把条目里的基线判定载入本地编辑态 */
@@ -290,13 +350,15 @@ watch(
       const nodeKey = nodeForCapabilityType(cap.type)
       const engine = nodeKey ? engineOfConfig(props.item.scanConfig, nodeKey) : null
       const autoResult = cap.auto ? autoResultOf(id, props.item) : 'pending'
+      const locked = DEFAULT_PASS_IDS.includes(id)
       records[id] = {
-        // 已有判定（含人工改判）则沿用；自动项还没判过时，打开就按扫描结果给出结论
-        result: c.result && c.result !== 'pending' ? c.result : autoResult,
-        source: cap.auto ? 'auto' : 'manual',
+        // 默认合格项直接给合格且不可改判；其余沿用已有判定，自动项打开即按扫描结果给结论
+        result: locked ? 'pass' : (c.result && c.result !== 'pending' ? c.result : autoResult),
+        source: locked ? 'default' : (cap.auto ? 'auto' : 'manual'),
         engine: cap.auto ? engine?.id || '' : '',
-        edited: c.source === 'auto' && !!c.edited,
+        edited: !locked && c.source === 'auto' && !!c.edited,
         at: c.at || '',
+        locked,
       }
     })
   },
@@ -337,7 +399,30 @@ function save() {
   justify-content: center;
   background: rgba(17, 24, 39, 0.45);
 }
+/* 弹窗内层的确认 / 结果层，盖在基线核查弹窗之上 */
+.bl-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(17, 24, 39, 0.35);
+}
+.bl-confirm {
+  width: min(380px, 100%);
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.24);
+}
+.bl-confirm-title { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #1f2937; }
+.bl-confirm-text { margin: 0; font-size: 13px; line-height: 1.7; color: #374151; }
+.bl-confirm-hint { margin: 6px 0 0; font-size: 12px; color: #b45309; }
+.bl-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .bl-modal {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: min(620px, calc(100vw - 32px));
@@ -353,7 +438,8 @@ function save() {
   justify-content: space-between;
   gap: 16px;
   padding: 14px 20px;
-  border-bottom: 1px solid #f0f2f4;
+  border-bottom: 1px solid #3861ce;
+  background: #3861ce;
 }
 .bl-hd-main { min-width: 0; }
 .bl-hd-side {
@@ -366,20 +452,21 @@ function save() {
   margin: 0 0 3px;
   font-size: 15px;
   font-weight: 600;
-  color: #111827;
+  color: #fff;
 }
 .bl-sub {
   margin: 0;
   font-size: 12px;
-  color: #9ca3af;
+  color: rgba(255, 255, 255, 0.82);
 }
 .bl-progress {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 20px;
-  border-bottom: 1px solid #f0f2f4;
-  background: #fcfcfd;
+  border-bottom: 1px solid #3861ce;
+  background: #3861ce;
+  color: rgba(255, 255, 255, 0.9);
   line-height: 1.5;
 }
 .bl-progress-labels {
@@ -387,7 +474,7 @@ function save() {
   align-items: baseline;
   gap: 6px;
   font-size: 13px;
-  color: #6b7280;
+  color: rgba(255, 255, 255, 0.85);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -397,14 +484,15 @@ function save() {
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.5px;
+  color: #fff;
 }
-.bl-progress-labels.is-ok strong { color: #059669; }
-.bl-progress-labels.is-bad strong { color: #dc2626; }
-.bl-progress-labels.is-pending strong { color: #b45309; }
+.bl-progress-labels.is-ok strong { color: #fff; }
+.bl-progress-labels.is-bad strong { color: #ffe0e4; }
+.bl-progress-labels.is-pending strong { color: #ffeac4; }
 .bl-progress-divider {
   width: 1px;
   height: 16px;
-  background: #eef0f3;
+  background: rgba(255, 255, 255, 0.3);
 }
 .bl-chip {
   padding: 2px 10px;
@@ -415,21 +503,20 @@ function save() {
   font-variant-numeric: tabular-nums;
 }
 .bl-chip--bad {
-  border-color: #f3d3d7;
-  background: #fdf6f7;
-  color: #b03641;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
 }
 .bl-chip--pending {
-  border-color: #f2dfc0;
-  background: #fffbf2;
-  color: #9a6516;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
 }
 .bl-chip--ok {
-  border-color: #cfe8db;
-  background: #f4fbf7;
-  color: #2f7a55;
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
 }
-.bl-progress .bl-oneclick { margin-left: auto; }
 .bl-close {
   display: inline-flex;
   align-items: center;
@@ -439,12 +526,12 @@ function save() {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #9ca3af;
+  color: rgba(255, 255, 255, 0.9);
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
 }
-.bl-close:hover { background: #f3f4f6; color: #374151; }
+.bl-close:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
 .bl-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -473,18 +560,20 @@ function save() {
 }
 .bl-oneclick {
   padding: 5px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 6px;
   background: #fff;
-  color: #374151;
+  color: #3861ce;
   font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
-.bl-oneclick:hover:not(:disabled) { background: #f7f8fa; }
+.bl-oneclick:hover:not(:disabled) { background: rgba(255, 255, 255, 0.88); }
 .bl-oneclick:disabled {
-  border-color: #e5e7eb;
-  color: #b8bec7;
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.72);
   cursor: not-allowed;
 }
 /* 自动项被人工改判的标记 */
@@ -545,9 +634,10 @@ function save() {
 .bl-table th {
   padding: 6px 8px;
   border-bottom: 1px solid #eef0f3;
+  background: #fff;
   font-size: 11.5px;
   font-weight: 500;
-  color: #9ca3af;
+  color: #6b7280;
   text-align: left;
 }
 .bl-table td {
@@ -606,6 +696,15 @@ function save() {
   color: #b45309;
   border: 1px solid #fdf0d1;
 }
+.bl-mode--locked {
+  background: #f4f5f7;
+  color: #9ca3af;
+  border: 1px solid #eceef2;
+}
+/* 默认合格项：整行压灰，表示先按合格处理、不需人工判定 */
+.bl-row--locked .bl-ind-name { color: #9ca3af; }
+.bl-row--locked .bl-ind-desc { color: #c3c8d0; }
+.bl-row--locked .bl-col-result { opacity: 0.55; }
 .bl-engine {
   display: block;
   margin-top: 4px;

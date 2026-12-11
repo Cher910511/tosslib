@@ -374,7 +374,7 @@ const routes = [
         path: 'admin-component-tasks',
         name: 'admin-component-tasks',
         component: ComponentTaskView,
-        meta: { adminTitle: '组件治理任务' },
+        meta: { adminTitle: '组件治理' },
       },
       // 组件选择与治理任务（从扫描详情页进入）
       {

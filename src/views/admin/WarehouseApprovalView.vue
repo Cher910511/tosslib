@@ -1,5 +1,21 @@
 <template>
   <div class="wav-page">
+    <!-- 待入库类型切换：软件 / 组件 -->
+    <div class="wav-tabs">
+      <button
+        type="button"
+        class="wav-tab"
+        :class="{ 'is-active': activeTab === 'software' }"
+        @click="activeTab = 'software'"
+      >软件入库</button>
+      <button
+        type="button"
+        class="wav-tab"
+        :class="{ 'is-active': activeTab === 'component' }"
+        @click="activeTab = 'component'"
+      >组件入库</button>
+    </div>
+
     <!-- 筛选信息 -->
     <section class="wav-card wav-filter-card">
       <header class="wav-card-hd">
@@ -14,24 +30,44 @@
       </header>
       <div v-show="filterOpen" class="wav-filter-body">
         <div class="wav-filter-grid">
-          <div class="wav-field">
-            <label class="wav-label">软件名称</label>
-            <input v-model.trim="filters.name" type="text" class="wav-input" placeholder="请输入软件名称" />
-          </div>
-          <div class="wav-field">
-            <label class="wav-label">治理负责人</label>
-            <input v-model.trim="filters.owner" type="text" class="wav-input" placeholder="请输入库主姓名" />
-          </div>
-          <div class="wav-field">
-            <label class="wav-label">审核状态</label>
-            <SearchSelect v-model="filters.status" class="wav-input" :options="STATUS_OPTIONS" all-label="全部" />
-          </div>
+          <template v-if="activeTab === 'software'">
+            <div class="wav-field">
+              <label class="wav-label">软件名称</label>
+              <input v-model.trim="filters.name" type="text" class="wav-input" placeholder="请输入软件名称" />
+            </div>
+            <div class="wav-field">
+              <label class="wav-label">治理负责人</label>
+              <input v-model.trim="filters.owner" type="text" class="wav-input" placeholder="请输入库主姓名" />
+            </div>
+            <div class="wav-field">
+              <label class="wav-label">审核状态</label>
+              <SearchSelect v-model="filters.status" class="wav-input" :options="STATUS_OPTIONS" all-label="全部" />
+            </div>
+          </template>
+          <template v-else>
+            <div class="wav-field">
+              <label class="wav-label">组件名称</label>
+              <input v-model.trim="componentFilters.name" type="text" class="wav-input" placeholder="请输入组件名称" />
+            </div>
+            <div class="wav-field">
+              <label class="wav-label">组件版本</label>
+              <input v-model.trim="componentFilters.version" type="text" class="wav-input" placeholder="请输入组件版本" />
+            </div>
+            <div class="wav-field">
+              <label class="wav-label">审核状态</label>
+              <SearchSelect v-model="componentFilters.status" class="wav-input" :options="COMPONENT_STATUS_OPTIONS" all-label="全部" />
+            </div>
+            <div class="wav-field">
+              <label class="wav-label">治理负责人</label>
+              <input v-model.trim="componentFilters.owner" type="text" class="wav-input" placeholder="请输入治理负责人" />
+            </div>
+          </template>
         </div>
       </div>
     </section>
 
     <!-- 审批列表 -->
-    <section class="wav-card wav-table-card">
+    <section v-if="activeTab === 'software'" class="wav-card wav-table-card">
       <header class="wav-card-hd wav-table-hd">
         <h2 class="wav-table-title">审批入库列表</h2>
         <div class="wav-table-actions">
@@ -153,6 +189,60 @@
       </footer>
     </section>
 
+    <!-- 组件待入库列表：治理人员审核通过后进入平台管理员入库审批 -->
+    <section v-else class="wav-card wav-table-card">
+      <header class="wav-card-hd wav-table-hd">
+        <h2 class="wav-table-title">组件入库列表</h2>
+      </header>
+      <div class="wav-table-wrap">
+        <table class="wav-table">
+          <thead>
+            <tr>
+              <th>组件名称</th>
+              <th>版本</th>
+              <th>主语言</th>
+              <th>许可证</th>
+              <th>治理负责人</th>
+              <th>状态</th>
+              <th>审批时间</th>
+              <th>入库时间</th>
+              <th>原因</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="c in componentFiltered" :key="c.id">
+              <td>{{ c.name }}</td>
+              <td>
+                <button type="button" class="wav-link" @click="openComponentDetail(c)">{{ c.version }}</button>
+              </td>
+              <td>{{ c.lang || '—' }}</td>
+              <td>{{ c.license || '—' }}</td>
+              <td>{{ c.govOwner || '—' }}</td>
+              <td>
+                <span class="wav-component-state" :class="`is-${c.status}`">{{ componentStateLabel(c) }}</span>
+              </td>
+              <td>{{ c.approveAt || '—' }}</td>
+              <td>{{ c.warehousedAt || '—' }}</td>
+              <td class="wav-cause" :title="c.warehouseCause || c.rejectCause || ''">
+                {{ c.warehouseCause || c.rejectCause || '—' }}
+              </td>
+              <td>
+                <template v-if="c.status !== 'stored'">
+                  <button type="button" class="wav-op wav-op--approve" @click="doStoreComponent(c)">入库</button>
+                  <button type="button" class="wav-op wav-op--danger" @click="doRejectComponent(c)">拒绝</button>
+                </template>
+                <span v-else class="wav-muted">—</span>
+              </td>
+            </tr>
+            <tr v-if="!componentFiltered.length">
+              <td colspan="10" class="wav-empty">暂无符合条件的组件，治理人员审核通过后会在此展示</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- 只读基线核查弹窗：查看 15 项基线是否全部合格 -->
     <BaselineCheckDialog
       :visible="!!scoreViewItem"
@@ -230,6 +320,83 @@
         </footer>
       </div>
     </div>
+
+    <!-- 组件入库 / 拒绝：都要填写原因 -->
+    <div v-if="componentConfirm" class="wav-overlay" @click.self="cancelComponentConfirm">
+      <div class="wav-modal">
+        <header class="wav-modal-hd">
+          <h3 class="wav-modal-title">
+            {{ componentConfirm.action === 'store' ? '确认入库' : '确认拒绝' }}
+          </h3>
+        </header>
+        <div class="wav-confirm-body">
+          <p class="wav-confirm-text">
+            确定要<strong>{{ componentConfirm.action === 'store' ? '入库' : '拒绝' }}</strong>组件
+            <strong>{{ componentConfirm.item.name }} v{{ componentConfirm.item.version }}</strong> 吗？
+          </p>
+          <p class="wav-confirm-hint">
+            {{ componentConfirm.action === 'store'
+              ? '入库后该组件正式进入组件资产库，可被其他软件直接引用。'
+              : '拒绝后该组件标记为「已拒绝」，后续仍可重新入库或再次拒绝。' }}
+          </p>
+          <div class="wav-field wav-confirm-reason">
+            <label class="wav-label">
+              {{ componentConfirm.action === 'store' ? '入库原因' : '拒绝原因' }}
+              <span class="wav-required">*</span>
+            </label>
+            <textarea
+              v-model.trim="componentReason"
+              class="wav-input wav-textarea"
+              rows="3"
+              :placeholder="componentConfirm.action === 'store' ? '请填写入库原因' : '请填写拒绝原因'"
+            ></textarea>
+          </div>
+        </div>
+        <footer class="wav-modal-ft">
+          <button
+            type="button"
+            class="wav-btn"
+            :class="componentConfirm.action === 'store' ? 'wav-btn--primary' : 'wav-btn--danger'"
+            :disabled="!componentReason.trim()"
+            @click="confirmComponentAction"
+          >{{ componentConfirm.action === 'store' ? '确认入库' : '确认拒绝' }}</button>
+          <button type="button" class="wav-btn wav-btn--outline" @click="cancelComponentConfirm">取消</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- 组件详情：点击版本查看 -->
+    <div v-if="componentDetail" class="wav-overlay" @click.self="closeComponentDetail">
+      <div class="wav-modal">
+        <header class="wav-modal-hd">
+          <h3 class="wav-modal-title">{{ componentDetail.name }} {{ componentDetail.version }}</h3>
+        </header>
+        <div class="wav-confirm-body">
+          <dl class="wav-detail-kv">
+            <div><dt>组件名称</dt><dd>{{ componentDetail.name }}</dd></div>
+            <div><dt>版本</dt><dd>{{ componentDetail.version }}</dd></div>
+            <div><dt>PURL</dt><dd class="wav-code">{{ componentDetail.purl || '—' }}</dd></div>
+            <div><dt>主语言</dt><dd>{{ componentDetail.lang || '—' }}</dd></div>
+            <div><dt>许可证</dt><dd>{{ componentDetail.license || '—' }}</dd></div>
+            <div><dt>治理负责人</dt><dd>{{ componentDetail.govOwner || '—' }}</dd></div>
+            <div><dt>来源软件</dt><dd>{{ componentDetail.softwareName }} {{ componentDetail.softwareVersion }}</dd></div>
+            <div><dt>状态</dt><dd>{{ componentStateLabel(componentDetail) }}</dd></div>
+            <div><dt>入库/拒绝原因</dt><dd>{{ componentDetail.warehouseCause || componentDetail.rejectCause || '—' }}</dd></div>
+            <div><dt>审批时间</dt><dd>{{ componentDetail.approveAt || '—' }}</dd></div>
+            <div><dt>入库时间</dt><dd>{{ componentDetail.warehousedAt || '—' }}</dd></div>
+            <div><dt>提交时间</dt><dd>{{ componentDetail.submittedAt || '—' }}</dd></div>
+          </dl>
+          <h4 class="wav-detail-sub">治理日志</h4>
+          <ul class="wav-detail-logs">
+            <li v-for="(l, i) in componentDetail.logs" :key="i">{{ l.text }}</li>
+            <li v-if="!componentDetail.logs || !componentDetail.logs.length">暂无日志记录</li>
+          </ul>
+        </div>
+        <footer class="wav-modal-ft">
+          <button type="button" class="wav-btn wav-btn--outline" @click="closeComponentDetail">关闭</button>
+        </footer>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -237,11 +404,90 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { softwareList, approveWarehouse, rejectWarehouse, baselineStats, isBaselinePassed, baselineBlockReason } from '../../data/governanceStore.js'
+import { componentTasks, storeTask, rejectWarehouse as rejectComponentWarehouse } from './governance-components/data/componentTasks.js'
 import { getInboundRequests, updateInboundStatus, lockInboundReview, unlockInboundReview } from '../../data/inboundRequests.js'
 import { sendMessage } from '../../data/messagesStore.js'
 import { USERS } from '../../data/orgData.js'
 import BaselineCheckDialog from '../../components/gov/BaselineCheckDialog.vue'
 import SearchSelect from '../../components/common/SearchSelect.vue'
+
+/** 待入库类型：软件 / 组件 */
+const activeTab = ref('software')
+
+/** 组件入库审批列表：待审批 + 已入库/已拒绝（保留审批与入库时间） */
+const componentWarehouseList = computed(() =>
+  componentTasks.value.filter((t) => ['approved', 'stored', 'rejected'].includes(t.status)),
+)
+
+/** 组件筛选条件（即时生效） */
+const componentFilters = reactive({ name: '', version: '', status: '', owner: '' })
+
+const COMPONENT_STATUS_OPTIONS = [
+  { value: '待审批', label: '待审批' },
+  { value: '已入库', label: '已入库' },
+  { value: '已拒绝', label: '已拒绝' },
+]
+
+const componentFiltered = computed(() =>
+  componentWarehouseList.value.filter((t) => {
+    const f = componentFilters
+    if (f.name && !(t.name || '').toLowerCase().includes(f.name.toLowerCase())) return false
+    if (f.version && !(t.version || '').toLowerCase().includes(f.version.toLowerCase())) return false
+    if (f.status && componentStateLabel(t) !== f.status) return false
+    if (f.owner && !(t.govOwner || '').includes(f.owner)) return false
+    return true
+  }),
+)
+
+function componentStateLabel(t) {
+  if (t.status === 'approved') return '待审批'
+  if (t.status === 'stored') return '已入库'
+  return '已拒绝'
+}
+
+/** 组件入库审批：入库/拒绝都要填原因（参考软件入库） */
+const componentConfirm = ref(null)
+const componentReason = ref('')
+
+function doStoreComponent(t) {
+  componentConfirm.value = { action: 'store', item: t }
+  componentReason.value = ''
+}
+
+function doRejectComponent(t) {
+  componentConfirm.value = { action: 'reject', item: t }
+  componentReason.value = ''
+}
+
+function cancelComponentConfirm() {
+  componentConfirm.value = null
+  componentReason.value = ''
+}
+
+function confirmComponentAction() {
+  const c = componentConfirm.value
+  if (!c) return
+  const reason = componentReason.value.trim()
+  if (!reason) return
+  const ok = c.action === 'store'
+    ? storeTask(c.item.id, reason)
+    : rejectComponentWarehouse(c.item.id, reason)
+  cancelComponentConfirm()
+  if (ok) {
+    window.alert(c.action === 'store' ? `「${c.item.name} ${c.item.version}」已入库` : '已拒绝该组件的入库申请')
+  }
+}
+
+/** 组件详情：点击版本查看 */
+const componentDetail = ref(null)
+
+function openComponentDetail(t) {
+  componentDetail.value = t
+}
+
+function closeComponentDetail() {
+  componentDetail.value = null
+}
 
 /* —— 筛选 —— */
 const filterOpen = ref(true)
@@ -278,6 +524,13 @@ function doFilter() {
   page.value = 1
 }
 function clearFilter() {
+  if (activeTab.value === 'component') {
+    componentFilters.name = ''
+    componentFilters.version = ''
+    componentFilters.status = ''
+    componentFilters.owner = ''
+    return
+  }
   filters.name = ''
   filters.owner = ''
   filters.status = ''
@@ -493,6 +746,54 @@ function syncInboundStatus(item) {
 </script>
 
 <style scoped>
+/* 待入库类型切换：下划线 Tab */
+.wav-tabs { display: flex; gap: 24px; margin-bottom: 14px; border-bottom: 1px solid #e5e7eb; }
+.wav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: #6b7280;
+  cursor: pointer;
+}
+.wav-tab:hover { color: #374151; }
+.wav-tab.is-active { color: #da203e; border-bottom-color: #da203e; font-weight: 600; }
+.wav-component-state { padding: 1px 8px; border-radius: 9px; font-size: 12px; background: #f3f4f6; color: #6b7280; }
+.wav-component-state.is-approved { background: #fffbeb; color: #b45309; }
+.wav-component-state.is-stored { background: #ecfdf5; color: #059669; }
+.wav-component-state.is-rejected { background: #fef2f2; color: #dc2626; }
+/* 原因列：超长省略，悬停看全文 */
+.wav-cause {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 版本可点击 */
+.wav-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  color: #2563eb;
+  cursor: pointer;
+}
+.wav-link:hover { text-decoration: underline; }
+/* 组件详情 */
+.wav-detail-kv { margin: 0 0 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+.wav-detail-kv > div { display: flex; gap: 10px; font-size: 12.5px; min-width: 0; }
+.wav-detail-kv dt { width: 84px; flex-shrink: 0; color: #9ca3af; }
+.wav-detail-kv dd { margin: 0; color: #374151; min-width: 0; word-break: break-all; }
+.wav-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+.wav-detail-sub { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #111827; }
+.wav-detail-logs { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #6b7280; }
+
 .wav-page {
   padding: 8px 24px 32px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;

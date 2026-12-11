@@ -1,0 +1,1499 @@
+<template>
+  <div class="gov-page">
+    <!-- ===== KPI 指标条（照抄软件治理首页） ===== -->
+    <div class="gov-kpi">
+      <div class="gov-kpi-item">
+        <span class="gov-kpi-num">{{ kpi.total }}</span>
+        <span class="gov-kpi-label">总计</span>
+      </div>
+      <div class="gov-kpi-item gov-kpi-item--warn">
+        <span class="gov-kpi-num">{{ kpi.backup }}</span>
+        <span class="gov-kpi-label">备份中</span>
+      </div>
+      <div class="gov-kpi-item gov-kpi-item--blue">
+        <span class="gov-kpi-num">{{ kpi.scan }}</span>
+        <span class="gov-kpi-label">扫描中</span>
+      </div>
+      <div class="gov-kpi-item gov-kpi-item--purple">
+        <span class="gov-kpi-num">{{ kpi.review }}</span>
+        <span class="gov-kpi-label">待审核</span>
+      </div>
+      <div class="gov-kpi-item gov-kpi-item--ok">
+        <span class="gov-kpi-num">{{ kpi.stored }}</span>
+        <span class="gov-kpi-label">已入库</span>
+      </div>
+      <div class="gov-kpi-item gov-kpi-item--orange">
+        <span class="gov-kpi-num">{{ kpi.failed }}</span>
+        <span class="gov-kpi-label">治理失败</span>
+      </div>
+    </div>
+
+    <!-- ===== 治理流程步骤卡片 ===== -->
+    <div class="gov-step-cards">
+      <button
+        v-for="(step, index) in steps"
+        :key="step.key"
+        type="button"
+        class="gov-step-card"
+        :class="{ 'is-active': activeStep === index }"
+        @click="activeStep = index"
+      >
+        <span class="gov-step-card-num">{{ index + 1 }}</span>
+        <span class="gov-step-card-body">
+          <span class="gov-step-card-label">{{ step.label }}</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- ===== 当前步骤内容 ===== -->
+    <div class="gov-content">
+      <div class="gov-content-hd">
+        <div class="gov-content-info">
+          <h2 class="gov-content-title">{{ steps[activeStep].label }}</h2>
+        </div>
+        <div class="gov-content-actions">
+          <template v-if="activeStep === 0">
+            <button
+              type="button"
+              class="gov-btn gov-btn--primary"
+              :disabled="!selectedBackupCount"
+              @click="startBackup"
+            >开始备份{{ selectedBackupCount ? `（${selectedBackupCount}）` : '' }}</button>
+            <button
+              v-if="selectedBackedCount"
+              type="button"
+              class="gov-btn gov-btn--primary"
+              @click="startScan"
+            >进入组件扫描（{{ selectedBackedCount }}）</button>
+          </template>
+          <template v-if="activeStep === 1">
+            <button
+              type="button"
+              class="gov-btn gov-btn--primary"
+              :disabled="!selectedScanCount"
+              @click="startScanning"
+            >开始扫描{{ selectedScanCount ? `（${selectedScanCount}）` : '' }}</button>
+            <button
+              v-if="selectedScannedCount"
+              type="button"
+              class="gov-btn gov-btn--primary"
+              @click="startReview"
+            >进入组件审核（{{ selectedScannedCount }}）</button>
+          </template>
+          <template v-if="activeStep === 2">
+            <button
+              type="button"
+              class="gov-btn gov-btn--primary"
+              :disabled="!selected.length"
+              @click="openBatchReview(true)"
+            >批量审核通过{{ selected.length ? `（${selected.length}）` : '' }}</button>
+            <button
+              type="button"
+              class="gov-btn gov-btn--danger"
+              :disabled="!selected.length"
+              @click="openBatchReview(false)"
+            >批量审核不通过{{ selected.length ? `（${selected.length}）` : '' }}</button>
+          </template>
+          <template v-if="activeStep === 3">
+            <button
+              type="button"
+              class="gov-btn gov-btn--primary"
+              :disabled="!selectedApprovedCount"
+              @click="startStore"
+            >批量入库{{ selectedApprovedCount ? `（${selectedApprovedCount}）` : '' }}</button>
+          </template>
+        </div>
+      </div>
+
+      <!-- 筛选：组件名称 / 组件版本 / 当前步骤状态 -->
+      <div class="gov-filter-bar">
+        <div class="gov-filter-field">
+          <label class="gov-filter-label">组件名称</label>
+          <span class="gov-filter-wrap">
+            <input v-model="nameFilter" type="text" class="gov-filter-input" placeholder="输入关键词" />
+            <button v-if="nameFilter" type="button" class="gov-filter-clear" @click="nameFilter = ''">&times;</button>
+          </span>
+        </div>
+        <div class="gov-filter-field">
+          <label class="gov-filter-label">组件版本</label>
+          <span class="gov-filter-wrap">
+            <input v-model="versionFilter" type="text" class="gov-filter-input" placeholder="输入版本号" />
+            <button v-if="versionFilter" type="button" class="gov-filter-clear" @click="versionFilter = ''">&times;</button>
+          </span>
+        </div>
+        <div class="gov-filter-field">
+          <label class="gov-filter-label">{{ statusFilterMeta.label }}</label>
+          <span class="gov-filter-wrap">
+            <select v-model="statusFilter" class="gov-filter-input">
+              <option value="">全部</option>
+              <option v-for="opt in statusFilterMeta.options" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+            </select>
+          </span>
+        </div>
+      </div>
+
+      <!-- 全选 -->
+      <div v-if="filtered.length" class="gov-select-all-hint">
+        <label class="gov-select-all-label">
+          <input
+            type="checkbox"
+            :checked="allSelected"
+            :indeterminate="selected.length > 0 && !allSelected"
+            @change="toggleAll($event.target.checked)"
+          />
+          <span>全选所有 <strong>{{ filtered.length }}</strong> 条</span>
+        </label>
+        <span v-if="selected.length" class="gov-select-all-count">已选 {{ selected.length }} 项</span>
+      </div>
+
+      <div class="gov-card">
+        <div class="gov-table-wrap">
+          <table class="gov-table">
+            <thead>
+              <tr>
+                <th class="col-chk">
+                  <input
+                    type="checkbox"
+                    :checked="allSelected"
+                    :indeterminate="selected.length > 0 && !allSelected"
+                    @change="toggleAll($event.target.checked)"
+                  />
+                </th>
+                <th>组件名称</th>
+                <th>版本</th>
+                <th>生态</th>
+                <template v-if="activeStep === 0">
+                  <th>PURL</th>
+                  <th>来源软件</th>
+                  <th>提交时间</th>
+                  <th>备份状态</th>
+                </template>
+                <template v-else-if="activeStep === 1">
+                  <th>许可证</th>
+                  <th>扫描时间</th>
+                  <th>扫描状态</th>
+                </template>
+                <template v-else-if="activeStep === 2">
+                  <th>许可证</th>
+                  <th>审核时间</th>
+                  <th>审核状态</th>
+                  <th>审核意见</th>
+                </template>
+                <template v-else>
+                  <th>许可证</th>
+                  <th>审批时间</th>
+                  <th>入库时间</th>
+                  <th>入库状态</th>
+                  <th>审批状态</th>
+                </template>
+                <th class="col-op">操作</th>
+              </tr>
+            </thead>
+          <tbody>
+            <tr v-for="t in paged" :key="t.id">
+              <td class="col-chk">
+                <input
+                  type="checkbox"
+                  :checked="selected.includes(t.id)"
+                  :disabled="!canSelect(t)"
+                  @change="toggleOne(t.id, $event.target.checked)"
+                />
+              </td>
+              <td>{{ t.name }}</td>
+              <td>
+                <button
+                  v-if="activeStep >= 1 && scanDone(t)"
+                  type="button"
+                  class="gov-link"
+                  @click="openDetail(t)"
+                >{{ t.version }}</button>
+                <span v-else>{{ t.version }}</span>
+              </td>
+              <td>{{ t.eco || '—' }}</td>
+              <template v-if="activeStep === 0">
+                <td class="col-repo"><code class="gov-code">{{ t.purl }}</code></td>
+                <td>
+                  <span v-if="t.softwareName">{{ t.softwareName }} {{ t.softwareVersion }}</span>
+                  <span v-else class="gov-muted">—</span>
+                </td>
+                <td class="gov-muted">{{ t.submittedAt || '—' }}</td>
+                <td>
+                  <span class="gov-badge" :class="backupTone(t)">{{ backupLabel(t) }}</span>
+                </td>
+              </template>
+              <template v-else-if="activeStep === 1">
+                <td>{{ t.license || '—' }}</td>
+                <td class="gov-muted">{{ t.scannedAt || '—' }}</td>
+                <td>
+                  <span class="gov-badge" :class="scanTone(t)">{{ scanLabel(t) }}</span>
+                </td>
+              </template>
+              <template v-else-if="activeStep === 2">
+                <td>{{ t.license || '—' }}</td>
+                <td class="gov-muted">{{ t.reviewedAt || '—' }}</td>
+                <td>
+                  <span class="gov-badge" :class="reviewTone(t)">{{ reviewLabel(t) }}</span>
+                </td>
+                <td class="gov-review-opinion">
+                  <span
+                    v-if="t.reviewComment"
+                    class="gov-opinion-link"
+                    @click="openOpinionHistory(t)"
+                  >{{ t.reviewComment }}</span>
+                  <span v-else class="gov-opinion-empty" @click="openOpinionHistory(t)">--</span>
+                </td>
+              </template>
+              <template v-else>
+                <td>{{ t.license || '—' }}</td>
+                <td class="gov-muted">{{ t.approveAt || '—' }}</td>
+                <td class="gov-muted">{{ t.warehousedAt || '—' }}</td>
+                <td>
+                  <span class="gov-badge" :class="warehouseTone(t)">{{ warehouseLabel(t) }}</span>
+                </td>
+                <td>
+                  <span class="gov-badge" :class="approveTone(t)">{{ approveLabel(t) }}</span>
+                </td>
+              </template>
+              <td class="col-op">
+                <template v-if="activeStep === 0">
+                  <button
+                    type="button"
+                    class="gov-link-sub gov-link-sub--danger"
+                    v-if="t.status !== 'voided' && t.status !== 'stored'"
+                    @click="onVoid(t)"
+                  >作废</button>
+                  <button type="button" class="gov-link-sub" @click="openLogs(t)">日志</button>
+                </template>
+                <template v-else-if="activeStep === 1">
+                  <button type="button" class="gov-link-sub" @click="openLogs(t)">日志</button>
+                  <button
+                    type="button"
+                    class="gov-link-sub gov-link-sub--danger"
+                    v-if="t.status !== 'voided' && t.status !== 'stored'"
+                    @click="onVoid(t)"
+                  >作废</button>
+                </template>
+                <template v-else-if="activeStep === 2">
+                  <button
+                    type="button"
+                    class="gov-link-sub gov-link-sub--danger"
+                    v-if="t.status !== 'voided' && t.status !== 'stored'"
+                    @click="onVoid(t)"
+                  >作废</button>
+                  <button
+                    v-if="['review', 'approved', 'rejected'].includes(t.status)"
+                    type="button"
+                    class="gov-link-sub gov-link-sub--primary"
+                    @click="openReview(t)"
+                  >审核</button>
+                </template>
+                <template v-else>
+                  <button type="button" class="gov-link-sub" @click="openLogs(t)">日志</button>
+                  <button
+                    v-if="t.status === 'approved'"
+                    type="button"
+                    class="gov-link-sub gov-link-sub--primary"
+                    @click="storeOne(t)"
+                  >入库</button>
+                  <button
+                    type="button"
+                    class="gov-link-sub gov-link-sub--danger"
+                    v-if="t.status !== 'voided' && t.status !== 'stored'"
+                    @click="onVoid(t)"
+                  >作废</button>
+                </template>
+              </td>
+            </tr>
+            <tr v-if="!paged.length">
+              <td :colspan="colspanOf" class="gov-empty">{{ emptyText }}</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        <div v-if="filtered.length" class="gov-pagination">
+          <span class="gov-page-info">共 {{ filtered.length }} 条</span>
+          <div class="gov-page-controls">
+            <button type="button" class="gov-page-btn" :disabled="page <= 1" @click="page -= 1">‹</button>
+            <button
+              v-for="p in displayPages"
+              :key="p"
+              type="button"
+              class="gov-page-btn"
+              :class="{ 'is-active': p === page }"
+              @click="page = p"
+            >{{ p }}</button>
+            <button type="button" class="gov-page-btn" :disabled="page >= pageCount" @click="page += 1">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 详情抽屉 ===== -->
+    <div v-if="detail" class="gov-drawer-mask" @click.self="detail = null">
+      <aside class="gov-drawer">
+        <header class="gov-drawer-hd">
+          <h3 class="gov-drawer-title">{{ detail.name }} {{ detail.version }}</h3>
+          <button type="button" class="gov-drawer-close" @click="detail = null">×</button>
+        </header>
+
+        <section class="gov-drawer-block">
+          <h4 class="gov-drawer-block-title">基础信息</h4>
+          <dl class="gov-kv">
+            <div><dt>组件名称</dt><dd>{{ detail.name }}</dd></div>
+            <div><dt>版本</dt><dd>{{ detail.version }}</dd></div>
+            <div><dt>生态</dt><dd>{{ detail.eco || '—' }}</dd></div>
+            <div><dt>PURL</dt><dd class="gov-code">{{ detail.purl || '—' }}</dd></div>
+            <div><dt>许可证</dt><dd>{{ detail.license || '—' }}</dd></div>
+            <div>
+              <dt>依赖</dt>
+              <dd>{{ detail.depType === 'direct' ? '直接依赖' : '间接依赖' }} · 层级 {{ detail.level }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="gov-drawer-block">
+          <h4 class="gov-drawer-block-title">来源软件</h4>
+          <p class="gov-drawer-text">
+            {{ detail.softwareName || '—' }} {{ detail.softwareVersion }} · 提交人 {{ detail.submitter || '—' }}
+            · {{ detail.submittedAt || '—' }}
+          </p>
+        </section>
+
+        <section class="gov-drawer-block">
+          <h4 class="gov-drawer-block-title">治理进度</h4>
+          <ol class="gov-steps">
+            <li v-for="s in STEPS" :key="s.key" :class="stepState(s.key)">
+              <span class="gov-step-dot" />
+              <span class="gov-step-name">{{ s.label }}</span>
+              <span class="gov-step-state">{{ stepStateText(s.key) }}</span>
+            </li>
+          </ol>
+        </section>
+
+        <section class="gov-drawer-block">
+          <h4 class="gov-drawer-block-title">检测结果</h4>
+          <dl class="gov-kv">
+            <div><dt>漏洞扫描</dt><dd>{{ detected('vuln') }}</dd></div>
+            <div><dt>许可证</dt><dd>{{ detail.license || '—' }}</dd></div>
+            <div><dt>恶意代码</dt><dd>{{ detected('malware') }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="gov-drawer-block">
+          <h4 class="gov-drawer-block-title">日志与审核记录</h4>
+          <ul class="gov-logs">
+            <li v-for="(l, i) in detail.logs" :key="i">{{ l.text }}</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 组件治理日志：右侧抽屉，与软件治理日志一致 -->
+    <Teleport to="body">
+      <div v-if="logTarget" class="gov-overlay" @click.self="closeLogs">
+        <div class="gov-drawer">
+          <div class="gov-drawer-hd">
+            <h3 class="gov-drawer-title">执行日志 - {{ logTarget.name }} {{ logTarget.version }}</h3>
+            <button type="button" class="gov-drawer-close" @click="closeLogs">&times;</button>
+          </div>
+          <div class="gov-drawer-body">
+            <div v-for="(l, i) in logTarget.logs" :key="i" class="gov-log-row">
+              <span class="gov-log-time">{{ l.at || logTarget.submittedAt || '—' }}</span>
+              <span class="gov-log-msg">{{ l.text }}</span>
+            </div>
+            <p v-if="!logTarget.logs || !logTarget.logs.length" class="gov-muted">暂无日志</p>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- 单条审核：选择结果并填写审核意见 -->
+    <div v-if="reviewTarget" class="gov-log-mask" @click.self="reviewTarget = null">
+      <div class="gov-log-modal" role="dialog" aria-modal="true">
+        <header class="gov-log-hd">
+          <h3 class="gov-log-title">审核 {{ reviewTarget.name }} {{ reviewTarget.version }}</h3>
+          <button type="button" class="gov-log-close" aria-label="关闭" @click="reviewTarget = null">✕</button>
+        </header>
+        <div class="gov-review-body">
+          <div class="gov-review-field">
+            <label class="gov-review-label">审核结果</label>
+            <div class="gov-review-radios">
+              <label class="gov-review-radio" :class="{ 'is-pass': reviewFormResult === 'pass' }">
+                <input v-model="reviewFormResult" type="radio" value="pass" />
+                <span>通过</span>
+              </label>
+              <label class="gov-review-radio" :class="{ 'is-fail': reviewFormResult === 'reject' }">
+                <input v-model="reviewFormResult" type="radio" value="reject" />
+                <span>不通过</span>
+              </label>
+            </div>
+          </div>
+          <div class="gov-review-field">
+            <label class="gov-review-label">审核意见</label>
+            <textarea
+              v-model.trim="reviewFormComment"
+              class="gov-review-textarea"
+              rows="3"
+              placeholder="请输入审核意见"
+            ></textarea>
+          </div>
+        </div>
+        <footer class="gov-log-ft">
+          <button type="button" class="gov-link-sub" @click="reviewTarget = null">取消</button>
+          <button
+            type="button"
+            class="gov-btn"
+            :class="reviewFormResult === 'pass' ? 'gov-btn--primary' : 'gov-btn--danger'"
+            @click="submitReview"
+          >确认{{ reviewFormResult === 'pass' ? '通过' : '不通过' }}</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- 批量审核：审核意见必填 -->
+    <div v-if="batchTarget" class="gov-log-mask" @click.self="batchTarget = null">
+      <div class="gov-log-modal" role="dialog" aria-modal="true">
+        <header class="gov-log-hd">
+          <h3 class="gov-log-title">批量{{ batchTarget === 'pass' ? '审核通过' : '审核不通过' }}</h3>
+          <button type="button" class="gov-log-close" aria-label="关闭" @click="batchTarget = null">✕</button>
+        </header>
+        <div class="gov-review-body">
+          <p class="gov-review-tip">
+            确定将选中的 <b>{{ selected.length }}</b> 个组件批量{{ batchTarget === 'pass' ? '通过' : '不通过' }}审核？请填写审核意见：
+          </p>
+          <div class="gov-review-field">
+            <label class="gov-review-label">审核意见</label>
+            <textarea
+              v-model.trim="batchComment"
+              class="gov-review-textarea"
+              rows="4"
+              placeholder="请输入审核意见（必填）"
+            ></textarea>
+          </div>
+        </div>
+        <footer class="gov-log-ft">
+          <button type="button" class="gov-link-sub" @click="batchTarget = null">取消</button>
+          <button
+            type="button"
+            class="gov-btn"
+            :class="batchTarget === 'pass' ? 'gov-btn--primary' : 'gov-btn--danger'"
+            :disabled="!batchComment.trim()"
+            @click="submitBatchReview"
+          >确认{{ batchTarget === 'pass' ? '通过' : '不通过' }}</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- 审核意见历史 -->
+    <div v-if="opinionTarget" class="gov-log-mask" @click.self="opinionTarget = null">
+      <div class="gov-log-modal" role="dialog" aria-modal="true">
+        <header class="gov-log-hd">
+          <h3 class="gov-log-title">审核意见历史 · {{ opinionTarget.name }} {{ opinionTarget.version }}</h3>
+          <button type="button" class="gov-log-close" aria-label="关闭" @click="opinionTarget = null">✕</button>
+        </header>
+        <div class="gov-opinion-body">
+          <table class="gov-opinion-table">
+            <thead>
+              <tr>
+                <th>审核结果</th>
+                <th>审核意见</th>
+                <th>操作人</th>
+                <th>时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(h, i) in (opinionTarget.reviewHistory || []).slice().reverse()" :key="i">
+                <td>
+                  <span class="gov-badge" :class="h.result === '通过' ? 'badge--ok' : 'badge--fail'">{{ h.result }}</span>
+                </td>
+                <td>{{ h.opinion || '—' }}</td>
+                <td>{{ h.operator || '—' }}</td>
+                <td class="gov-muted">{{ h.timestamp || '—' }}</td>
+              </tr>
+              <tr v-if="!opinionTarget.reviewHistory || !opinionTarget.reviewHistory.length">
+                <td colspan="4" class="gov-empty">暂无审核记录</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="gov-log-ft">
+          <button type="button" class="gov-link-sub" @click="opinionTarget = null">关闭</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, ref, watch } from 'vue'
+import {
+  componentTasks,
+  advanceTask,
+  voidTask,
+  enterScan,
+  enterReview,
+  storeTask,
+  approveTasks,
+  rejectTasks,
+  langOfEco,
+  taskStats,
+  TASK_STATUS,
+  TASK_STATUS_LABEL,
+} from './data/componentTasks.js'
+
+/** 四个治理步骤：备份 → 扫描 → 审核 → 入库 */
+const steps = [
+  { key: 'backup', label: '组件备份' },
+  { key: 'scan', label: '组件扫描' },
+  { key: 'review', label: '组件审核' },
+  { key: 'stored', label: '组件入库' },
+]
+
+const activeStep = ref(0)
+const nameFilter = ref('')
+const versionFilter = ref('')
+const statusFilter = ref('')
+
+/** 各步骤的状态筛选项：备份 / 扫描 / 审核 / 入库各一套 */
+const STATUS_FILTER_META = [
+  {
+    label: '备份状态',
+    options: [
+      { value: 'backup', label: '待备份' },
+      { value: 'backing', label: '备份中' },
+      { value: 'backed', label: '已备份' },
+    ],
+  },
+  {
+    label: '扫描状态',
+    options: [
+      { value: 'scan', label: '待扫描' },
+      { value: 'scanning', label: '扫描中' },
+      { value: 'scanned', label: '扫描成功' },
+    ],
+  },
+  {
+    label: '审核状态',
+    options: [
+      { value: 'review', label: '待审核' },
+      { value: 'approved', label: '审核通过' },
+      { value: 'rejected', label: '审核不通过' },
+    ],
+  },
+  {
+    label: '入库状态',
+    options: [
+      { value: 'approved', label: '待入库' },
+      { value: 'stored', label: '已入库' },
+    ],
+  },
+]
+
+const statusFilterMeta = computed(() => STATUS_FILTER_META[activeStep.value] || STATUS_FILTER_META[0])
+const page = ref(1)
+const pageSize = ref(20)
+const detail = ref(null)
+
+/** 备份步骤的勾选：只有「待备份」任务可选，选中后点「开始备份」启动拉包 */
+const selected = ref([])
+const allSelected = computed(() => {
+  const list = paged.value.filter((t) => t.status === TASK_STATUS.BACKUP)
+  return list.length > 0 && list.every((t) => selected.value.includes(t.id))
+})
+
+function toggleOne(id, on) {
+  const set = new Set(selected.value)
+  if (on) set.add(id)
+  else set.delete(id)
+  selected.value = [...set]
+}
+
+function toggleAll(on) {
+  const set = new Set(selected.value)
+  paged.value.forEach((t) => {
+    if (t.status !== TASK_STATUS.BACKUP) return
+    if (on) set.add(t.id)
+    else set.delete(t.id)
+  })
+  selected.value = [...set]
+}
+
+/** 开始备份：选中的「待备份」任务切到备份中并开始拉包 */
+function startBackup() {
+  const picked = componentTasks.value.filter(
+    (t) => selected.value.includes(t.id) && t.status === TASK_STATUS.BACKUP,
+  )
+  picked.forEach((t) => {
+    t.status = TASK_STATUS.BACKING
+    t.progress = 0
+    t.logs = [...t.logs, { at: '', text: '开始源码备份...' }]
+  })
+  selected.value = []
+}
+
+/** 选中项里待备份 / 已备份的数量，决定按钮的显示与禁用 */
+const selectedBackupCount = computed(
+  () => componentTasks.value.filter((t) => selected.value.includes(t.id) && t.status === TASK_STATUS.BACKUP).length,
+)
+const selectedBackedCount = computed(
+  () => componentTasks.value.filter((t) => selected.value.includes(t.id) && t.status === TASK_STATUS.BACKED).length,
+)
+
+/** 进入组件扫描：只有备份成功的任务可以放入扫描，完成后自动切到第二步 */
+function startScan() {
+  const n = enterScan(selected.value)
+  selected.value = []
+  if (!n) return
+  activeStep.value = 1
+}
+
+const selectedScanCount = computed(
+  () => componentTasks.value.filter((t) => selected.value.includes(t.id) && t.status === TASK_STATUS.SCAN).length,
+)
+
+/** 开始扫描：待扫描 → 扫描中 */
+function startScanning() {
+  const picked = componentTasks.value.filter(
+    (t) => selected.value.includes(t.id) && t.status === TASK_STATUS.SCAN,
+  )
+  picked.forEach((t) => {
+    t.status = TASK_STATUS.SCANNING
+    t.progress = 0
+    t.logs = [...t.logs, { at: '', text: '启动组件基础信息、SCA 扫描' }]
+  })
+  selected.value = []
+}
+
+const selectedScannedCount = computed(
+  () => componentTasks.value.filter((t) => selected.value.includes(t.id) && t.status === TASK_STATUS.SCANNED).length,
+)
+
+/** 进入组件审核：只有扫描成功的任务可以放入审核，完成后自动切到第三步 */
+function startReview() {
+  const n = enterReview(selected.value)
+  selected.value = []
+  if (!n) return
+  activeStep.value = 2
+}
+
+const selectedApprovedCount = computed(
+  () => componentTasks.value.filter((t) => selected.value.includes(t.id) && t.status === TASK_STATUS.APPROVED).length,
+)
+
+/** 批量入库：待入库审批 → 已入库 */
+function startStore() {
+  const picked = componentTasks.value.filter(
+    (t) => selected.value.includes(t.id) && t.status === TASK_STATUS.APPROVED,
+  )
+  picked.forEach((t) => storeTask(t.id, '治理验收通过，确认入库'))
+  selected.value = []
+}
+
+/** 单条入库 */
+function storeOne(t) {
+  storeTask(t.id, '治理验收通过，确认入库')
+}
+
+/** KPI：总计 / 备份中 / 扫描中 / 待审核 / 已入库 / 治理失败 */
+const kpi = computed(() => {
+  const all = componentTasks.value
+  const inStates = (arr) => all.filter((t) => arr.includes(t.status)).length
+  return {
+    total: all.length,
+    backup: inStates(['backup', 'backing']),
+    scan: inStates(['scan', 'scanning']),
+    review: inStates([TASK_STATUS.REVIEW]),
+    stored: inStates([TASK_STATUS.STORED]),
+    failed: inStates([TASK_STATUS.FAILED]),
+  }
+})
+
+/** 当前步骤对应的任务状态（治理失败并入审核步骤，便于重新提交） */
+const STEP_STATES = [
+  ['backup', 'backing', 'backed'],
+  ['scan', 'scanning', 'scanned'],
+  ['review', 'approved', 'rejected'],
+  ['stored'],
+]
+
+const filtered = computed(() => {
+  const name = nameFilter.value.trim().toLowerCase()
+  const ver = versionFilter.value.trim().toLowerCase()
+  const states = STEP_STATES[activeStep.value] || []
+  return componentTasks.value.filter((t) => {
+    if (!states.includes(t.status)) return false
+    if (name && !(t.name || '').toLowerCase().includes(name)) return false
+    if (ver && !(t.version || '').toLowerCase().includes(ver)) return false
+    if (statusFilter.value && t.status !== statusFilter.value) return false
+    return true
+  })
+})
+
+watch([activeStep, nameFilter, versionFilter, statusFilter, pageSize], () => {
+  page.value = 1
+  selected.value = []
+})
+
+const pageCount = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize.value)))
+
+/** 页码展示：总页数超过 7 页时只保留首尾与当前页附近 */
+const displayPages = computed(() => {
+  const total = pageCount.value
+  const cur = page.value
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  const set = new Set([1, total, cur, cur - 1, cur + 1])
+  return [...set].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b)
+})
+const paged = computed(() => {
+  const start = (page.value - 1) * pageSize.value
+  return filtered.value.slice(start, start + pageSize.value)
+})
+
+const emptyText = computed(() => {
+  const map = ['暂无备份中的组件', '暂无扫描中的组件', '暂无待审核的组件', '暂无已入库的组件']
+  return map[activeStep.value] || '暂无数据'
+})
+
+/** 状态徽标：与软件治理页同一套 badge 配色 */
+function badgeOf(status) {
+  if (status === TASK_STATUS.STORED) return 'badge--ok'
+  if (status === TASK_STATUS.FAILED) return 'badge--fail'
+  if (status === TASK_STATUS.REVIEW) return 'badge--warn'
+  return 'badge--run'
+}
+
+/** 从 PURL 解析组织编号（groupId） */
+function groupOf(purl) {
+  const m = /^pkg:[^/]+\/([^/]+)\//.exec(purl || '')
+  return m ? m[1] : '—'
+}
+
+/** 备份状态文案：只关心备份环节的进度 */
+function backupLabel(t) {
+  if (t.status === TASK_STATUS.BACKUP) return '待备份'
+  if (t.status === TASK_STATUS.BACKING) return '备份中'
+  if (t.status === TASK_STATUS.BACKED) return '已备份'
+  if (t.status === TASK_STATUS.VOIDED) return '已作废'
+  if (t.status === TASK_STATUS.FAILED) return '备份失败'
+  return '已完成'
+}
+
+function backupTone(t) {
+  if (t.status === TASK_STATUS.BACKUP) return 'badge--run'
+  if (t.status === TASK_STATUS.BACKING) return 'badge--warn'
+  if (t.status === TASK_STATUS.BACKED) return 'badge--ok'
+  if (t.status === TASK_STATUS.VOIDED || t.status === TASK_STATUS.FAILED) return 'badge--fail'
+  return 'badge--ok'
+}
+
+/** 扫描状态：待扫描 / 扫描中 / 扫描成功 */
+function scanLabel(t) {
+  if (t.status === TASK_STATUS.SCAN) return '待扫描'
+  if (t.status === TASK_STATUS.SCANNING) return '扫描中'
+  if (t.status === TASK_STATUS.VOIDED) return '已作废'
+  return '扫描成功'
+}
+
+function scanTone(t) {
+  if (t.status === TASK_STATUS.SCAN) return 'badge--run'
+  if (t.status === TASK_STATUS.SCANNING) return 'badge--warn'
+  if (t.status === TASK_STATUS.VOIDED) return 'badge--fail'
+  return 'badge--ok'
+}
+
+/** 当前步骤可勾选的状态：每步只允许自己可推进的数据被选中 */
+function canSelect(t) {
+  if (activeStep.value === 0) return ['backup', 'backing', 'backed'].includes(t.status)
+  if (activeStep.value === 1) return ['scan', 'scanning', 'scanned'].includes(t.status)
+  if (activeStep.value === 2) return ['review', 'approved', 'rejected'].includes(t.status)
+  if (activeStep.value === 3) return t.status === 'approved'
+  return false
+}
+
+/** 扫描是否已完成：完成后组件名称可点进详情 */
+function scanDone(t) {
+  return ['review', 'approved', 'stored', 'rejected'].includes(t.status)
+}
+
+function reviewLabel(t) {
+  if (t.status === TASK_STATUS.REVIEW) return '待审核'
+  if (t.status === TASK_STATUS.VOIDED) return '已作废'
+  if (t.reviewResult === 'passed') return '审核通过'
+  if (t.reviewResult === 'rejected') return '审核不通过'
+  return '—'
+}
+
+function reviewTone(t) {
+  if (t.status === TASK_STATUS.REVIEW) return 'badge--warn'
+  if (t.reviewResult === 'passed') return 'badge--ok'
+  if (t.reviewResult === 'rejected' || t.status === TASK_STATUS.VOIDED) return 'badge--fail'
+  return 'badge--run'
+}
+
+/** 入库状态：未到入库环节 / 待入库审批 / 已入库 / 已作废 */
+function warehouseLabel(t) {
+  if (t.status === TASK_STATUS.STORED) return '已入库'
+  if (t.status === TASK_STATUS.VOIDED) return '已作废'
+  if (t.status === TASK_STATUS.APPROVED) return '待入库审批'
+  return '未到入库环节'
+}
+
+function warehouseTone(t) {
+  if (t.status === TASK_STATUS.STORED) return 'badge--ok'
+  if (t.status === TASK_STATUS.APPROVED) return 'badge--warn'
+  if (t.status === TASK_STATUS.VOIDED || t.status === TASK_STATUS.REJECTED) return 'badge--fail'
+  return 'badge--run'
+}
+
+/** 审批状态：待审批 / 审批通过 / 审批拒绝 */
+function approveLabel(t) {
+  if (t.approveResult === 'passed') return '审批通过'
+  if (t.approveResult === 'rejected') return '审批拒绝'
+  if (t.status === TASK_STATUS.APPROVED) return '待审批'
+  return '—'
+}
+
+function approveTone(t) {
+  if (t.approveResult === 'passed') return 'badge--ok'
+  if (t.approveResult === 'rejected') return 'badge--fail'
+  if (t.status === TASK_STATUS.APPROVED) return 'badge--warn'
+  return 'badge--run'
+}
+
+/** 空态列跨度：随步骤列数变化 */
+const colspanOf = computed(() => {
+  if (activeStep.value === 0) return 9
+  if (activeStep.value === 1) return 8
+  if (activeStep.value === 2) return 9
+  return 10
+})
+
+/** 单条审核：弹窗选择结果并填写审核意见 */
+const reviewTarget = ref(null)
+const reviewFormResult = ref('pass')
+const reviewFormComment = ref('')
+
+function openReview(t) {
+  reviewTarget.value = t
+  reviewFormResult.value = 'pass'
+  reviewFormComment.value = t.reviewComment || ''
+}
+
+function submitReview() {
+  const t = reviewTarget.value
+  if (!t) return
+  if (reviewFormResult.value === 'pass') approveTasks([t.id], reviewFormComment.value.trim())
+  else rejectTasks([t.id], reviewFormComment.value.trim())
+  reviewTarget.value = null
+}
+
+/** 批量审核：审核意见必填 */
+const batchTarget = ref(null)
+const batchComment = ref('')
+
+function openBatchReview(pass) {
+  if (!selected.value.length) return
+  batchTarget.value = pass ? 'pass' : 'reject'
+  batchComment.value = ''
+}
+
+function submitBatchReview() {
+  const opinion = batchComment.value.trim()
+  if (!opinion) return
+  if (batchTarget.value === 'pass') approveTasks(selected.value, opinion, true)
+  else rejectTasks(selected.value, opinion, true)
+  selected.value = []
+  batchTarget.value = null
+}
+
+/** 审核意见历史 */
+const opinionTarget = ref(null)
+
+function openOpinionHistory(t) {
+  opinionTarget.value = t
+}
+
+/** 作废：人工终止本次组件治理 */
+function onVoid(t) {
+  if (!window.confirm(`确认作废「${t.name} ${t.version}」的本次治理任务？作废后不可恢复。`)) return
+  voidTask(t.id)
+}
+
+/** 日志弹窗 */
+const logTarget = ref(null)
+
+function openLogs(t) {
+  logTarget.value = t
+}
+
+function closeLogs() {
+  logTarget.value = null
+}
+
+function progressOf(t) {
+  if (t.status === TASK_STATUS.STORED) return 100
+  if (t.status === TASK_STATUS.BACKING || t.status === TASK_STATUS.SCANNING) return t.progress
+  if (t.status === TASK_STATUS.SCAN || t.status === TASK_STATUS.REVIEW) return 100
+  return 0
+}
+
+function openDetail(t) {
+  detail.value = t
+}
+
+/* ===== 详情：四步治理流程 ===== */
+const STEPS = [
+  { key: 'backup', label: '备份拉包' },
+  { key: 'scan', label: '组件扫描' },
+  { key: 'review', label: '审核' },
+  { key: 'stored', label: '正式入库' },
+]
+
+const ORDER = ['backup', 'backing', 'scan', 'scanning', 'review', 'stored']
+const STEP_INDEX = { backup: 0, scan: 2, review: 4, stored: 5 }
+
+function stepState(key) {
+  const cur = detail.value?.status
+  if (cur === TASK_STATUS.FAILED) return 'is-failed'
+  const i = ORDER.indexOf(cur)
+  const target = STEP_INDEX[key]
+  if (i > target) return 'is-done'
+  if (i === target) return 'is-active'
+  if (key === 'backup' && i === 1) return 'is-active'
+  if (key === 'scan' && i === 3) return 'is-active'
+  return ''
+}
+
+function stepStateText(key) {
+  const s = stepState(key)
+  if (s === 'is-done') return '已完成'
+  if (s === 'is-active') return '进行中'
+  if (s === 'is-failed') return '失败'
+  return '待处理'
+}
+
+function detected(kind) {
+  const cur = detail.value?.status
+  const done = cur === TASK_STATUS.REVIEW || cur === TASK_STATUS.STORED
+  if (!done) return '未出结果'
+  return kind === 'vuln' ? '未发现高危漏洞' : '未检出恶意代码'
+}
+
+/* 备份与扫描进度由后端调度回传，页面不提供手动刷新入口 */
+</script>
+
+<style scoped>
+/* ============================================================
+   照抄「软件治理」页：KPI 指标条 + 流程步骤卡片 + 内容区
+   ============================================================ */
+.gov-page {
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* ===== KPI 指标条 ===== */
+.gov-kpi { display: flex; gap: 10px; margin-bottom: 16px; }
+.gov-kpi-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  min-height: 48px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.gov-kpi-item:hover { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05); }
+.gov-kpi-num {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1f2937;
+  font-variant-numeric: tabular-nums;
+  min-width: 26px;
+  line-height: 1;
+}
+.gov-kpi-label { font-size: 14px; color: #6b7280; white-space: nowrap; }
+.gov-kpi-item--warn .gov-kpi-num { color: #d97706; }
+.gov-kpi-item--blue .gov-kpi-num { color: #2563eb; }
+.gov-kpi-item--purple .gov-kpi-num { color: #7c3aed; }
+.gov-kpi-item--ok .gov-kpi-num { color: #da203e; }
+.gov-kpi-item--orange .gov-kpi-num { color: #ea580c; }
+
+/* ===== 步骤卡片 ===== */
+.gov-step-cards { display: flex; gap: 0; margin-bottom: 16px; }
+.gov-step-card {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 24px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  position: relative;
+  transition: all 0.15s;
+}
+.gov-step-card:first-child { border-radius: 8px 0 0 8px; }
+.gov-step-card:last-child { border-radius: 0 8px 8px 0; }
+.gov-step-card + .gov-step-card { margin-left: -1px; }
+.gov-step-card:hover { border-color: #da203e; z-index: 1; }
+.gov-step-card.is-active { border-color: #da203e; z-index: 2; }
+.gov-step-card-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e5e7eb;
+  color: #9ca3af;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.gov-step-card.is-active .gov-step-card-num { background: #da203e; color: #fff; }
+.gov-step-card-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.gov-step-card-label { font-size: 14px; font-weight: 500; color: #374151; white-space: nowrap; }
+.gov-step-card.is-active .gov-step-card-label { color: #da203e; font-weight: 600; }
+
+/* ===== 内容区 ===== */
+.gov-content { padding: 16px 18px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+.gov-content-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.gov-content-info { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gov-content-title { margin: 0; font-size: 15px; font-weight: 600; color: #111827; }
+.gov-content-desc { font-size: 12.5px; color: #9ca3af; }
+.gov-content-actions { display: flex; gap: 8px; }
+
+/* ===== 筛选栏 ===== */
+.gov-filter-bar { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; }
+.gov-filter-field { display: flex; align-items: center; gap: 8px; }
+.gov-filter-lbl { font-size: 13px; color: #6b7280; white-space: nowrap; }
+.gov-select,
+.gov-input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  color: #374151;
+  outline: none;
+}
+.gov-input { width: 280px; }
+.gov-select:focus,
+.gov-input:focus { border-color: #da203e; }
+
+/* ===== 表格 ===== */
+.gov-table-wrap { overflow-x: auto; }
+.gov-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gov-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+.gov-table td { padding: 10px 14px; border-bottom: 1px solid #f3f4f6; color: #374151; white-space: nowrap; }
+.gov-table tbody tr:hover { background: #fafafa; }
+.gov-table tbody tr:last-child td { border-bottom: none; }
+.gov-code {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #6b7280;
+}
+.gov-muted { color: #9ca3af; }
+.gov-empty { padding: 28px 0 !important; text-align: center !important; color: #9ca3af; }
+
+/* ===== 筛选栏（与软件治理一致） ===== */
+.gov-filter-label { font-size: 13px; color: #6b7280; white-space: nowrap; }
+.gov-filter-wrap { position: relative; display: inline-flex; align-items: center; }
+.gov-filter-input {
+  height: 32px;
+  min-width: 150px;
+  padding: 0 26px 0 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  color: #374151;
+  outline: none;
+}
+select.gov-filter-input { padding-right: 10px; }
+.gov-filter-input:focus { border-color: #3861ce; }
+.gov-filter-clear {
+  position: absolute;
+  right: 6px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1;
+  color: #9ca3af;
+  cursor: pointer;
+}
+.gov-filter-clear:hover { color: #374151; }
+
+/* ===== 全选行 ===== */
+.gov-select-all-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #fafbfc;
+  border: 1px solid #eef0f3;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+}
+.gov-select-all-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; cursor: pointer; }
+.gov-select-all-count { font-size: 12.5px; color: #3861ce; }
+
+/* ===== 表格卡片 ===== */
+.gov-card { border: 1px solid #eef0f3; border-radius: 8px; background: #fff; overflow: hidden; }
+.gov-select-all-hint + .gov-card { border-top: none; border-radius: 0 0 8px 8px; }
+
+/* ===== 分页 ===== */
+.gov-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-top: 1px solid #f0f2f4;
+}
+.gov-page-info { font-size: 12.5px; color: #6b7280; }
+.gov-page-controls { display: flex; align-items: center; gap: 4px; }
+.gov-page-btn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #374151;
+  cursor: pointer;
+}
+.gov-page-btn:hover:not(:disabled):not(.is-active) { border-color: #3861ce; color: #3861ce; }
+.gov-page-btn.is-active { border-color: #3861ce; background: #3861ce; color: #fff; }
+.gov-page-btn:disabled { color: #c7ccd4; cursor: not-allowed; }
+
+/* ===== 表格内链接与列 ===== */
+.gov-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  color: #3861ce;
+  cursor: pointer;
+}
+.gov-link:hover { text-decoration: underline; }
+.col-repo { max-width: 240px; }
+.col-op { white-space: nowrap; }
+
+/* ===== 审核意见列 ===== */
+.gov-review-opinion { max-width: 220px; }
+.gov-opinion-link {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #3861ce;
+  cursor: pointer;
+}
+.gov-opinion-link:hover { text-decoration: underline; }
+.gov-opinion-empty { color: #c7ccd4; cursor: pointer; }
+
+/* ===== 徽标 ===== */
+.gov-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.badge--ok { background: #dcfce7; color: #16a34a; }
+.badge--warn { background: #fef3c7; color: #d97706; }
+.badge--fail { background: #fee2e2; color: #dc2626; }
+.badge--run { background: #eff6ff; color: #2563eb; }
+
+/* ===== 进度 ===== */
+.gov-progress { display: block; width: 110px; height: 6px; border-radius: 3px; background: #f3f4f6; overflow: hidden; }
+.gov-progress i { display: block; height: 100%; background: #2563eb; transition: width 0.3s; }
+
+/* ===== 链接与按钮 ===== */
+.gov-link-sub {
+  padding: 0;
+  margin-right: 12px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: #da203e;
+  cursor: pointer;
+}
+.gov-link-sub:hover { text-decoration: underline; }
+.gov-link-sub--primary { font-weight: 500; }
+/* 行内作废按钮 */
+.gov-link-sub--danger { color: #dc2626; }
+.gov-link-sub--danger:hover { color: #b91c1c; }
+.gov-link-sub--danger:disabled { color: #c7cbd1; cursor: not-allowed; text-decoration: none; }
+
+/* 日志抽屉：与软件治理日志一致 */
+.gov-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+}
+.gov-drawer {
+  display: flex;
+  flex-direction: column;
+  width: 480px;
+  max-width: 90vw;
+  background: #fff;
+  animation: govDrawerIn 0.2s ease;
+}
+@keyframes govDrawerIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.gov-drawer-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.gov-drawer-title { margin: 0; font-size: 15px; font-weight: 600; color: #1f2937; }
+.gov-drawer-close {
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  border-radius: 4px;
+  font-size: 18px;
+  line-height: 1;
+  color: #9ca3af;
+  cursor: pointer;
+}
+.gov-drawer-close:hover { background: #f3f4f6; color: #374151; }
+.gov-drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+.gov-log-row {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #f0f2f4;
+  font-size: 12.5px;
+  color: #374151;
+}
+.gov-log-row:last-child { border-bottom: none; }
+.gov-log-time { flex-shrink: 0; font-size: 12px; color: #9ca3af; }
+.gov-log-msg { flex: 1; min-width: 0; }
+
+/* 日志弹窗（审核/意见历史继续使用） */
+.gov-log-mask {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 24, 39, 0.35);
+  z-index: 50;
+}
+.gov-log-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100vw - 32px));
+  max-height: 78vh;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+}
+.gov-log-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f2f4;
+}
+.gov-log-title { margin: 0; font-size: 14px; font-weight: 600; color: #111827; }
+.gov-log-close {
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  color: #9ca3af;
+  cursor: pointer;
+}
+.gov-log-close:hover { color: #374151; }
+.gov-log-list {
+  margin: 0;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 12.5px;
+  color: #374151;
+}
+.gov-log-at { margin-right: 8px; color: #9ca3af; font-size: 12px; }
+.gov-log-ft { display: flex; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid #f0f2f4; }
+
+/* 审核弹窗 */
+.gov-review-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.gov-review-tip { margin: 0; font-size: 13px; color: #374151; }
+.gov-review-field { display: flex; flex-direction: column; gap: 6px; }
+.gov-review-label { font-size: 13px; font-weight: 500; color: #374151; }
+.gov-review-radios { display: flex; gap: 10px; }
+.gov-review-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+}
+.gov-review-radio.is-pass { border-color: #10b981; background: #ecfdf5; color: #047857; font-weight: 500; }
+.gov-review-radio.is-fail { border-color: #dc2626; background: #fef2f2; color: #b91c1c; font-weight: 500; }
+.gov-review-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #374151;
+  resize: vertical;
+  outline: none;
+}
+.gov-review-textarea:focus { border-color: #da203e; }
+
+/* 扫描成功的版本号可点击 */
+.gov-version-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  color: #2563eb;
+  cursor: pointer;
+}
+.gov-version-link:hover { text-decoration: underline; }
+
+/* 审核意见列与历史表 */
+.gov-opinion { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gov-opinion-body { padding: 12px 16px; max-height: 60vh; overflow: auto; }
+.gov-opinion-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.gov-opinion-table th,
+.gov-opinion-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f5f6f8;
+  text-align: left;
+  vertical-align: top;
+}
+.gov-opinion-table th { color: #6b7280; font-weight: 500; background: #fafbfc; }
+.col-op { text-align: right; white-space: nowrap; }
+.gov-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+}
+.gov-btn:hover { border-color: #da203e; color: #da203e; }
+.gov-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.gov-btn:disabled:hover { border-color: #e5e7eb; color: #374151; }
+
+/* ===== 分页 ===== */
+.gov-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; font-size: 13px; color: #6b7280; }
+.gov-pager-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ===== 详情抽屉 ===== */
+.gov-drawer-mask { position: fixed; inset: 0; display: flex; justify-content: flex-end; background: rgba(17, 24, 39, 0.3); z-index: 40; }
+.gov-drawer {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 94vw);
+  height: 100%;
+  background: #fff;
+  box-shadow: -8px 0 28px rgba(15, 23, 42, 0.16);
+  overflow-y: auto;
+}
+.gov-drawer-hd {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+}
+.gov-drawer-title { margin: 0; font-size: 15px; font-weight: 600; color: #111827; }
+.gov-drawer-close {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 16px;
+  color: #9ca3af;
+  cursor: pointer;
+}
+.gov-drawer-close:hover { background: #f3f4f6; color: #374151; }
+.gov-drawer-block { padding: 16px 18px; border-bottom: 1px solid #f3f4f6; }
+.gov-drawer-block:last-child { border-bottom: none; }
+.gov-drawer-block-title { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: #374151; }
+.gov-drawer-text { margin: 0; font-size: 13px; line-height: 1.7; color: #4b5563; }
+.gov-kv { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.gov-kv > div { display: flex; gap: 12px; font-size: 13px; }
+.gov-kv dt { width: 88px; flex-shrink: 0; color: #9ca3af; }
+.gov-kv dd { margin: 0; color: #374151; min-width: 0; word-break: break-all; }
+
+/* ===== 四步流程 ===== */
+.gov-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.gov-steps li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6b7280; }
+.gov-step-dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; }
+.gov-steps li.is-active .gov-step-dot { background: #2563eb; }
+.gov-steps li.is-done .gov-step-dot { background: #16a34a; }
+.gov-steps li.is-failed .gov-step-dot { background: #dc2626; }
+.gov-step-name { flex: 1; color: #374151; }
+.gov-step-state { font-size: 12px; color: #9ca3af; }
+
+/* ===== 日志 ===== */
+.gov-logs { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #6b7280; }
+
+@media (max-width: 1100px) {
+  .gov-kpi { flex-wrap: wrap; }
+  .gov-step-cards { flex-wrap: wrap; }
+  .gov-step-card { flex: 1 1 45%; }
+  .gov-input { width: 100%; }
+}
+.col-chk { width: 36px; text-align: center; }
+.gov-btn--primary { background: #da203e; border-color: #da203e; color: #fff; }
+.gov-btn--primary:hover { background: #b81830; border-color: #b81830; color: #fff; }
+.gov-btn--primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.gov-btn--primary:disabled:hover { background: #da203e; border-color: #da203e; color: #fff; }
+</style>

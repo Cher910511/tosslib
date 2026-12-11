@@ -11,6 +11,7 @@
         :title="onlyTodo ? '显示全部指标' : '只看待判定'"
         @click="toggleTodo"
       >待判定 {{ stats.pending }}</button>
+      <button type="button" class="bcl-auto" @click="judgeAll">一键自动判定</button>
     </div>
 
     <div class="bcl-list">
@@ -19,18 +20,29 @@
         v-for="row in visibleRows"
         :key="row.id"
         class="bcl-row"
-        :class="{ 'is-highlight': highlightId === row.id }"
+        :class="{ 'is-highlight': highlightId === row.id, 'is-locked': row.locked }"
         @click="emit('select', row.id)"
       >
         <div class="bcl-row-hd">
-          <span class="bcl-name">{{ row.name }}</span>
+          <span class="bcl-name" :class="{ 'is-locked': row.locked }">{{ row.name }}</span>
+          <span class="bcl-info">i</span>
+          <span class="bcl-tip">
+            <b>{{ row.name }}（{{ row.clause }}）</b>
+            <span>检测方法：{{ row.method }}</span>
+            <span v-if="row.tool">支持能力：{{ row.tool }}</span>
+            <span v-if="row.locked">该项暂不开放人工判定{{ LOCKED_PASS.has(row.id) ? '，默认合格' : '' }}</span>
+          </span>
           <span class="bcl-mode" :class="row.auto ? 'is-auto' : 'is-manual'">
             {{ row.auto ? '自动' : '人工' }}
+          </span>
+          <span v-if="row.locked" class="bcl-locked-chip">
+            {{ LOCKED_PASS.has(row.id) ? '默认合格' : '暂不判定' }}
           </span>
           <span v-if="row.edited" class="bcl-edited">已改判</span>
           <PassToggle
             class="bcl-pass"
             :model-value="row.result"
+            :disabled="row.locked"
             @update:model-value="(v) => onResultChange(row.id, v)"
           />
         </div>
@@ -54,6 +66,11 @@ const props = defineProps({
   highlightId: { type: String, default: '' },
 })
 const emit = defineEmits(['select', 'saved'])
+
+/** 暂时置灰、维持「待判定」的检查项：判定按钮禁用，等待扫描能力接入后再开放 */
+const LOCKED_PENDING = new Set(['bs-07', 'bs-08', 'bs-12'])
+/** 置灰且默认「合格」的检查项：判定按钮禁用，结论直接按合格落库 */
+const LOCKED_PASS = new Set(['bs-13', 'bs-14'])
 
 /** 本地判定缓存：指标 id → 结论 */
 const records = reactive({})
@@ -123,6 +140,9 @@ function scanHintOf(id, it) {
 }
 
 function resultOf(id) {
+  // 置灰项结论固定，不读缓存与历史数据
+  if (LOCKED_PASS.has(id)) return 'pass'
+  if (LOCKED_PENDING.has(id)) return 'pending'
   if (records[id]) return records[id].result
   const it = props.item
   if (!it) return 'pending'
@@ -136,15 +156,20 @@ const rows = computed(() =>
   BASELINE_SPEC.map((spec) => {
     const cap = INDICATOR_CAPABILITY[spec.id] || {}
     const autoResult = cap.auto ? autoResultOf(spec.id, props.item) : ''
+    const locked = LOCKED_PENDING.has(spec.id) || LOCKED_PASS.has(spec.id)
     const result = resultOf(spec.id)
     return {
       id: spec.id,
       name: spec.name,
+      clause: spec.clause,
       desc: spec.desc,
+      method: spec.method,
+      tool: spec.tool,
       auto: !!cap.auto,
+      locked,
       hint: scanHintOf(spec.id, props.item),
       result,
-      edited: !!autoResult && result !== 'pending' && result !== autoResult,
+      edited: !locked && !!autoResult && result !== 'pending' && result !== autoResult,
     }
   }),
 )
@@ -168,6 +193,8 @@ const stats = computed(() => {
 
 /** 选择即保存：点合格 / 不合格立即写回并同步评估状态，无需再点保存 */
 function onResultChange(id, value) {
+  // 置灰项不允许改判
+  if (LOCKED_PASS.has(id) || LOCKED_PENDING.has(id)) return
   records[id] = { result: value }
   save()
 }
@@ -185,17 +212,44 @@ function save() {
   return true
 }
 
-defineExpose({ save, stats })
+/** 一键自动判定：自动化指标批量出结论并落库，人工指标保持待判定 */
+function autoJudgeAll() {
+  const it = props.item
+  if (!it) return 0
+  let n = 0
+  BASELINE_SPEC.forEach((spec) => {
+    const cap = INDICATOR_CAPABILITY[spec.id] || {}
+    if (!cap.auto) return
+    // 置灰项不参与一键判定（结论已固定）
+    if (LOCKED_PENDING.has(spec.id) || LOCKED_PASS.has(spec.id)) return
+    const r = autoResultOf(spec.id, it)
+    if (r === 'pending') return
+    records[spec.id] = { result: r }
+    n += 1
+  })
+  save()
+  return n
+}
+
+defineExpose({ save, stats, autoJudgeAll })
+
+/** 一键自动判定（统计栏按钮）：自动化指标批量出结论并落库，人工指标保持待判定 */
+function judgeAll() {
+  const n = autoJudgeAll()
+  if (!n) window.alert('当前没有可自动判定的指标，请先完成扫描')
+}
 </script>
 
 <style scoped>
-.bcl { display: flex; flex-direction: column; min-height: 0; }
+/* 负外边距抵消侧栏的左右内边距，让列表内容（含置灰行灰底）通到侧栏边框 */
+.bcl { display: flex; flex-direction: column; min-height: 0; margin: 0 -12px; }
 .bcl-stats {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 0;
-  border-bottom: 1px solid #f5f6f8;
+  padding: 9px 12px;
+  /* 分割线加深一档，紧邻的置灰行灰底不会把它吃掉 */
+  border-bottom: 1px solid #e1e6ef;
   font-size: 13px;
 }
 .bcl-ok { color: #059669; font-weight: 600; font-size: 13.5px; }
@@ -216,17 +270,36 @@ defineExpose({ save, stats })
   color: #b45309;
   font-weight: 500;
 }
+/* 一键自动判定：统计栏右侧主操作 */
+.bcl-auto {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border: 1px solid #3355c4;
+  border-radius: 6px;
+  background: #3355c4;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.bcl-auto:hover { background: #2946a8; }
+.bcl-auto:active { background: #213c92; }
 .bcl-empty {
   margin: 14px 0;
+  padding: 0 12px;
   font-size: 12px;
   color: #9ca3af;
   text-align: center;
 }
 .bcl-list { flex: 1; min-height: 0; overflow-y: auto; }
 .bcl-row {
-  padding: 8px 4px;
+  /* 行已通栏（.bcl 抵消了侧栏内边距），文字对齐靠内边距：12px 通栏 + 原 4px 缩进 */
+  padding: 8px 16px;
   border-bottom: 1px solid #f5f6f8;
-  border-radius: 6px;
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -235,10 +308,26 @@ defineExpose({ save, stats })
   background: #f5f9ff;
   box-shadow: inset 2px 0 0 #2563eb;
 }
+/* 置灰项：整行通栏灰底，行间分割线加深一档保证在灰底上可见 */
+.bcl-row.is-locked,
+.bcl-row.is-locked.is-highlight {
+  background: #f7f8fa;
+  border-bottom-color: #e5e7eb;
+  box-shadow: none;
+}
+.bcl-row.is-locked:hover { background: #f1f3f6; }
+.bcl-row.is-locked .bcl-hint { color: #b3b9c2; }
+.bcl-row.is-locked .bcl-mode,
+.bcl-row.is-locked .bcl-edited { opacity: 0.6; }
 .bcl-row:last-child { border-bottom: none; }
-.bcl-row-hd { display: flex; align-items: center; gap: 6px; }
+.bcl-row-hd {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .bcl-name {
-  flex: 1;
+  /* 不撑满整行，让说明 icon 紧跟标题文字；过长时省略 */
   min-width: 0;
   font-size: 12.5px;
   font-weight: 500;
@@ -247,6 +336,51 @@ defineExpose({ save, stats })
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.bcl-name.is-locked { color: #9ca3af; }
+/* 指标标题后的说明 icon：hover 展开检测方法 tooltip */
+.bcl-info {
+  position: relative;
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #6b7280;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 13px;
+  text-align: center;
+  cursor: help;
+  user-select: none;
+}
+.bcl-info:hover { background: #3355c4; color: #fff; }
+/* 说明 tooltip：锚定整行、宽度与行内容对齐，跟随滚动容器内容排布，不会被侧栏边框裁掉 */
+.bcl-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #d1d5db;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.25);
+  pointer-events: none;
+}
+.bcl-info:hover + .bcl-tip { display: block; }
+.bcl-tip b {
+  display: block;
+  margin-bottom: 2px;
+  color: #fff;
+  font-size: 11.5px;
+}
+.bcl-tip span { display: block; }
 .bcl-mode { flex-shrink: 0; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
 .bcl-mode.is-auto { background: #eff6ff; color: #2563eb; }
 .bcl-mode.is-manual { background: #f3f4f6; color: #6b7280; }
@@ -258,7 +392,24 @@ defineExpose({ save, stats })
   color: #b45309;
   font-size: 10.5px;
 }
+/* 置灰项标识：暂不判定 / 默认合格 */
+.bcl-locked-chip {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #eceef1;
+  color: #9ca3af;
+  font-size: 10.5px;
+}
 .bcl-pass { margin-left: auto; flex-shrink: 0; }
+/* 置灰项的合格/不合格按钮：整体压灰，选中态（含默认合格）也呈灰色 */
+.bcl-pass :deep(.pass-toggle-btn:disabled) {
+  opacity: 1;
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #b3b9c2;
+  cursor: not-allowed;
+}
 .bcl-desc { margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; color: #9ca3af; }
 .bcl-hint { margin: 2px 0 0; font-size: 11.5px; color: #2563eb; }
 </style>

@@ -4,8 +4,7 @@
     <!-- ====== 英雄区 ====== -->
     <section class="hero-card">
       <div class="hero-badge">
-        <span class="hero-badge-ico">⬡</span>
-        <span class="hero-badge-text">软件详情</span>
+        <span class="hero-badge-text">软件扫描详情</span>
       </div>
       <div class="hero-body">
         <div class="hero-lead">
@@ -14,11 +13,6 @@
             <div class="hero-meta-cell">
               <span class="hero-meta-k">版本</span>
               <span class="hero-meta-v hero-meta-v--ver">v{{ displayPkg.version || '—' }}</span>
-            </div>
-            <span class="hero-meta-divider" />
-            <div class="hero-meta-cell">
-              <span class="hero-meta-k">评分</span>
-              <span class="hero-meta-v hero-meta-v--score">{{ displayPkg.score ?? '—' }}</span>
             </div>
             <span class="hero-meta-divider" />
             <div class="hero-meta-cell">
@@ -42,12 +36,8 @@
           </div>
         </div>
         <div class="hero-actions">
-          <button type="button" class="btn btn-ghost" :disabled="!displayPkg.name">选型 ▾</button>
           <button type="button" class="btn btn-ghost" :disabled="!displayPkg.name">订阅 ▾</button>
           <button type="button" class="btn btn-primary" :disabled="!displayPkg.name">下载</button>
-          <button v-if="govItem" type="button" class="btn" @click="openComponentGovernance">
-            组件入库
-          </button>
           <button
             v-if="govItem"
             type="button"
@@ -727,23 +717,6 @@
             </div>
           </div>
         </div>
-        <!-- 评分 -->
-        <div class="info-card-fill">
-          <div class="card-header">
-            <span class="card-header-ico">★</span>
-            <span class="card-title">评分</span>
-          </div>
-          <div class="stat-grid-2">
-            <div class="stat-card stat-card--accent">
-              <span class="stat-val">{{ scoreData.scorecard ?? '—' }}</span>
-              <span class="stat-lbl">Scorecard</span>
-            </div>
-            <div class="stat-card stat-card--accent">
-              <span class="stat-val">{{ scoreData.criticality ?? '—' }}</span>
-              <span class="stat-lbl">Criticality</span>
-            </div>
-          </div>
-        </div>
         <!-- 贡献者列表 -->
         <div class="info-card-fill info-card-fill--wide">
           <div class="card-header">
@@ -795,9 +768,6 @@
               <div class="version-mid">
                 <span class="version-date">{{ row.released }}</span>
                 <span class="version-vuln">{{ row.vulnCount ?? '—' }} 个漏洞</span>
-              </div>
-              <div class="version-right">
-                <span class="version-score">评分 {{ row.score }}</span>
               </div>
             </div>
           </div>
@@ -880,9 +850,7 @@
             <div class="vd-dl-row"><dt>漏洞类别</dt><dd>{{ zerodayDetail.vulnerability_types || '—' }}</dd></div>
             <div class="vd-dl-row"><dt>涉及组件</dt><dd>{{ zerodayDetail.affected_components || '—' }}</dd></div>
             <div class="vd-dl-row"><dt>涉及文件</dt><dd class="mono-text">{{ zerodayDetail.affected_files || '—' }}</dd></div>
-            <!-- 风险评分 / 发布时间：0Day 样例未提供，按文档要求显示「—」，
-                 不用等级、自评向量或平台同步时间替代 -->
-            <div class="vd-dl-row"><dt>风险评分</dt><dd class="vd-muted">—</dd></div>
+            <!-- 发布时间：0Day 样例未提供，按文档要求显示「—」 -->
             <div class="vd-dl-row"><dt>发布时间</dt><dd class="vd-muted">—</dd></div>
           </dl>
           <section class="vd-section"><h4>漏洞描述</h4><p>{{ zerodayDetail.summary || '—' }}</p></section>
@@ -1308,7 +1276,7 @@ function renderDepCharts() {
   }
   depSourceChart.setOption({
     ...base,
-    color: ['#da203e', '#2563eb', '#0d9488', '#d97706', '#7c3aed', '#059669', '#9ca3af'],
+    color: ['#3861ce', '#2563eb', '#0d9488', '#d97706', '#7c3aed', '#059669', '#9ca3af'],
     series: [{ ...base.series[0], data: depSourceData.value }],
   })
   depStatusChart.setOption({
@@ -2255,11 +2223,12 @@ const versionHistory = [
   gap: 6px;
   padding: 5px 13px;
   margin: 10px 0 0 18px;
-  background: linear-gradient(135deg, rgba(218,32,62,0.08), rgba(218,32,62,0.03));
+  background: #ffffff;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  color: #da203e;
+  border: 1px solid #bacaff;
+  color: #3355c4;
   letter-spacing: 0.04em;
 }
 .hero-badge-ico { font-size: 13px; line-height: 1; }
@@ -2352,7 +2321,7 @@ const versionHistory = [
   transition: all .15s;
 }
 .btn-ghost:hover { background: #f9fafb; border-color: #d1d5db; }
-.btn-primary { background: #da203e; border-color: #da203e; color: #fff; font-weight: 600; }
+.btn-primary { background: #3861ce; border-color: #3861ce; color: #fff; font-weight: 600; }
 .btn-primary:hover { filter: brightness(0.92); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -2399,7 +2368,7 @@ const versionHistory = [
   border-radius: 8px 8px 0 0;
 }
 .tab:hover { color: #111827; background: #f9fafb; }
-.tab.is-active { color: #da203e; font-weight: 600; }
+.tab.is-active { color: #3861ce; font-weight: 600; }
 .tab.is-active::after {
   content: '';
   position: absolute;
@@ -2407,7 +2376,7 @@ const versionHistory = [
   right: 12px;
   bottom: 0;
   height: 3px;
-  background: #da203e;
+  background: #3861ce;
   border-radius: 2px 2px 0 0;
 }
 
@@ -2429,15 +2398,15 @@ const versionHistory = [
 .dep-pick-btn {
   margin-left: auto;
   padding: 6px 14px;
-  border: 1px solid #da203e;
+  border: 1px solid #3861ce;
   border-radius: 6px;
-  background: #da203e;
+  background: #3861ce;
   font-family: inherit;
   font-size: 12.5px;
   color: #fff;
   cursor: pointer;
 }
-.dep-pick-btn:hover { background: #c81c37; }
+.dep-pick-btn:hover { background: #2f52b0; }
 /* 依赖树节点的治理状态标签 */
 .dep-state {
   margin-left: 6px;
@@ -2646,7 +2615,7 @@ const versionHistory = [
   padding: 1px 5px;
   border-radius: 4px;
   background: #f3f4f6;
-  color: #da203e;
+  color: #3861ce;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11.5px;
 }
@@ -2693,7 +2662,7 @@ const versionHistory = [
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.sd-val--risk { color: #da203e; }
+.sd-val--risk { color: #3861ce; }
 .sd-val--warn { color: #d97706; }
 .sd-val--ok { color: #111827; }
 .sd-readme-p {
@@ -2716,7 +2685,7 @@ const versionHistory = [
   width: 3px;
   height: 14px;
   border-radius: 2px;
-  background: #da203e;
+  background: #3861ce;
 }
 .sd-card-title {
   margin: 0;
@@ -2827,7 +2796,7 @@ const versionHistory = [
   color: #4b5563;
   line-height: 1.6;
 }
-.sd-feature-list li::marker { color: #da203e; }
+.sd-feature-list li::marker { color: #3861ce; }
 
 /* 右栏：多链接 / 省略 */
 .sd-meta-links {
@@ -2845,7 +2814,7 @@ const versionHistory = [
   font-size: 12px;
   text-decoration: none;
 }
-.sd-chip-link:hover { border-color: rgba(218, 32, 62, 0.35); color: #da203e; }
+.sd-chip-link:hover { border-color: rgba(56, 97, 206, 0.35); color: #3861ce; }
 .sd-ellipsis {
   display: block;
   max-width: 100%;
@@ -2924,7 +2893,7 @@ const versionHistory = [
 .card-header-ico {
   font-size: 16px;
   line-height: 1;
-  color: #da203e;
+  color: #3861ce;
   opacity: 0.8;
   flex-shrink: 0;
 }
@@ -2975,9 +2944,9 @@ const versionHistory = [
   font-size: 11px;
   color: #374151;
 }
-.badge-lic { background: rgba(218,32,62,0.08); color: #da203e; font-weight: 500; }
+.badge-lic { background: rgba(56,97,206,0.08); color: #3861ce; font-weight: 500; }
 .na-text { color: #d1d5db; }
-.link-text { color: #da203e; text-decoration: none; font-weight: 500; }
+.link-text { color: #3861ce; text-decoration: none; font-weight: 500; }
 .link-text:hover { text-decoration: underline; }
 .desc-text {
   margin: 0;
@@ -3252,17 +3221,17 @@ const versionHistory = [
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(218,32,62,0.05), transparent 70%);
+  background: radial-gradient(circle, rgba(56,97,206,0.05), transparent 70%);
   top: -70px;
   right: -60px;
   pointer-events: none;
 }
 .info-card-fill--fancy .card-title { color: #111827; }
-.info-card-fill--fancy .card-header-ico { color: #da203e; opacity: 1; }
+.info-card-fill--fancy .card-header-ico { color: #3861ce; opacity: 1; }
 .card-badge--fancy {
   background: #fff;
-  color: #da203e;
-  border: 1px solid rgba(218,32,62,0.2);
+  color: #3861ce;
+  border: 1px solid rgba(56,97,206,0.2);
 }
 .fancy-stats {
   display: grid;
@@ -3392,7 +3361,7 @@ const versionHistory = [
 }
 .dep-root-ver {
   font-weight: 600;
-  color: #da203e;
+  color: #3861ce;
   font-variant-numeric: tabular-nums;
 }
 /* 分组行 */
@@ -3419,8 +3388,8 @@ const versionHistory = [
 /* 叶子行 */
 .dep-tr--leaf { cursor: pointer; }
 .dep-tr--leaf:hover { background: #f9fafb; }
-.dep-tr--leaf.is-selected { background: rgba(218, 32, 62, 0.08); }
-.dep-tr--leaf.is-selected .dep-td--name { color: #da203e; font-weight: 600; }
+.dep-tr--leaf.is-selected { background: rgba(56, 97, 206, 0.08); }
+.dep-tr--leaf.is-selected .dep-td--name { color: #3861ce; font-weight: 600; }
 .dep-leaf-name { padding-left: 14px; }
 .dep-indent { flex-shrink: 0; }
 /* 展开箭头 / 圆点（表格内沿用） */
@@ -3432,7 +3401,7 @@ const versionHistory = [
   text-align: center;
   transition: transform .15s;
 }
-.tree-caret.is-open { transform: rotate(90deg); color: #da203e; }
+.tree-caret.is-open { transform: rotate(90deg); color: #3861ce; }
 .tree-dot {
   width: 8px;
   height: 8px;
@@ -3443,8 +3412,8 @@ const versionHistory = [
 .tree-dot--root {
   width: 10px;
   height: 10px;
-  background: #da203e;
-  box-shadow: 0 0 0 3px rgba(218, 32, 62, 0.12);
+  background: #3861ce;
+  box-shadow: 0 0 0 3px rgba(56, 97, 206, 0.12);
 }
 /* 下载按钮 */
 .dep-download-btn {
@@ -3453,7 +3422,7 @@ const versionHistory = [
   font-size: 11.5px;
   font-weight: 600;
   color: #fff;
-  background: #da203e;
+  background: #3861ce;
   border-radius: 6px;
   text-decoration: none;
   white-space: nowrap;
@@ -3479,9 +3448,9 @@ const versionHistory = [
   gap: 12px;
   margin-bottom: 16px;
   padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(218, 32, 62, 0.08), rgba(218, 32, 62, 0.02));
-  border: 1px solid rgba(218, 32, 62, 0.18);
-  border-left: 4px solid #da203e;
+  background: linear-gradient(135deg, rgba(56, 97, 206, 0.08), rgba(56, 97, 206, 0.02));
+  border: 1px solid rgba(56, 97, 206, 0.18);
+  border-left: 4px solid #3861ce;
   border-radius: 12px;
 }
 .vuln-tip.is-clean {
@@ -3583,17 +3552,17 @@ const versionHistory = [
   flex-shrink: 0;
   transition: color 0.15s, transform 0.15s;
 }
-.vuln-list-item:hover .vuln-more { color: #da203e; transform: translateX(2px); }
+.vuln-list-item:hover .vuln-more { color: #3861ce; transform: translateX(2px); }
 
 /* 0Day 标签：与等级徽标并列，用深色描边区别于普通等级色 */
 .vuln-zd-tag {
   display: inline-block;
   flex-shrink: 0;
   padding: 2px 7px;
-  border: 1px solid rgba(218, 32, 62, 0.45);
+  border: 1px solid rgba(56, 97, 206, 0.45);
   border-radius: 4px;
   background: #fff;
-  color: #da203e;
+  color: #3861ce;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -3634,7 +3603,7 @@ const versionHistory = [
   width: 100%;
   padding: 14px 16px 13px;
   border: 1px solid #edf0f3;
-  border-left: 3px solid rgba(218, 32, 62, 0.55);
+  border-left: 3px solid rgba(56, 97, 206, 0.55);
   border-radius: 10px;
   background: #fff;
   cursor: pointer;
@@ -3643,12 +3612,12 @@ const versionHistory = [
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 .zd-card:hover {
-  border-color: rgba(218, 32, 62, 0.35);
-  border-left-color: #da203e;
-  box-shadow: 0 2px 10px rgba(218, 32, 62, 0.08);
+  border-color: rgba(56, 97, 206, 0.35);
+  border-left-color: #3861ce;
+  box-shadow: 0 2px 10px rgba(56, 97, 206, 0.08);
 }
 .zd-card:focus-visible {
-  outline: 2px solid rgba(218, 32, 62, 0.4);
+  outline: 2px solid rgba(56, 97, 206, 0.4);
   outline-offset: 2px;
 }
 .zd-card-hd {
@@ -3663,7 +3632,7 @@ const versionHistory = [
   line-height: 1;
   transition: color 0.15s, transform 0.15s;
 }
-.zd-card:hover .zd-card-more { color: #da203e; transform: translateX(2px); }
+.zd-card:hover .zd-card-more { color: #3861ce; transform: translateX(2px); }
 
 .zd-card-title {
   margin: 0;
@@ -3722,7 +3691,7 @@ const versionHistory = [
   /* 与下方卡片区拉开距离：栅格本身只有内部 gap，没有上外边距 */
   margin-bottom: 16px;
   padding: 9px 12px;
-  border: 1px solid rgba(218, 32, 62, 0.22);
+  border: 1px solid rgba(56, 97, 206, 0.22);
   border-radius: 8px;
   background: #fff7f8;
   font-size: 12.5px;
@@ -3833,7 +3802,7 @@ const versionHistory = [
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.vd-drawer-close:hover { background: #fee2e2; color: #da203e; }
+.vd-drawer-close:hover { background: #fee2e2; color: #3861ce; }
 .vd-drawer-body {
   flex: 1;
   overflow-y: auto;
@@ -4001,8 +3970,8 @@ const versionHistory = [
   margin-bottom: 12px;
 }
 .lic-type-badge {
-  background: rgba(218, 32, 62, 0.08);
-  color: #da203e;
+  background: rgba(56, 97, 206, 0.08);
+  color: #3861ce;
   font-weight: 600;
 }
 /* 许可证版本徽章 */
@@ -4097,7 +4066,7 @@ const versionHistory = [
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.ld-drawer-close:hover { background: #fee2e2; color: #da203e; }
+.ld-drawer-close:hover { background: #fee2e2; color: #3861ce; }
 .ld-drawer-body {
   flex: 1;
   overflow-y: auto;
@@ -4328,8 +4297,8 @@ const versionHistory = [
   margin-top: 2px;
   font-size: 11px;
   font-weight: 600;
-  color: #da203e;
-  background: rgba(218, 32, 62, 0.08);
+  color: #3861ce;
+  background: rgba(56, 97, 206, 0.08);
   padding: 2px 10px;
   border-radius: 999px;
 }
@@ -4529,8 +4498,8 @@ const versionHistory = [
   flex-shrink: 0;
   font-size: 11px;
   font-weight: 600;
-  color: #da203e;
-  background: rgba(218, 32, 62, 0.08);
+  color: #3861ce;
+  background: rgba(56, 97, 206, 0.08);
   padding: 2px 8px;
   border-radius: 4px;
 }
@@ -4558,12 +4527,12 @@ const versionHistory = [
   text-align: center;
   flex-shrink: 0;
 }
-.contrib-rank.is-top { color: #da203e; }
+.contrib-rank.is-top { color: #3861ce; }
 .contrib-avatar {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #da203e, #e06b7e);
+  background: linear-gradient(135deg, #3861ce, #e06b7e);
   color: #fff;
   display: flex;
   align-items: center;
@@ -4589,7 +4558,7 @@ const versionHistory = [
 .contrib-bar-fill {
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, #da203e, #f87171);
+  background: linear-gradient(90deg, #3861ce, #f87171);
   transition: width 0.5s ease;
 }
 .contrib-commits {
@@ -4629,8 +4598,8 @@ const versionHistory = [
   padding: 2px 8px;
   font-size: 10px;
   font-weight: 700;
-  color: #da203e;
-  background: rgba(218,32,62,0.1);
+  color: #3861ce;
+  background: rgba(56,97,206,0.1);
   border-radius: 4px;
 }
 .version-num {
