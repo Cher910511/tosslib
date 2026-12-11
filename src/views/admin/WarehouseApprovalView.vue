@@ -203,10 +203,10 @@
               <th>主语言</th>
               <th>许可证</th>
               <th>治理负责人</th>
-              <th>状态</th>
               <th>审批时间</th>
               <th>入库时间</th>
               <th>原因</th>
+              <th>状态</th>
               <th>操作</th>
             </tr>
           </thead>
@@ -219,13 +219,13 @@
               <td>{{ c.lang || '—' }}</td>
               <td>{{ c.license || '—' }}</td>
               <td>{{ c.govOwner || '—' }}</td>
-              <td>
-                <span class="wav-component-state" :class="`is-${c.status}`">{{ componentStateLabel(c) }}</span>
-              </td>
               <td>{{ c.approveAt || '—' }}</td>
               <td>{{ c.warehousedAt || '—' }}</td>
               <td class="wav-cause" :title="c.warehouseCause || c.rejectCause || ''">
                 {{ c.warehouseCause || c.rejectCause || '—' }}
+              </td>
+              <td>
+                <span class="wav-component-state" :class="`is-${c.status}`">{{ componentStateLabel(c) }}</span>
               </td>
               <td>
                 <template v-if="c.status !== 'stored'">

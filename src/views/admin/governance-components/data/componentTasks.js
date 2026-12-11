@@ -251,6 +251,18 @@ export function approveTasks(ids, opinion = '', batch = false) {
   return n
 }
 
+/** 提交入库：只处理已审核通过的任务，仅记录进入入库环节，不改审核结论 */
+export function submitToWarehouse(ids) {
+  const set = new Set(ids)
+  let n = 0
+  componentTasks.value.forEach((t) => {
+    if (!set.has(t.id) || t.status !== TASK_STATUS.APPROVED) return
+    pushLog(t, '提交入库，进入待入库环节')
+    n += 1
+  })
+  return n
+}
+
 /** 审核不通过：待审核 / 已审核均可再次审核，记录审核意见与历史 */
 export function rejectTasks(ids, opinion = '', batch = false) {
   const set = new Set(ids)
@@ -262,11 +274,15 @@ export function rejectTasks(ids, opinion = '', batch = false) {
     t.reviewResult = 'rejected'
     t.reviewComment = opinion
     t.reviewedAt = nowStr()
+    // 未通过的数据在入库步骤也要能看到审批时间
+    t.approveAt = nowStr()
     t.reviewHistory = [
       ...(t.reviewHistory || []),
       { result: '不通过', opinion: opinion || '无', operator: '当前用户', timestamp: nowStr() },
     ]
     pushLog(t, `${batch ? '批量审核：' : '审核结果：'}评审不通过，意见：${opinion || '无'}`)
+    pushLog(t, '审核未通过，已拒绝入库')
+    pushLog(t, `审核未通过，拒绝原因：${opinion || '未填写原因'}`)
     n += 1
   })
   return n
@@ -284,7 +300,8 @@ export function storeTask(id, cause = '') {
   t.warehouseCause = cause
   t.rejectCause = ''
   t.progress = 100
-  pushLog(t, `入库操作：已入库${cause ? `（原因：${cause}）` : ''}`)
+  pushLog(t, '审核通过，入库成功')
+  pushLog(t, cause ? `审核通过，已入库（原因：${cause}）` : '审核通过，已入库')
   return true
 }
 
@@ -298,7 +315,8 @@ export function rejectWarehouse(id, cause = '') {
   t.approveAt = nowStr()
   t.rejectCause = cause
   t.warehouseCause = ''
-  pushLog(t, `入库审批被拒绝${cause ? `，原因：${cause}` : ''}`)
+  pushLog(t, '审核未通过，已拒绝入库')
+  pushLog(t, `审核未通过，拒绝原因：${cause || '未填写原因'}`)
   return true
 }
 
@@ -327,7 +345,7 @@ export function taskStats() {
    演示种子数据：覆盖 备份 → 扫描 → 审核 → 入库 各阶段
    ============================================================ */
 
-function logsFor(status, submittedAt = '') {
+function logsFor(status, submittedAt = '', cause = '') {
   const logs = []
   const push = (text) => {
     const at = submittedAt ? plusHours(submittedAt, Math.floor(logs.length / 4)) : ''
@@ -361,9 +379,13 @@ function logsFor(status, submittedAt = '') {
     push('审核通过，进入待入库')
   }
   if (status === TASK_STATUS.REJECTED) {
-    push('审核结果：评审不通过，意见：关键指标不达标，退回整改')
+    push('审核未通过，已拒绝入库')
+    push(`审核未通过，拒绝原因：${cause || '关键指标不达标，退回整改'}`)
   }
-  if (status === TASK_STATUS.STORED) push('入库操作：已入库')
+  if (status === TASK_STATUS.STORED) {
+    push('审核通过，入库成功')
+    push('审核通过，已入库')
+  }
   if (status === TASK_STATUS.VOIDED) push('人工作废，终止本次组件治理')
   if (status === TASK_STATUS.FAILED) push('备份拉包失败：仓库地址不可达')
   return logs
@@ -431,10 +453,12 @@ function createSeedTasks() {
     submitter: ['张伟', '李娜', '王强'][i % 3],
     submittedAt: r[11],
     createdAt: r[11],
-    scannedAt: ['scanned', 'review', 'approved', 'stored', 'rejected'].includes(r[9]) ? plusHours(r[11], 4) : '',
+    // 扫描失败同样发生在扫描环节，保留扫描时间
+    scannedAt: ['scanned', 'scanFailed', 'review', 'approved', 'stored', 'rejected'].includes(r[9]) ? plusHours(r[11], 4) : '',
     reviewedAt: ['approved', 'stored', 'rejected'].includes(r[9]) ? plusHours(r[11], 8) : '',
+    // 审批时间：已入库、未通过（含审核不通过与审批拒绝）都有，待入库为空
     approveAt:
-      r[9] === 'stored' || (r[9] === 'rejected' && r[12] === 'approve')
+      r[9] === 'stored' || r[9] === 'rejected'
         ? plusHours(r[11], 12)
         : '',
     warehousedAt: r[9] === 'stored' ? plusHours(r[11], 12) : '',
@@ -465,6 +489,12 @@ function createSeedTasks() {
         : '',
     status: r[9],
     progress: r[10],
-    logs: logsFor(r[9], r[11]),
+    logs: logsFor(
+      r[9],
+      r[11],
+      r[9] === 'rejected'
+        ? (r[12] === 'approve' ? '许可证条款需法务确认，暂不予入库' : '扫描发现高危漏洞未修复，审核不通过')
+        : '',
+    ),
   }))
 }

@@ -113,12 +113,12 @@
               批量审核不通过{{ selectedCount > 0 ? ' (' + selectedCount + ')' : '' }}
             </button>
             <button
-              v-if="selectedApprovedCount > 0"
               type="button"
               class="gov-btn gov-btn--advance"
+              :disabled="selectedApprovedCount === 0"
               @click="advanceToStep(3)"
             >
-              提交入库 ({{ selectedApprovedCount }})
+              提交入库{{ selectedApprovedCount > 0 ? ' (' + selectedApprovedCount + ')' : '' }}
             </button>
           </template>
 
@@ -173,15 +173,6 @@
 
 
 
-      <!-- 全选行 -->
-      <div v-if="stepList.length > 0" class="gov-select-all-hint">
-        <label class="gov-select-all-label">
-          <input type="checkbox" :checked="selectedCount === stepList.length" :indeterminate="selectedCount > 0 && selectedCount < stepList.length" @change="toggleSelectAll" />
-          <span>全选所有 <strong>{{ stepList.length }}</strong> 条</span>
-        </label>
-        <span v-if="selectedCount > 0" class="gov-select-all-count">已选 {{ selectedCount }} 项</span>
-      </div>
-
       <div class="gov-card">
         <div v-if="activeStep !== 4 || inboundTab === 'software'" class="gov-table-wrap">
         <table class="gov-table">
@@ -214,8 +205,7 @@
                 <th>许可证</th>
                 <th>审批时间</th>
                 <th>入库时间</th>
-                <th>入库状态</th>
-                <th>审批状态</th>
+                <th>状态</th>
               </template>
               <th class="col-op">操作</th>
             </tr>
@@ -280,9 +270,6 @@
                   <td class="gov-muted">{{ item.warehousedAt || '—' }}</td>
                   <td>
                     <span class="gov-badge" :class="warehouseToneOf(item)">{{ warehouseLabelOf(item) }}</span>
-                  </td>
-                  <td>
-                    <span class="gov-badge" :class="approveToneOf(item)">{{ approveLabelOf(item) }}</span>
                   </td>
                 </template>
                 <td class="col-op">
@@ -721,6 +708,7 @@ import {
   enterReview,
   approveTasks,
   rejectTasks,
+  submitToWarehouse,
   storeTask,
   langOfEco,
   taskStats,
@@ -734,6 +722,14 @@ const STEP_STATES = [
   ['scan', 'scanning', 'scanned', 'scanFailed'],
   ['review', 'approved', 'rejected'],
   ['approved', 'stored', 'rejected'],
+]
+
+/** 每步列表的展示顺序：异常 / 待处理状态排最前，避免被分页遮住 */
+const STEP_ORDER = [
+  ['backup', 'backing', 'backed'],
+  ['scanFailed', 'scan', 'scanning', 'scanned'],
+  ['rejected', 'review', 'approved'],
+  ['rejected', 'approved', 'stored'],
 ]
 
 // 软件治理遗留引用：模板中尚未清理的区块仍会用到，保留以免运行时未定义
@@ -770,6 +766,7 @@ const STATUS_FILTER_META = [
     options: [
       { value: 'approved', label: '待入库' },
       { value: 'stored', label: '已入库' },
+      { value: 'rejected', label: '已拒绝' },
     ],
   },
 ]
@@ -816,8 +813,8 @@ function scanToneOf(t) {
 function reviewLabelOf(t) {
   if (t.status === TASK_STATUS.REVIEW) return '待审核'
   if (t.status === TASK_STATUS.VOIDED) return '已作废'
-  if (t.reviewResult === 'rejected') return '审核不通过'
-  if (t.reviewResult === 'passed') return '审核通过'
+  if (t.status === TASK_STATUS.APPROVED) return '审核通过'
+  if (t.status === TASK_STATUS.REJECTED) return '审核不通过'
   return '待审核'
 }
 function reviewToneOf(t) {
@@ -829,7 +826,7 @@ function reviewToneOf(t) {
 function warehouseLabelOf(t) {
   if (t.status === TASK_STATUS.STORED) return '已入库'
   if (t.status === TASK_STATUS.APPROVED) return '待入库'
-  if (t.status === TASK_STATUS.REJECTED) return '未通过'
+  if (t.status === TASK_STATUS.REJECTED) return '已拒绝'
   return '—'
 }
 function warehouseToneOf(t) {
@@ -899,8 +896,11 @@ function advanceToStep(target) {
   const ids = selectedIds.value.slice()
   if (target === 1) enterScan(ids)
   else if (target === 2) enterReview(ids)
-  else if (target === 3) approveTasks(ids, '审核通过，提交入库', true)
+  // 提交入库只处理已审核通过的行，待审核 / 审核不通过保持原样
+  else if (target === 3) submitToWarehouse(ids)
   selectedIds.value = []
+  // 推进后直接切到下一步，带着刚推进的数据继续操作
+  if (target >= 0 && target < steps.length) activeStep.value = target
 }
 
 /** 当前步骤的组件列表：先按步骤状态过滤，再按组件名称 / 版本 / 当前步骤状态收窄 */
@@ -913,6 +913,9 @@ const stepList = computed(() => {
   if (name) list = list.filter((t) => (t.name || '').toLowerCase().includes(name))
   if (version) list = list.filter((t) => (t.version || '').toLowerCase().includes(version))
   if (status) list = list.filter((t) => t.status === status)
+  // 状态排序：异常 / 待处理状态排最前，避免被分页遮住
+  const order = STEP_ORDER[activeStep.value] || states
+  list = [...list].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))
   return list
 })
 
@@ -1026,7 +1029,7 @@ const selectedApprovedCount = computed(() =>
 
 // 表格列数（按步骤实际列数）
 const colSpan = computed(() => {
-  const counts = [9, 8, 9, 10]
+  const counts = [9, 8, 9, 9]
   return counts[activeStep.value] || 9
 })
 

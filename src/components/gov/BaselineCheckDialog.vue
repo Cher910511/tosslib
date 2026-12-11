@@ -26,7 +26,7 @@
             v-if="!readonly"
             type="button"
             class="bl-oneclick"
-            title="按扫描结论一键判定所有自动项为合格"
+            title="按扫描结论恢复所有自动项的系统初始结论（可能合格也可能不合格）"
             @click="oneClickAuto"
           >一键判定自动项</button>
         </div>
@@ -206,18 +206,41 @@ const activeRows = computed(() => {
   return items
 })
 
+/** 自动项系统结论（与侧栏、治理页弹窗口径一致） */
+function autoResultOf(id, it) {
+  if (!it) return 'pending'
+  switch (id) {
+    case 'bs-01':
+      // 高危及以上漏洞：存在即不合格，没有则合格
+      return (it.vulnCount || 0) > 0 ? 'fail' : 'pass'
+    case 'bs-02': {
+      const kloc = Number(it.codeSize) || null
+      const rate = kloc ? (it.vulnCount || 0) / kloc : null
+      if (rate !== null) return rate <= 0.7 ? 'pass' : 'fail'
+      return (it.vulnCount || 0) > 0 ? 'fail' : 'pass'
+    }
+    default:
+      return 'pending'
+  }
+}
+
+/** 打开弹窗时的系统初始结论快照：id → 'pass' | 'fail' | 'pending' */
+const initialSnapshot = ref({})
+
 /**
- * 一键判定：把「自动判定项」按扫描结论批量置为合格。
- * 人工判定项不参与——必须逐项判定，避免一键糊弄失去治理意义。
+ * 一键判定：自动项全部恢复为系统初始结论（不合格照实写回），人工项不参与。
+ * 语义是「退回系统判定结果」，不再把自动项一律置为合格。
  */
 function oneClickAuto() {
   const now = new Date().toLocaleString('zh-CN')
   rows.value.forEach((r) => {
     if (!r.auto) return
     const rec = records[r.id]
-    if (!rec || rec.result === 'pass') return
-    rec.result = 'pass'
-    rec.at = now
+    if (!rec) return
+    const sys = initialSnapshot.value[r.id] || 'pending'
+    rec.result = sys
+    rec.edited = false
+    rec.at = sys === 'pending' ? '' : now
   })
 }
 
@@ -227,14 +250,19 @@ watch(
   ([visible]) => {
     if (!visible || !props.item) return
     Object.keys(records).forEach((k) => delete records[k])
+    initialSnapshot.value = {}
     const checks = props.item.baselineChecks || {}
     BASELINE_IDS.forEach((id) => {
       const c = checks[id] || {}
       const cap = INDICATOR_CAPABILITY[id] || {}
       const nodeKey = nodeForCapabilityType(cap.type)
       const engine = nodeKey ? engineOfConfig(props.item.scanConfig, nodeKey) : null
+      // 无历史结论时用系统推断兜底，保证自动项打开即有结论
+      const autoVal = cap.auto ? autoResultOf(id, props.item) : 'pending'
+      const sys = c.result || autoVal
+      initialSnapshot.value[id] = sys
       records[id] = {
-        result: c.result || 'pending',
+        result: sys,
         source: cap.auto ? 'auto' : 'manual',
         engine: cap.auto ? engine?.id || '' : '',
         edited: c.source === 'auto' && !!c.edited,
@@ -281,7 +309,10 @@ function save() {
   display: flex;
   flex-direction: column;
   width: min(900px, calc(100vw - 48px));
-  max-height: 86vh;
+  /* 与页面主体高度接近，指标多了在弹窗内部滚动 */
+  height: min(calc(100vh - 176px), 720px);
+  max-height: calc(100vh - 140px);
+  min-height: 360px;
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
@@ -501,6 +532,9 @@ function save() {
 .bl-col-result :deep(.pass-toggle-btn) {
   padding: 4px 10px;
   font-size: 12px;
+  white-space: nowrap;
+  word-break: keep-all;
+  flex-shrink: 0;
 }
 .bl-ind-name {
   display: block;

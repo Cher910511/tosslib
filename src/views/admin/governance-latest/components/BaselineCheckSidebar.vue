@@ -1,5 +1,5 @@
 <template>
-  <aside class="bcs">
+  <aside class="bcs" style="height: min(1100px, calc(100vh - 110px)); max-height: 1100px;">
     <header class="bcs-hd">
       <div class="bcs-hd-main">
         <span class="bcs-title">基线核查</span>
@@ -38,8 +38,10 @@ const emit = defineEmits(['toggle', 'select', 'saved'])
   flex-direction: column;
   width: 340px;
   flex-shrink: 0;
-  /* 高度由外层 grid 拉伸决定（与左侧同高），自身不再限制高度 */
-  min-height: 0;
+  /* 明确限高：不再跟随内容无限长，超出在列表内部滚动 */
+  height: min(560px, calc(100vh - 200px));
+  max-height: calc(100vh - 180px);
+  min-height: 360px;
   border: 1px solid #dbe0e9;
   border-radius: 12px;
   /* 白底靠整卡边框与左侧内容区分 */
@@ -81,7 +83,7 @@ const emit = defineEmits(['toggle', 'select', 'saved'])
   cursor: pointer;
 }
 .bcs-toggle:hover { background: rgba(255, 255, 255, 0.28); }
-.bcs-list { flex: 1; min-height: 0; padding: 0 12px; }
+.bcs-list { flex: 1; min-height: 0; overflow: hidden; padding: 0 12px; }
 .bcs-ft {
   display: flex;
   align-items: center;

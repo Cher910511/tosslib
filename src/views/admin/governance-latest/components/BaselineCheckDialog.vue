@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div v-if="visible" class="bl-overlay" @click.self="close">
-      <div class="bl-modal" role="dialog" aria-modal="true" aria-labelledby="bl-title">
+      <div class="bl-modal" :style="modalStyle" role="dialog" aria-modal="true" aria-labelledby="bl-title">
         <header class="bl-hd">
           <div class="bl-hd-main">
             <h3 id="bl-title" class="bl-title">基线指标核查</h3>
@@ -102,7 +102,7 @@
           <div class="bl-confirm" role="dialog" aria-modal="true">
             <h4 class="bl-confirm-title">一键自动判定</h4>
             <p class="bl-confirm-text">
-              将按扫描结论把 <strong>{{ autoJudgeTargets.length }}</strong> 项自动指标判定为合格，人工指标保持待判定。
+              将按扫描数据把 <strong>{{ autoJudgeTargets.length }}</strong> 项自动指标恢复为系统初始判定结果（可能合格也可能不合格），人工指标与默认合格项不受影响。
             </p>
             <p v-if="!autoJudgeTargets.length" class="bl-confirm-hint">当前没有需要自动判定的指标。</p>
             <div class="bl-confirm-actions">
@@ -122,10 +122,10 @@
           <div class="bl-confirm" role="dialog" aria-modal="true">
             <h4 class="bl-confirm-title">自动判定完成</h4>
             <p class="bl-confirm-text">
-              本次判定 <strong>{{ autoResult.judged }}</strong> 项自动指标，当前合格
+              已恢复 <strong>{{ autoResult.judged }}</strong> 项自动指标的系统结论：合格
+              <strong>{{ autoResult.sysPass }}</strong> 项、不合格 <strong>{{ autoResult.sysFail }}</strong> 项；当前整体合格
               <strong>{{ autoResult.pass }}</strong> / {{ autoResult.total }} 项。
             </p>
-            <p v-if="autoResult.fail" class="bl-confirm-hint">{{ autoResult.fail }} 项不合格，需人工处理。</p>
             <p v-if="autoResult.pending" class="bl-confirm-hint">仍有 {{ autoResult.pending }} 项需人工判定。</p>
             <div class="bl-confirm-actions">
               <button type="button" class="bl-btn bl-btn--primary" @click="closeAutoResult">知道了</button>
@@ -222,6 +222,9 @@ function autoResultOf(id, item) {
   if (DEFAULT_PASS_IDS.includes(id)) return 'pass'
   const done = (v) => Math.min(v || 0, 100) >= 100
   switch (id) {
+    case 'bs-01':
+      // 高危及以上漏洞：存在即不合格，没有则合格
+      return (item.vulnCount || 0) > 0 ? 'fail' : 'pass'
     case 'bs-02': {
       // 代码漏洞率 = 漏洞数 / 代码量(KL)，阈值 0.7 个/KLOC；无代码量时退回按漏洞数判断
       const rate = vulnRateOf(item)
@@ -309,28 +312,42 @@ const activeRows = computed(() => {
  * 人工判定项不参与——必须逐项判定，避免一键糊弄失去治理意义。
  */
 /** 自动项里结论还不是合格的条目：确认弹窗的数量依据 */
+/** 可参与自动判定的指标：自动项且非默认合格项 */
 const autoJudgeTargets = computed(() =>
-  rows.value.filter((r) => r.auto && records[r.id] && records[r.id].result !== 'pass'),
+  rows.value.filter((r) => r.auto && !r.locked && records[r.id]),
 )
 
 const autoConfirmVisible = ref(false)
 const autoResult = ref(null)
 
+/** 弹窗高度：打开时量取左侧内容区，保持一致 */
+const modalHeight = ref('')
+const modalStyle = computed(() => (modalHeight.value ? { height: modalHeight.value } : null))
+
 function oneClickAuto() {
   autoConfirmVisible.value = true
 }
 
+/** 一键自动判定：把自动项恢复为系统按扫描数据给出的初始结论（合格或不合格） */
 function confirmAutoJudge() {
   const now = new Date().toLocaleString('zh-CN')
-  const judged = autoJudgeTargets.value.length
+  let changed = 0
+  let pass = 0
+  let fail = 0
+  const total = autoJudgeTargets.value.length
   autoJudgeTargets.value.forEach((r) => {
     const rec = records[r.id]
     if (!rec) return
-    rec.result = 'pass'
-    rec.at = now
+    const sys = autoResultOf(r.id, props.item)
+    if (rec.result !== sys) changed += 1
+    rec.result = sys === 'pending' ? 'pending' : sys
+    rec.at = sys === 'pending' ? '' : now
+    rec.edited = false
+    if (sys === 'pass') pass += 1
+    else if (sys === 'fail') fail += 1
   })
   autoConfirmVisible.value = false
-  autoResult.value = { judged, ...stats.value }
+  autoResult.value = { judged: total, changed, sysPass: pass, sysFail: fail, ...stats.value }
 }
 
 function closeAutoResult() {
@@ -342,6 +359,10 @@ watch(
   () => [props.visible, props.item],
   ([visible]) => {
     if (!visible || !props.item) return
+    // 弹窗与左侧内容区等高：量取页面主体高度，超出视口时留出上下边距
+    const host = document.querySelector('.gov-content') || document.querySelector('.gov-page')
+    const hostHeight = host ? host.getBoundingClientRect().height : 0
+    modalHeight.value = hostHeight > 320 ? `${Math.min(hostHeight, window.innerHeight - 120)}px` : ''
     Object.keys(records).forEach((k) => delete records[k])
     const checks = props.item.baselineChecks || {}
     BASELINE_IDS.forEach((id) => {
@@ -426,7 +447,10 @@ function save() {
   display: flex;
   flex-direction: column;
   width: min(620px, calc(100vw - 32px));
-  max-height: 62vh;
+  /* 高度与左侧内容区大致齐平，指标多了在弹窗内部滚动 */
+  height: min(60vh, 540px);
+  max-height: 88vh;
+  min-height: 320px;
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
@@ -645,14 +669,17 @@ function save() {
   border-bottom: 1px solid #f5f6f8;
   vertical-align: top;
 }
-.bl-col-name { width: 58%; }
+.bl-col-name { width: 54%; }
 .bl-col-mode { width: 18%; }
-.bl-col-result { width: 24%; white-space: nowrap; vertical-align: middle; }
-/* 表格内按钮组压缩内边距，避免挤出结论列压到备注列 */
+.bl-col-result { width: 28%; white-space: nowrap; vertical-align: middle; }
+/* 表格内按钮组压缩内边距并强制单行，避免「不合格」折行 */
 .bl-col-result :deep(.pass-toggle) { flex-wrap: nowrap; }
 .bl-col-result :deep(.pass-toggle-btn) {
   padding: 4px 10px;
   font-size: 12px;
+  white-space: nowrap;
+  word-break: keep-all;
+  flex-shrink: 0;
 }
 .bl-ind-name {
   display: block;

@@ -91,6 +91,9 @@ function autoResultOf(id, it) {
   if (!it) return 'pending'
   const done = (v) => Math.min(v || 0, 100) >= 100
   switch (id) {
+    case 'bs-01':
+      // 高危及以上漏洞：存在即不合格，没有则合格
+      return (it.vulnCount || 0) > 0 ? 'fail' : 'pass'
     case 'bs-02': {
       const rate = vulnRateOf(it)
       if (rate !== null) return rate <= 0.7 ? 'pass' : 'fail'
@@ -212,7 +215,7 @@ function save() {
   return true
 }
 
-/** 一键自动判定：自动化指标批量出结论并落库，人工指标保持待判定 */
+/** 一键自动判定：自动项全部恢复为系统初始结论（不合格也照实写回），人工项与置灰项不动 */
 function autoJudgeAll() {
   const it = props.item
   if (!it) return 0
@@ -223,9 +226,9 @@ function autoJudgeAll() {
     // 置灰项不参与一键判定（结论已固定）
     if (LOCKED_PENDING.has(spec.id) || LOCKED_PASS.has(spec.id)) return
     const r = autoResultOf(spec.id, it)
-    if (r === 'pending') return
+    // 系统结论为待判定的也写回，清掉此前的人工改判
     records[spec.id] = { result: r }
-    n += 1
+    if (r !== 'pending') n += 1
   })
   save()
   return n
@@ -246,14 +249,30 @@ function judgeAll() {
 .bcl-stats {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 8px 10px;
   /* 分割线加深一档，紧邻的置灰行灰底不会把它吃掉 */
   border-bottom: 1px solid #e1e6ef;
-  font-size: 13px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
 }
-.bcl-ok { color: #059669; font-weight: 600; font-size: 13.5px; }
-.bcl-chip { padding: 1px 7px; border-radius: 9px; background: #f3f4f6; color: #6b7280; }
+.bcl-ok {
+  color: #059669;
+  font-weight: 600;
+  font-size: 12.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.bcl-chip {
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #f3f4f6;
+  color: #6b7280;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 .bcl-chip--bad { background: #fef2f2; color: #dc2626; }
 /* 「待判定 N」作为筛选开关 */
 .bcl-chip--todo {
@@ -274,13 +293,14 @@ function judgeAll() {
 .bcl-auto {
   margin-left: auto;
   flex-shrink: 0;
-  padding: 3px 10px;
+  padding: 3px 8px;
   border: 1px solid #3355c4;
   border-radius: 6px;
   background: #3355c4;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
+  white-space: nowrap;
   color: #fff;
   cursor: pointer;
   transition: background 0.15s;
@@ -324,6 +344,7 @@ function judgeAll() {
   position: relative;
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 6px;
 }
 .bcl-name {
@@ -350,7 +371,7 @@ function judgeAll() {
   font-style: normal;
   line-height: 13px;
   text-align: center;
-  cursor: help;
+  cursor: default;
   user-select: none;
 }
 .bcl-info:hover { background: #3355c4; color: #fff; }
@@ -402,6 +423,21 @@ function judgeAll() {
   font-size: 10.5px;
 }
 .bcl-pass { margin-left: auto; flex-shrink: 0; }
+/* 侧栏偏窄：结论按钮压缩内边距并强制单行，「不合格」不折行 */
+.bcl-pass :deep(.pass-toggle-btn) {
+  padding: 4px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  word-break: keep-all;
+  flex-shrink: 0;
+}
+/* 自动/人工、默认合格、已改判等标签同样不折行 */
+.bcl-mode,
+.bcl-locked-chip,
+.bcl-edited {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 /* 置灰项的合格/不合格按钮：整体压灰，选中态（含默认合格）也呈灰色 */
 .bcl-pass :deep(.pass-toggle-btn:disabled) {
   opacity: 1;
