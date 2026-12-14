@@ -27,23 +27,35 @@
           <span class="bl-progress-divider" />
           <span v-if="stats.fail" class="bl-chip bl-chip--bad">{{ stats.fail }} 项不合格</span>
           <span v-if="stats.pending" class="bl-chip bl-chip--pending">{{ stats.pending }} 项待判定</span>
-          <span v-if="allPassed" class="bl-chip bl-chip--ok">基线全部合格，可提交入库</span>
+          <span v-if="allPassed" class="bl-chip bl-chip--ok">基线全部合格</span>
         </div>
 
         <div class="bl-body">
           <!-- 分类 Tab：按代码技术安全 / 合法合规 / 供应韧性切换，避免弹窗过长 -->
           <div class="bl-tabs">
-            <span class="bl-tab is-active bl-tab--static">
+            <button
+              type="button"
+              class="bl-tab"
+              :class="{ 'is-active': activeTab === 'list' }"
+              @click="activeTab = 'list'"
+            >
               <span class="bl-tab-label">基线指标</span>
-              <span class="bl-tab-count">{{ baselineRows.length }}</span>
-            </span>
-            <label class="bl-check">
+            </button>
+            <button
+              type="button"
+              class="bl-tab"
+              :class="{ 'is-active': activeTab === 'log' }"
+              @click="activeTab = 'log'"
+            >
+              <span class="bl-tab-label">核查日志</span>
+            </button>
+            <label v-if="activeTab === 'list'" class="bl-check">
               <input v-model="onlyTodo" type="checkbox" />
               <span>只看未判定</span>
             </label>
           </div>
 
-          <section class="bl-group">
+          <section v-if="activeTab === 'list'" class="bl-group">
             <table class="bl-table">
               <thead>
                 <tr>
@@ -54,7 +66,7 @@
               </thead>
               <tbody>
                 <template v-for="row in activeRows" :key="row.id">
-                  <tr :class="{ 'bl-row--locked': row.locked }">
+                  <tr :class="{ 'bl-row--locked': row.lockedPending }">
                     <td class="bl-col-name">
                       <span class="bl-ind-name">{{ row.name }}</span>
                       <span class="bl-ind-desc" :title="row.method || row.desc">{{ row.desc }}</span>
@@ -62,7 +74,7 @@
                     </td>
                     <td class="bl-col-mode">
                       <span class="bl-mode" :class="row.locked ? 'bl-mode--locked' : (row.auto ? 'bl-mode--auto' : 'bl-mode--manual')">
-                        {{ row.locked ? '默认合格' : (row.auto ? '自动' : '人工') }}
+                        {{ row.locked ? '自动合格' : (row.auto ? '自动' : '人工') }}
                       </span>
                       <span v-if="row.auto && row.engineName && !row.locked" class="bl-engine">{{ row.engineName }}</span>
                       <span v-if="row.auto && row.edited && !row.locked" class="bl-engine bl-edited">已人工改判</span>
@@ -81,6 +93,36 @@
                 </tr>
               </tbody>
             </table>
+          </section>
+
+          <!-- 基线核查日志：逐项判定与一键自动判定的留痕 -->
+          <section v-else class="bl-log">
+            <h4 class="bl-log-title">基线核查日志</h4>
+            <p v-if="!checkLogs.length" class="bl-log-empty">暂无核查记录，逐项判定或一键自动判定后会在此留痕。</p>
+            <ul v-else class="bl-log-list">
+              <li v-for="l in checkLogs" :key="l.key" class="bl-log-item">
+                <span class="bl-log-dot" />
+                <div class="bl-log-main">
+                  <div class="bl-log-meta">
+                    <span class="bl-log-time">{{ l.at }}</span>
+                    <span class="bl-log-actor">{{ l.actor }}</span>
+                  </div>
+                  <p class="bl-log-text">
+                    <template v-if="l.name">
+                      将 <span class="bl-log-name">【{{ l.name }}】</span>
+                      <template v-if="l.from">
+                        从 <span class="bl-log-chip" :class="'is-' + l.from">{{ resultLabelText(l.from) }}</span>
+                        改为 <span class="bl-log-chip" :class="'is-' + l.to">{{ resultLabelText(l.to) }}</span>
+                      </template>
+                      <template v-else>
+                        判定为 <span class="bl-log-chip" :class="'is-' + l.to">{{ resultLabelText(l.to) }}</span>
+                      </template>
+                    </template>
+                    <template v-else>{{ l.text }}</template>
+                  </p>
+                </div>
+              </li>
+            </ul>
           </section>
         </div>
 
@@ -142,6 +184,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { BASELINE_SPEC } from '../data/baselineSpec.js'
 import { BASELINE_IDS, INDICATOR_CAPABILITY, engineOfConfig, nodeForCapabilityType } from '../data/scanEngines.js'
 import PassToggle from './PassToggle.vue'
+import { baselineLogsOf } from '../data/governanceStore.js'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -157,6 +200,9 @@ const scanDetailUrl = computed(() => {
 })
 
 const records = reactive({})
+
+/** 当前页签：指标列表 / 核查日志 */
+const activeTab = ref('list')
 
 /** 筛选：全部 / 仅未合格·未判定 */
 const filterMode = ref('all')
@@ -215,11 +261,14 @@ function scanHintOf(id, item) {
  * 与 scanHintOf 的口径保持一致，只是把结论落到「合格 / 不合格」上。
  */
 /** 默认合格的指标：敏感数据安全 / 完整性保护 / 源码获取与来源追溯，先按合格处理并灰显 */
+/** 不可人工判定的三项：结论自动合格，界面标灰 */
 const DEFAULT_PASS_IDS = ['bs-07', 'bs-08', 'bs-12']
+/** 默认合格的两项：结论自动合格，不标灰（与侧栏一致） */
+const LOCKED_PASS_IDS = ['bs-13', 'bs-14']
 
 function autoResultOf(id, item) {
   if (!item) return 'pending'
-  if (DEFAULT_PASS_IDS.includes(id)) return 'pass'
+  if (DEFAULT_PASS_IDS.includes(id) || LOCKED_PASS_IDS.includes(id)) return 'pass'
   const done = (v) => Math.min(v || 0, 100) >= 100
   switch (id) {
     case 'bs-01':
@@ -273,8 +322,9 @@ const rows = computed(() => {
       hint: scanHintOf(id, props.item),
       result,
       autoResult,
-      // 默认合格项：界面灰显、不可改判
+      // locked：不可改判；lockedPending：不可人工判定（标灰），默认合格项不标灰
       locked: !!records[id]?.locked,
+      lockedPending: !!records[id]?.lockedPending,
       // 只有人工改判的结果与自动结论不一致时才提示「已人工改判」
       edited: !!autoResult && result !== 'pending' && result !== autoResult,
     }
@@ -283,6 +333,15 @@ const rows = computed(() => {
 
 /** 基线行（参与合格统计与入库准入） */
 const baselineRows = computed(() => rows.value)
+
+/** 结论标签文案 */
+const resultLabelText = (r) => (r === 'pass' ? '合格' : r === 'fail' ? '不合格' : '待判定')
+
+/** 基线核查日志：读条目上真实写入的动作留痕（扫描、判定、改判、提交） */
+const checkLogs = computed(() => {
+  const logs = Array.isArray(props.item?.baselineLogs) ? props.item.baselineLogs : []
+  return [...logs].sort((a, b) => String(a.at).localeCompare(String(b.at)))
+})
 
 const stats = computed(() => {
   const total = rows.value.length
@@ -362,7 +421,12 @@ watch(
     // 弹窗与左侧内容区等高：量取页面主体高度，超出视口时留出上下边距
     const host = document.querySelector('.gov-content') || document.querySelector('.gov-page')
     const hostHeight = host ? host.getBoundingClientRect().height : 0
-    modalHeight.value = hostHeight > 320 ? `${Math.min(hostHeight, window.innerHeight - 120)}px` : ''
+    const maxH = window.innerHeight - 120
+    const hostH = hostHeight > 320 ? Math.min(hostHeight, maxH) : 0
+    // 不因列表行少而压扁：最低 660px，同时不超出视口
+    modalHeight.value = hostH ? `${Math.min(Math.max(hostH, 660), maxH)}px` : ''
+    // 触发日志懒初始化：历史数据没有留痕时补一条扫描摘要
+    baselineLogsOf(props.item)
     Object.keys(records).forEach((k) => delete records[k])
     const checks = props.item.baselineChecks || {}
     BASELINE_IDS.forEach((id) => {
@@ -371,7 +435,9 @@ watch(
       const nodeKey = nodeForCapabilityType(cap.type)
       const engine = nodeKey ? engineOfConfig(props.item.scanConfig, nodeKey) : null
       const autoResult = cap.auto ? autoResultOf(id, props.item) : 'pending'
-      const locked = DEFAULT_PASS_IDS.includes(id)
+      // lockedPending：不可人工判定，界面标灰；lockedPass：默认合格，不标灰
+      const lockedPending = DEFAULT_PASS_IDS.includes(id)
+      const locked = lockedPending || LOCKED_PASS_IDS.includes(id)
       records[id] = {
         // 默认合格项直接给合格且不可改判；其余沿用已有判定，自动项打开即按扫描结果给结论
         result: locked ? 'pass' : (c.result && c.result !== 'pending' ? c.result : autoResult),
@@ -380,6 +446,7 @@ watch(
         edited: !locked && c.source === 'auto' && !!c.edited,
         at: c.at || '',
         locked,
+        lockedPending,
       }
     })
   },
@@ -447,10 +514,10 @@ function save() {
   display: flex;
   flex-direction: column;
   width: min(620px, calc(100vw - 32px));
-  /* 高度与左侧内容区大致齐平，指标多了在弹窗内部滚动 */
-  height: min(60vh, 540px);
+  /* 高度固定：切换页签高度不变，内容超出在弹窗内部滚动 */
+  height: min(76vh, 760px);
   max-height: 88vh;
-  min-height: 320px;
+  min-height: 520px;
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
@@ -462,8 +529,8 @@ function save() {
   justify-content: space-between;
   gap: 16px;
   padding: 14px 20px;
-  border-bottom: 1px solid #3861ce;
-  background: #3861ce;
+  border-bottom: 1px solid #eef0f4;
+  background: #ffffff;
 }
 .bl-hd-main { min-width: 0; }
 .bl-hd-side {
@@ -476,21 +543,21 @@ function save() {
   margin: 0 0 3px;
   font-size: 15px;
   font-weight: 600;
-  color: #fff;
+  color: #111827;
 }
 .bl-sub {
   margin: 0;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.82);
+  color: #6b7280;
 }
 .bl-progress {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 20px;
-  border-bottom: 1px solid #3861ce;
-  background: #3861ce;
-  color: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid #eef0f4;
+  background: #ffffff;
+  color: #6b7280;
   line-height: 1.5;
 }
 .bl-progress-labels {
@@ -498,7 +565,7 @@ function save() {
   align-items: baseline;
   gap: 6px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
+  color: #6b7280;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -508,15 +575,15 @@ function save() {
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.5px;
-  color: #fff;
+  color: #111827;
 }
-.bl-progress-labels.is-ok strong { color: #fff; }
-.bl-progress-labels.is-bad strong { color: #ffe0e4; }
-.bl-progress-labels.is-pending strong { color: #ffeac4; }
+.bl-progress-labels.is-ok strong { color: #059669; }
+.bl-progress-labels.is-bad strong { color: #dc2626; }
+.bl-progress-labels.is-pending strong { color: #b45309; }
 .bl-progress-divider {
   width: 1px;
   height: 16px;
-  background: rgba(255, 255, 255, 0.3);
+  background: #e5e7eb;
 }
 .bl-chip {
   padding: 2px 10px;
@@ -527,19 +594,19 @@ function save() {
   font-variant-numeric: tabular-nums;
 }
 .bl-chip--bad {
-  border-color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  border-color: #f2c6cc;
+  background: #fdeef0;
+  color: #b42332;
 }
 .bl-chip--pending {
-  border-color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  border-color: #f0dcb4;
+  background: #fdf6e8;
+  color: #a16207;
 }
 .bl-chip--ok {
-  border-color: rgba(255, 255, 255, 0.55);
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  border-color: #bfe3cf;
+  background: #eef8f2;
+  color: #26734d;
 }
 .bl-close {
   display: inline-flex;
@@ -550,12 +617,12 @@ function save() {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.9);
+  color: #6b7280;
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
 }
-.bl-close:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.bl-close:hover { background: #f1f3f6; color: #111827; }
 .bl-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -563,6 +630,91 @@ function save() {
   padding: 6px 16px 12px;
 }
 .bl-group { margin-top: 12px; }
+
+/* 核查日志：左侧时间轴随内容长度，不撑满弹窗 */
+.bl-log {
+  margin-top: 12px;
+}
+.bl-log-title {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #374151;
+}
+.bl-log-empty { margin: 0; font-size: 12px; color: #9ca3af; }
+.bl-log-list {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: none;
+}
+/* 最左侧时间节点竖条 */
+.bl-log-list::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: #e3e8f0;
+}
+.bl-log-item {
+  position: relative;
+  padding: 7px 0;
+}
+/* 节点圆点 */
+.bl-log-dot {
+  position: absolute;
+  left: -18px;
+  top: 13px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c7cdd8;
+  box-shadow: 0 0 0 2px #fff;
+}
+.bl-log-main { min-width: 0; }
+.bl-log-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.bl-log-time {
+  font-size: 11.5px;
+  color: #9ca3af;
+  font-variant-numeric: tabular-nums;
+}
+/* 操作人以标签展示 */
+.bl-log-actor {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #f1f3f7;
+  font-size: 11px;
+  line-height: 17px;
+  color: #5b6472;
+  white-space: nowrap;
+}
+.bl-log-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #374151;
+  word-break: break-word;
+}
+.bl-log-name { color: #374151; }
+.bl-log-chip {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  line-height: 18px;
+}
+.bl-log-chip.is-pass { background: #eef8f2; color: #26734d; }
+.bl-log-chip.is-fail { background: #fdeef0; color: #b42332; }
+.bl-log-chip.is-pending { background: #fdf6e8; color: #a16207; }
+.bl-log-arrow { margin: 0 2px; color: #9ca3af; }
 
 .bl-check {
   display: inline-flex;
@@ -584,20 +736,20 @@ function save() {
 }
 .bl-oneclick {
   padding: 5px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid #d1d5db;
   border-radius: 6px;
   background: #fff;
-  color: #3861ce;
+  color: #374151;
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
-.bl-oneclick:hover:not(:disabled) { background: rgba(255, 255, 255, 0.88); }
+.bl-oneclick:hover:not(:disabled) { background: #f6f7f9; border-color: #b9c0ca; }
 .bl-oneclick:disabled {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.72);
+  border-color: #e5e7eb;
+  background: #f6f7f9;
+  color: #b3b9c2;
   cursor: not-allowed;
 }
 /* 自动项被人工改判的标记 */
@@ -640,16 +792,6 @@ function save() {
 /* 静态标题：只保留选中态外观，不再是可切换的 tab */
 .bl-tab--static { cursor: default; }
 .bl-tab-label { white-space: nowrap; }
-.bl-tab-count {
-  padding: 0 6px;
-  border: 1px solid #e8eaed;
-  border-radius: 8px;
-  background: #f7f8fa;
-  color: #6b7280;
-  font-size: 11px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
 .bl-table {
   width: 100%;
   border-collapse: collapse;
@@ -765,7 +907,7 @@ function save() {
 /* 底部左侧：当前软件与版本的扫描详情入口 */
 .bl-ft-scan {
   font-size: 12px;
-  color: #2563eb;
+  color: #6b7280;
   text-decoration: none;
   white-space: nowrap;
 }

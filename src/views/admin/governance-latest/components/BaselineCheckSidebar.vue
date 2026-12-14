@@ -1,5 +1,5 @@
 <template>
-  <aside class="bcs" style="height: min(1100px, calc(100vh - 110px)); max-height: 1100px;">
+  <aside class="bcs" :style="sideHeight ? { height: sideHeight, maxHeight: sideHeight } : null">
     <header class="bcs-hd">
       <div class="bcs-hd-main">
         <span class="bcs-title">基线核查</span>
@@ -23,13 +23,50 @@
 </template>
 
 <script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import BaselineCheckList from './BaselineCheckList.vue'
 
-defineProps({
+const props = defineProps({
   item: { type: Object, default: null },
   highlightId: { type: String, default: '' },
+  /** 左侧卡片选择器：侧栏高度跟随它，保证两者始终等高 */
+  matchSelector: { type: String, default: '.detail, .gsd-main' },
 })
 const emit = defineEmits(['toggle', 'select', 'saved'])
+
+/** 与左侧卡片等高：实测高度，窗口缩放或内容变化时同步 */
+const sideHeight = ref('')
+let observer = null
+
+function measureHeight() {
+  const el = document.querySelector(props.matchSelector)
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  const cs = getComputedStyle(el)
+  const padB = parseFloat(cs.paddingBottom) || 0
+  const marB = parseFloat(cs.marginBottom) || 0
+  // 与左侧可见内容齐平：去掉容器自身的底部内边距与外边距
+  const h = rect.height - padB - marB
+  if (h > 0) sideHeight.value = `${Math.round(h)}px`
+}
+
+onMounted(() => {
+  measureHeight()
+  window.addEventListener('resize', measureHeight)
+  const el = document.querySelector(props.matchSelector)
+  if (el && typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(measureHeight)
+    observer.observe(el)
+  }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', measureHeight)
+  if (observer) {
+    observer.disconnect()
+    observer = null
+  }
+})
 </script>
 
 <style scoped>
@@ -38,14 +75,14 @@ const emit = defineEmits(['toggle', 'select', 'saved'])
   flex-direction: column;
   width: 340px;
   flex-shrink: 0;
-  /* 明确限高：不再跟随内容无限长，超出在列表内部滚动 */
+  /* 不参与父容器拉伸，高度完全由实测的左侧卡片高度决定 */
+  align-self: start;
   height: min(560px, calc(100vh - 200px));
   max-height: calc(100vh - 180px);
-  min-height: 360px;
   border: 1px solid #dbe0e9;
   border-radius: 12px;
-  /* 白底靠整卡边框与左侧内容区分 */
-  background: #ffffff;
+  /* 浅蓝灰底作为操作区底色：行本身用白底，灰化行再深一档，三层可辨 */
+  background: #f2f5fa;
   box-shadow: 0 1px 5px rgba(17, 24, 39, 0.05);
   overflow: hidden;
 }

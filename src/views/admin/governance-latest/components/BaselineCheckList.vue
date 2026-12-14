@@ -20,23 +20,20 @@
         v-for="row in visibleRows"
         :key="row.id"
         class="bcl-row"
-        :class="{ 'is-highlight': highlightId === row.id, 'is-locked': row.locked }"
-        @click="emit('select', row.id)"
+        :class="{ 'is-highlight': highlightId === row.id, 'is-locked': LOCKED_PENDING.has(row.id) }"
       >
         <div class="bcl-row-hd">
-          <span class="bcl-name" :class="{ 'is-locked': row.locked }">{{ row.name }}</span>
+          <span
+            class="bcl-name"
+            :class="{ 'is-locked': LOCKED_PENDING.has(row.id) }"
+            @click.stop="emit('select', row.id)"
+          >{{ row.name }}</span>
           <span class="bcl-info">i</span>
           <span class="bcl-tip">
             <b>{{ row.name }}（{{ row.clause }}）</b>
             <span>检测方法：{{ row.method }}</span>
             <span v-if="row.tool">支持能力：{{ row.tool }}</span>
-            <span v-if="row.locked">该项暂不开放人工判定{{ LOCKED_PASS.has(row.id) ? '，默认合格' : '' }}</span>
-          </span>
-          <span class="bcl-mode" :class="row.auto ? 'is-auto' : 'is-manual'">
-            {{ row.auto ? '自动' : '人工' }}
-          </span>
-          <span v-if="row.locked" class="bcl-locked-chip">
-            {{ LOCKED_PASS.has(row.id) ? '默认合格' : '暂不判定' }}
+            <span v-if="row.locked">该项不支持人工判定，结论按自动判定给出合格</span>
           </span>
           <span v-if="row.edited" class="bcl-edited">已改判</span>
           <PassToggle
@@ -143,9 +140,8 @@ function scanHintOf(id, it) {
 }
 
 function resultOf(id) {
-  // 置灰项结论固定，不读缓存与历史数据
-  if (LOCKED_PASS.has(id)) return 'pass'
-  if (LOCKED_PENDING.has(id)) return 'pending'
+  // 不支持人工判定的项：结论固定「自动合格」，不读缓存与历史数据
+  if (LOCKED_PASS.has(id) || LOCKED_PENDING.has(id)) return 'pass'
   if (records[id]) return records[id].result
   const it = props.item
   if (!it) return 'pending'
@@ -223,8 +219,12 @@ function autoJudgeAll() {
   BASELINE_SPEC.forEach((spec) => {
     const cap = INDICATOR_CAPABILITY[spec.id] || {}
     if (!cap.auto) return
-    // 置灰项不参与一键判定（结论已固定）
-    if (LOCKED_PENDING.has(spec.id) || LOCKED_PASS.has(spec.id)) return
+    // 不支持人工判定的项一并落「合格」，与自动判定口径一致
+    if (LOCKED_PENDING.has(spec.id) || LOCKED_PASS.has(spec.id)) {
+      records[spec.id] = { result: 'pass' }
+      n += 1
+      return
+    }
     const r = autoResultOf(spec.id, it)
     // 系统结论为待判定的也写回，清掉此前的人工改判
     records[spec.id] = { result: r }
@@ -318,24 +318,23 @@ function judgeAll() {
 .bcl-row {
   /* 行已通栏（.bcl 抵消了侧栏内边距），文字对齐靠内边距：12px 通栏 + 原 4px 缩进 */
   padding: 8px 16px;
-  border-bottom: 1px solid #f5f6f8;
+  border-bottom: 1px solid #e4eaf3;
   border-radius: 0;
-  cursor: pointer;
   transition: background 0.15s;
 }
-.bcl-row:hover { background: #fafbfc; }
+.bcl-row:hover { background: #eaf0f8; }
 .bcl-row.is-highlight {
-  background: #f5f9ff;
+  background: #e6efff;
   box-shadow: inset 2px 0 0 #2563eb;
 }
-/* 置灰项：整行通栏灰底，行间分割线加深一档保证在灰底上可见 */
+/* 不可人工判定的项：更深一档 + 左侧竖条，压在浅蓝底上可辨 */
 .bcl-row.is-locked,
 .bcl-row.is-locked.is-highlight {
-  background: #f7f8fa;
-  border-bottom-color: #e5e7eb;
-  box-shadow: none;
+  background: #dde4ee;
+  border-bottom-color: #cfd8e6;
+  box-shadow: inset 3px 0 0 #b0b9c9;
 }
-.bcl-row.is-locked:hover { background: #f1f3f6; }
+.bcl-row.is-locked:hover { background: #d6deea; }
 .bcl-row.is-locked .bcl-hint { color: #b3b9c2; }
 .bcl-row.is-locked .bcl-mode,
 .bcl-row.is-locked .bcl-edited { opacity: 0.6; }
@@ -356,8 +355,13 @@ function judgeAll() {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
+  transition: color 0.15s;
 }
-.bcl-name.is-locked { color: #9ca3af; }
+.bcl-name:hover { color: #2563eb; text-decoration: underline; }
+/* 暂不判定项标题不参与联动，保持默认光标与灰色 */
+.bcl-name.is-locked { color: #9ca3af; cursor: default; }
+.bcl-name.is-locked:hover { color: #9ca3af; }
 /* 指标标题后的说明 icon：hover 展开检测方法 tooltip */
 .bcl-info {
   position: relative;
@@ -371,7 +375,7 @@ function judgeAll() {
   font-style: normal;
   line-height: 13px;
   text-align: center;
-  cursor: default;
+  cursor: pointer;
   user-select: none;
 }
 .bcl-info:hover { background: #3355c4; color: #fff; }
@@ -402,9 +406,6 @@ function judgeAll() {
   font-size: 11.5px;
 }
 .bcl-tip span { display: block; }
-.bcl-mode { flex-shrink: 0; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
-.bcl-mode.is-auto { background: #eff6ff; color: #2563eb; }
-.bcl-mode.is-manual { background: #f3f4f6; color: #6b7280; }
 .bcl-edited {
   flex-shrink: 0;
   padding: 1px 5px;
@@ -412,15 +413,7 @@ function judgeAll() {
   background: #fffbeb;
   color: #b45309;
   font-size: 10.5px;
-}
-/* 置灰项标识：暂不判定 / 默认合格 */
-.bcl-locked-chip {
-  flex-shrink: 0;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: #eceef1;
-  color: #9ca3af;
-  font-size: 10.5px;
+  white-space: nowrap;
 }
 .bcl-pass { margin-left: auto; flex-shrink: 0; }
 /* 侧栏偏窄：结论按钮压缩内边距并强制单行，「不合格」不折行 */
@@ -431,20 +424,11 @@ function judgeAll() {
   word-break: keep-all;
   flex-shrink: 0;
 }
-/* 自动/人工、默认合格、已改判等标签同样不折行 */
-.bcl-mode,
-.bcl-locked-chip,
-.bcl-edited {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-/* 置灰项的合格/不合格按钮：整体压灰，选中态（含默认合格）也呈灰色 */
+
+/* 默认合格项：按钮保持正常配色（选中即绿），只是不可编辑 */
 .bcl-pass :deep(.pass-toggle-btn:disabled) {
   opacity: 1;
-  background: #f3f4f6;
-  border-color: #e5e7eb;
-  color: #b3b9c2;
-  cursor: not-allowed;
+  cursor: default;
 }
 .bcl-desc { margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; color: #9ca3af; }
 .bcl-hint { margin: 2px 0 0; font-size: 11.5px; color: #2563eb; }

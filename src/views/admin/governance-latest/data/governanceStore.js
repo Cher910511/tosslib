@@ -12,6 +12,7 @@ import {
   normalizeScanConfig,
   nodeForCapabilityType,
 } from './scanEngines.js'
+import { BASELINE_SPEC } from './baselineSpec.js'
 
 export const softwareList = ref([])
 
@@ -19,6 +20,14 @@ export const softwareList = ref([])
 export function fmtNow(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
+/** 时间字符串加小时（用于预置历史留痕的时间线） */
+export function addHoursStr(base, h) {
+  const d = new Date(String(base || '').replace(/-/g, '/'))
+  if (Number.isNaN(d.getTime())) return fmtNow()
+  d.setHours(d.getHours() + h)
+  return fmtNow(d)
 }
 
 /** 已作废软件记录（作废后从软件治理列表移除，记录保留供「我的治理清单」展示） */
@@ -68,6 +77,20 @@ export function initBaseline(item, { allPass = false, scanned = false } = {}) {
     }
   })
   item.baselineChecks = checks
+  // 演示/历史数据：已有结论时只补一条扫描摘要，绝不逐项倒出判定日志
+  if (scanned || allPass) {
+    let pass = 0
+    let fail = 0
+    Object.values(checks).forEach((c) => {
+      if (c.result === 'pass') pass += 1
+      else if (c.result === 'fail') fail += 1
+    })
+    pushBaselineLog(item, {
+      actor: '系统',
+      action: 'scan',
+      text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，待判定 ${checks.length - pass - fail} 项`,
+    })
+  }
   return checks
 }
 
@@ -113,11 +136,66 @@ export function baselineBlockReason(item) {
   return `基线指标未全部合格（${pass}/${total}），${parts.join('、')}，需处理后再提交入库`
 }
 
+/* ==================== 基线核查日志：只记动作，不记结论快照 ==================== */
+
+const BASELINE_NAME = new Map(BASELINE_SPEC.map((s) => [s.id, s.name]))
+
+/** 取基线核查日志（懒初始化，并为历史数据补齐扫描摘要） */
+export function baselineLogsOf(item) {
+  if (!item) return []
+  if (!Array.isArray(item.baselineLogs)) item.baselineLogs = []
+  // 历史数据：已有判定结论却没有任何日志时补一条扫描摘要，避免日志页签空白
+  if (item.baselineLogs.length === 0 && item.baselineChecks) {
+    let pass = 0
+    let fail = 0
+    let total = 0
+    Object.values(item.baselineChecks).forEach((c) => {
+      total += 1
+      if (c?.result === 'pass') pass += 1
+      else if (c?.result === 'fail') fail += 1
+    })
+    if (pass + fail > 0) {
+      item.baselineLogs.push({
+        at: item.scannedAt || item.createdAt || fmtNow(),
+        actor: '系统',
+        action: 'scan',
+        text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，待判定 ${total - pass - fail} 项`,
+      })
+    }
+  }
+  return item.baselineLogs
+}
+
+/** 追加一条核查日志 */
+export function pushBaselineLog(item, entry) {
+  if (!item) return null
+  const logs = baselineLogsOf(item)
+  const log = { at: fmtNow(), ...entry }
+  logs.push(log)
+  return log
+}
+
+/** 扫描完成留痕：整批自动判定只落一条摘要 */
+export function logBaselineScan(item) {
+  const { total, pass, fail, pending } = baselineStats(item)
+  return pushBaselineLog(item, {
+    actor: '系统',
+    action: 'scan',
+    text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，待判定 ${pending} 项`,
+  })
+}
+
+/** 提交治理成果验收留痕：用户点提交才写 */
+export function logBaselineSubmit(item, actor = '治理负责人') {
+  return pushBaselineLog(item, { actor, action: 'submit', text: '提交治理成果验收' })
+}
+
 /** 写入单项判定 */
 export function setBaselineResult(item, id, { result, note, by = '', edited } = {}) {
   if (!item) return
   const checks = baselineChecksOf(item)
   const prev = checks[id] || {}
+  const before = prev.result || 'pending'
   checks[id] = {
     ...prev,
     result,
@@ -126,6 +204,16 @@ export function setBaselineResult(item, id, { result, note, by = '', edited } = 
     at: fmtNow(),
     // 自动项被人工改判时保留标记，供审批方识别「结论来自人工覆盖」
     edited: edited !== undefined ? !!edited : !!prev.edited,
+  }
+  // 结论真的变了才留痕：首次给结论记为「判定」，已有结论被改记为「改判」
+  if (result && result !== before) {
+    const actor = by || '治理负责人'
+    const name = BASELINE_NAME.get(id) || id
+    if (before === 'pending') {
+      pushBaselineLog(item, { actor, action: 'judge', name, to: result })
+    } else {
+      pushBaselineLog(item, { actor, action: 'change', name, from: before, to: result })
+    }
   }
 }
 
@@ -158,6 +246,8 @@ export function applyScanAutoResults(item) {
       at: now,
     }
   })
+  // 一次扫描只留一条摘要
+  logBaselineScan(item)
 }
 
 /** 记录一次扫描的节点工具与时间（可追溯） */
@@ -255,6 +345,62 @@ function seedItem(opts) {
       c.by = '技术评估（已完成）'
       c.at = opts.createdAt || item.createdAt
     })
+    // 预置完整核查日志：扫描 → 人工判定 → 改判两次 → 提交验收
+    const actor = item.owner || item.libOwner || '王明远'
+    const totalN = Object.keys(item.baselineChecks).length
+    const manualN = Object.values(item.baselineChecks).filter((c) => c.source === 'manual').length
+    const base = opts.createdAt || item.createdAt || fmtNow()
+    item.baselineLogs = [
+      {
+        at: addHoursStr(base, 0),
+        actor: '系统',
+        action: 'scan',
+        text: `扫描成功，自动判定完成：合格 ${totalN - manualN} 项，不合格 0 项，待判定 ${manualN} 项`,
+      },
+      {
+        at: addHoursStr(base, 1),
+        actor,
+        action: 'judge',
+        name: '漏洞管理和披露',
+        to: 'pass',
+      },
+      {
+        at: addHoursStr(base, 2),
+        actor,
+        action: 'judge',
+        name: '安全设计',
+        to: 'pass',
+      },
+      {
+        at: addHoursStr(base, 3),
+        actor,
+        action: 'judge',
+        name: '许可证与知识产权',
+        to: 'pass',
+      },
+      {
+        at: addHoursStr(base, 4),
+        actor,
+        action: 'change',
+        name: '代码漏洞率',
+        from: 'pass',
+        to: 'fail',
+      },
+      {
+        at: addHoursStr(base, 5),
+        actor,
+        action: 'change',
+        name: '代码漏洞率',
+        from: 'fail',
+        to: 'pass',
+      },
+      {
+        at: addHoursStr(base, 6),
+        actor,
+        action: 'submit',
+        text: '提交治理成果验收',
+      },
+    ]
   } else if ((item.scanProgress || 0) >= 100 || item.assessStatus === '评估完成') {
     applyScanAutoResults(item)
   }

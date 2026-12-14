@@ -535,14 +535,26 @@
                   <span class="gov-vuln-badge" :class="(item.vulnCount || 0) > 0 ? 'vuln--has' : 'vuln--none'">{{ item.vulnCount ?? 0 }}</span>
                 </td>
                 <td v-if="activeStep === 4">
-                  <span class="gov-score-readonly" :class="scoreToneClass(item)">
-                    {{ baselineStatusText(item) }}
-                  </span>
+                  <button
+                    type="button"
+                    class="gov-baseline-cell"
+                    :class="scoreToneClass(item)"
+                    :title="baselineBlockReason(item) || '基线指标全部合格'"
+                    @click="openScoreDialog(item, true)"
+                  >
+                    <span class="gov-baseline-state">{{ baselineStatusText(item) }}</span>
+                  </button>
                 </td>
                 <td v-if="activeStep === 3">
-                  <span class="gov-score-readonly" :class="scoreToneClass(item)">
-                    {{ baselineStatusText(item) }}
-                  </span>
+                  <button
+                    type="button"
+                    class="gov-baseline-cell"
+                    :class="scoreToneClass(item)"
+                    :title="baselineBlockReason(item) || '基线指标全部合格'"
+                    @click="openScoreDialog(item, true)"
+                  >
+                    <span class="gov-baseline-state">{{ baselineStatusText(item) }}</span>
+                  </button>
                 </td>
                 <td v-if="activeStep !== 0 && activeStep !== 2 && activeStep !== 3" class="col-repo">
                   <code class="gov-code">{{ item.repoUrl }}</code>
@@ -1141,7 +1153,8 @@ Commit：{{ detailItem.commitId || '--' }}
     <BaselineCheckDialog
       :visible="!!scoreItem"
       :item="scoreItem"
-      @update:visible="(v) => { if (!v) scoreItem = null }"
+      :readonly="scoreReadonly"
+      @update:visible="(v) => { if (!v) { scoreItem = null; scoreReadonly = false } }"
       @save="saveBaseline"
     />
   </div>
@@ -1172,6 +1185,7 @@ import {
   setBaselineResult,
   applyScanAutoResults,
   recordScan,
+  logBaselineSubmit,
   fmtNow,
 } from './data/governanceStore.js'
 
@@ -1244,6 +1258,8 @@ const batchReviewTarget = ref(null)
 const batchReviewOpinion = ref('')
 const opinionHistoryItem = ref(null)
 const scoreItem = ref(null)
+/** 弹窗只读：进入成果验收、软件入库后只允许查看 */
+const scoreReadonly = ref(false)
 const uploadMsg = ref('')
 const reportUploadMsg = ref('')
 
@@ -2068,10 +2084,11 @@ function singleWarehouse(item, status) {
 }
 
 // ===== 基线指标核查（替代国标评分） =====
-/** 基线核查：留在列表用弹窗快速判定 */
-function openScoreDialog(item) {
+/** 基线核查：留在列表用弹窗快速判定；后续步骤只读查看 */
+function openScoreDialog(item, readonly = false) {
   if (!item) return
   scoreItem.value = item
+  scoreReadonly.value = !!readonly
 }
 
 /** 保存基线核查：15 项判定写回条目，全部合格才允许提交入库 */
@@ -2155,6 +2172,8 @@ function advanceToStep(targetStepIndex) {
     item.currentStep = targetStepIndex + 1
     item.selected = false
     item.logs.push({ time: now, level: 'info', msg: `推进至「${steps[targetStepIndex].label}」` })
+    // 进入成果验收＝用户本次提交，此刻才写核查日志
+    if (targetStepIndex === 3) logBaselineSubmit(item)
   })
   activeStep.value = targetStepIndex
 }
