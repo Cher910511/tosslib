@@ -12,7 +12,7 @@
       <div class="bl-review-stats">
         <span class="bl-review-ok">已合格 {{ stats.pass }} / {{ stats.total }}</span>
         <span v-if="stats.fail" class="bl-review-chip bl-review-chip--bad">不合格 {{ stats.fail }}</span>
-        <span v-if="stats.pending" class="bl-review-chip bl-review-chip--pending">待判定 {{ stats.pending }}</span>
+        <span v-if="stats.pending" class="bl-review-chip bl-review-chip--pending">未判定 {{ stats.pending }}</span>
       </div>
     </header>
 
@@ -148,9 +148,13 @@ function autoResultOf(id, it) {
   }
 }
 
+/** 许可证与知识产权、正式发布版本、源码获取与来源追溯：不展示扫描结果提示 */
+const HIDE_SCAN_HINT_IDS = ['bs-09', 'bs-11', 'bs-12']
+
 /** 扫描结果提示：只展示结论表达不出来的具体数据 */
 function scanHintOf(id, it) {
   if (!it) return ''
+  if (HIDE_SCAN_HINT_IDS.includes(id)) return ''
   switch (id) {
     case 'bs-01':
       return `扫描结果：高危及以上漏洞 ${it.vulnCount || 0} 个`

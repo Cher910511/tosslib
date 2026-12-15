@@ -247,8 +247,16 @@ export const SCAN_ENGINES = [
 ]
 
 /** 各节点的默认工具 */
+/** 默认工具指定：SCA 联动组（漏洞 / 物料清单 / 许可证）默认选中「链图 SBOM 平台」 */
+const DEFAULT_ENGINE_BY_KEY = {
+  vuln: 'liantu',
+  sbom: 'liantu',
+  license: 'liantu',
+}
+
 export const DEFAULT_SCAN_CONFIG = SCAN_NODES.reduce((acc, node) => {
-  acc[node.key] = node.tools[0]
+  const preferred = DEFAULT_ENGINE_BY_KEY[node.key]
+  acc[node.key] = preferred && node.tools.includes(preferred) ? preferred : node.tools[0]
   return acc
 }, {})
 

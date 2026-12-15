@@ -20,7 +20,7 @@
           </span>
           <span class="bl-progress-divider" />
           <span v-if="stats.fail" class="bl-chip bl-chip--bad">{{ stats.fail }} 项不合格</span>
-          <span v-if="stats.pending" class="bl-chip bl-chip--pending">{{ stats.pending }} 项待判定</span>
+          <span v-if="stats.pending" class="bl-chip bl-chip--pending">{{ stats.pending }} 项未判定</span>
           <span v-if="allPassed" class="bl-chip bl-chip--ok">基线全部合格</span>
           <button
             v-if="!readonly"

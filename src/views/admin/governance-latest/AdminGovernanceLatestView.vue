@@ -1118,13 +1118,6 @@ Commit：{{ detailItem.commitId || '--' }}
             <button type="button" class="review-modal-close" @click="scanConfigDialog = null">&times;</button>
           </div>
           <div class="review-modal-body">
-            <p class="review-modal-desc" style="margin-bottom:8px;">
-              将为 <strong>{{ scanConfigDialog.items.length }}</strong> 条软件保存扫描配置：共 {{ scanCfgNodes.length }} 个扫描节点，逐项选择工具。
-            </p>
-            <p class="review-modal-desc" style="margin-bottom:12px;color:#6b7280;font-size:12px;">
-              配置保存后对该批次全部软件生效，只改配置、不触发扫描；已产生扫描结果的软件如需更换工具，建议先清除扫描结果再重新执行，避免新旧结论混用。
-            </p>
-
             <div class="scan-cfg-grid">
               <div v-for="node in scanCfgNodes" :key="node.key" class="scan-cfg-cell">
                 <div class="scan-cfg-cell-hd">
@@ -1143,7 +1136,7 @@ Commit：{{ detailItem.commitId || '--' }}
           </div>
           <div class="review-modal-ft">
             <button type="button" class="gov-btn" @click="scanConfigDialog = null">取消</button>
-            <button type="button" class="gov-btn gov-btn--danger-fill" @click="confirmScanConfig">保存</button>
+            <button type="button" class="gov-btn gov-btn--danger-fill" @click="confirmScanConfig">保存并扫描</button>
           </div>
         </div>
       </div>
@@ -1839,7 +1832,11 @@ function confirmScanConfig() {
     const prefix = dlg.items.length > 1 ? '批量配置扫描' : '配置扫描引擎'
     i.logs.push({ time: now, level: 'info', msg: `${prefix}：${engineSummary(config)}` })
   })
+  const items = dlg.items.slice()
   scanConfigDialog.value = null
+  // 按钮为「保存并扫描」：保存配置后按新配置直接发起扫描，锁定条目跳过
+  const scannable = items.filter((i) => !isScanConfigLocked(i))
+  if (scannable.length) runScan(scannable)
 }
 
 /** 开始扫描：直接按各条目已保存的扫描配置发起，不再弹配置框 */
@@ -2099,12 +2096,12 @@ function saveBaseline(checks) {
     setBaselineResult(item, id, { result: v.result, note: v.note, by: '治理负责人' })
   })
   const stats = baselineStats(item)
-  // 口径：只有基线全部合格才算评估完成；存在不合格/待判定时置「待整改」，避免状态与准入条件不符
+  // 口径：只有基线全部合格才算评估完成；存在不合格/未判定时置「待整改」，避免状态与准入条件不符
   item.assessStatus = isBaselinePassed(item) ? '评估完成' : '待整改'
   item.logs.push({
     time: fmtNow(),
     level: stats.pass === stats.total ? 'ok' : 'warn',
-    msg: `基线核查完成：${stats.pass}/${stats.total} 项合格${stats.fail ? `，${stats.fail} 项不合格` : ''}${stats.pending ? `，${stats.pending} 项待判定` : ''}`,
+    msg: `基线核查完成：${stats.pass}/${stats.total} 项合格${stats.fail ? `，${stats.fail} 项不合格` : ''}${stats.pending ? `，${stats.pending} 项未判定` : ''}`,
   })
   // 已在验收/入库的软件被改判为未全合格 → 退回技术评估，不得滞留验收环节
   if (!isBaselinePassed(item) && displayStep(item) >= 4) {
@@ -2142,7 +2139,7 @@ function scoreToneClass(item) {
   return 'gov-score-empty'
 }
 
-/** 扫描完成 → 自动回填可自动化基线项的判定（人工项保持待判定） */
+/** 扫描完成 → 自动回填可自动化基线项的判定（人工项保持未判定） */
 function applyAutoScores(item) {
   applyScanAutoResults(item)
   item.logs.push({

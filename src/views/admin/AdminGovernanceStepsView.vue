@@ -1028,10 +1028,6 @@ Commit：{{ detailItem.commitId || '--' }}
             <button type="button" class="review-modal-close" @click="scanConfigDialog = null">&times;</button>
           </div>
           <div class="review-modal-body">
-            <p class="review-modal-desc" style="margin-bottom:12px;">
-              将为 <strong>{{ scanConfigDialog.items.length }}</strong> 条软件保存扫描配置：共 {{ scanCfgNodes.length }} 个扫描节点，逐项选择工具。
-            </p>
-
             <div class="scan-cfg-grid">
               <div v-for="node in scanCfgNodes" :key="node.key" class="scan-cfg-cell">
                 <div class="scan-cfg-cell-hd">
@@ -1050,7 +1046,7 @@ Commit：{{ detailItem.commitId || '--' }}
           </div>
           <div class="review-modal-ft">
             <button type="button" class="gov-btn" @click="scanConfigDialog = null">取消</button>
-            <button type="button" class="gov-btn gov-btn--danger-fill" @click="confirmScanConfig">保存</button>
+            <button type="button" class="gov-btn gov-btn--danger-fill" @click="confirmScanConfig">保存并扫描</button>
           </div>
         </div>
       </div>
@@ -1625,7 +1621,11 @@ function confirmScanConfig() {
     const prefix = dlg.items.length > 1 ? '批量配置扫描' : '配置扫描引擎'
     i.logs.push({ time: now, level: 'info', msg: `${prefix}：${engineSummary(config)}` })
   })
+  const items = dlg.items.slice()
   scanConfigDialog.value = null
+  // 按钮为「保存并扫描」：保存配置后按新配置直接发起扫描，锁定条目跳过
+  const scannable = items.filter((i) => !isScanConfigLocked(i))
+  if (scannable.length) runScan(scannable)
 }
 
 /** 开始扫描：直接按各条目已保存的扫描配置发起，不再弹配置框 */

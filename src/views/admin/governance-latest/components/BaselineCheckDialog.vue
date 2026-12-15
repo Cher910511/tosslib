@@ -26,7 +26,7 @@
           </span>
           <span class="bl-progress-divider" />
           <span v-if="stats.fail" class="bl-chip bl-chip--bad">{{ stats.fail }} 项不合格</span>
-          <span v-if="stats.pending" class="bl-chip bl-chip--pending">{{ stats.pending }} 项待判定</span>
+          <span v-if="stats.pending" class="bl-chip bl-chip--pending">{{ stats.pending }} 项未判定</span>
           <span v-if="allPassed" class="bl-chip bl-chip--ok">基线全部合格</span>
         </div>
 
@@ -68,13 +68,22 @@
                 <template v-for="row in activeRows" :key="row.id">
                   <tr :class="{ 'bl-row--locked': row.lockedPending }">
                     <td class="bl-col-name">
-                      <span class="bl-ind-name">{{ row.name }}</span>
-                      <span class="bl-ind-desc" :title="row.method || row.desc">{{ row.desc }}</span>
+                      <span class="bl-ind-name-row">
+                        <span
+                          class="bl-ind-name"
+                          :class="{ 'bl-ind-name--link': row.jump }"
+                          :title="row.method"
+                          @click="row.jump && openJump(row)"
+                        >{{ row.name }}</span>
+                        <span v-if="row.method" class="bl-ind-info" :title="row.method">i</span>
+                      </span>
+                      <span class="bl-ind-desc">{{ row.desc }}</span>
+                      <span v-if="row.unsupported" class="bl-ind-hint">当前工具暂不支持该项检测，待接入工具</span>
                       <span v-if="row.hint" class="bl-ind-hint">{{ row.hint }}</span>
                     </td>
                     <td class="bl-col-mode">
-                      <span class="bl-mode" :class="row.locked ? 'bl-mode--locked' : (row.auto ? 'bl-mode--auto' : 'bl-mode--manual')">
-                        {{ row.locked ? '自动合格' : (row.auto ? '自动' : '人工') }}
+                      <span class="bl-mode" :class="row.unsupported ? 'bl-mode--locked' : (row.locked || row.auto ? 'bl-mode--auto' : 'bl-mode--manual')">
+                        {{ row.unsupported ? '工具暂不支持' : (row.locked || row.auto ? '自动' : '人工') }}
                       </span>
                       <span v-if="row.auto && row.engineName && !row.locked" class="bl-engine">{{ row.engineName }}</span>
                       <span v-if="row.auto && row.edited && !row.locked" class="bl-engine bl-edited">已人工改判</span>
@@ -106,6 +115,10 @@
                   <div class="bl-log-meta">
                     <span class="bl-log-time">{{ l.at }}</span>
                     <span class="bl-log-actor">{{ l.actor }}</span>
+                    <span v-if="l.orgs && l.orgs.length" class="bl-log-orgs-wrap">
+                      <span class="bl-log-orgs">{{ orgText(l.orgs) }}</span>
+                      <span class="bl-log-orgs-tip">{{ l.orgs.join('、') }}</span>
+                    </span>
                   </div>
                   <p class="bl-log-text">
                     <template v-if="l.name">
@@ -127,12 +140,6 @@
         </div>
 
         <footer class="bl-ft">
-          <a
-            class="bl-ft-scan"
-            :href="scanDetailUrl"
-            target="_blank"
-            rel="noopener"
-          >{{ item?.name }} {{ item?.version }} 扫描详情</a>
           <div class="bl-ft-actions">
             <button type="button" class="bl-btn" @click="close">取消</button>
             <button v-if="!readonly" type="button" class="bl-btn bl-btn--primary" @click="save">保存结果</button>
@@ -182,6 +189,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { BASELINE_SPEC } from '../data/baselineSpec.js'
+import { BASELINE_JUMP } from '../data/baselineJump.js'
 import { BASELINE_IDS, INDICATOR_CAPABILITY, engineOfConfig, nodeForCapabilityType } from '../data/scanEngines.js'
 import PassToggle from './PassToggle.vue'
 import { baselineLogsOf } from '../data/governanceStore.js'
@@ -233,8 +241,12 @@ function vulnRateOf(item) {
  * 漏洞数、代码量、漏洞率、许可证名、版本号、仓库地址。
  * 「未检出恶意代码 / 检测未完成 / 已获取说明文档」这类与结论同义的，不再重复展示。
  */
+/** 许可证与知识产权、正式发布版本、源码获取与来源追溯：不展示扫描结果提示 */
+const HIDE_SCAN_HINT_IDS = ['bs-09', 'bs-11', 'bs-12']
+
 function scanHintOf(id, item) {
   if (!item) return ''
+  if (HIDE_SCAN_HINT_IDS.includes(id)) return ''
   switch (id) {
     case 'bs-01':
       return `扫描结果：高危及以上漏洞 ${item.vulnCount || 0} 个`
@@ -260,15 +272,14 @@ function scanHintOf(id, item) {
  * 自动项的自动结论：pass 合格 / fail 不合格 / pending 数据不足。
  * 与 scanHintOf 的口径保持一致，只是把结论落到「合格 / 不合格」上。
  */
-/** 默认合格的指标：敏感数据安全 / 完整性保护 / 源码获取与来源追溯，先按合格处理并灰显 */
-/** 不可人工判定的三项：结论自动合格，界面标灰 */
-const DEFAULT_PASS_IDS = ['bs-07', 'bs-08', 'bs-12']
-/** 默认合格的两项：结论自动合格，不标灰（与侧栏一致） */
-const LOCKED_PASS_IDS = ['bs-13', 'bs-14']
+/** 扫描工具暂不支持的项：结论按自动合格处理，界面标灰并提示（供应链投毒防护） */
+const TOOL_UNSUPPORTED_IDS = ['bs-06']
+/** 默认合格的项：结论自动合格，不标灰 */
+const LOCKED_PASS_IDS = ['bs-07', 'bs-08', 'bs-12', 'bs-13', 'bs-14']
 
 function autoResultOf(id, item) {
   if (!item) return 'pending'
-  if (DEFAULT_PASS_IDS.includes(id) || LOCKED_PASS_IDS.includes(id)) return 'pass'
+  if (TOOL_UNSUPPORTED_IDS.includes(id) || LOCKED_PASS_IDS.includes(id)) return 'pass'
   const done = (v) => Math.min(v || 0, 100) >= 100
   switch (id) {
     case 'bs-01':
@@ -322,9 +333,12 @@ const rows = computed(() => {
       hint: scanHintOf(id, props.item),
       result,
       autoResult,
-      // locked：不可改判；lockedPending：不可人工判定（标灰），默认合格项不标灰
+      // locked：不可改判；lockedPending：工具不支持（标灰），默认合格项不标灰
       locked: !!records[id]?.locked,
       lockedPending: !!records[id]?.lockedPending,
+      unsupported: TOOL_UNSUPPORTED_IDS.includes(id),
+      // 跳转位置：点击后另开页面对应区块
+      jump: BASELINE_JUMP[id] || null,
       // 只有人工改判的结果与自动结论不一致时才提示「已人工改判」
       edited: !!autoResult && result !== 'pending' && result !== autoResult,
     }
@@ -335,7 +349,22 @@ const rows = computed(() => {
 const baselineRows = computed(() => rows.value)
 
 /** 结论标签文案 */
-const resultLabelText = (r) => (r === 'pass' ? '合格' : r === 'fail' ? '不合格' : '待判定')
+const resultLabelText = (r) => (r === 'pass' ? '合格' : r === 'fail' ? '不合格' : '未判定')
+
+/** 组织展示：最多列前三个，其余用省略号，悬停看全部 */
+const orgText = (orgs) => {
+  if (!orgs || !orgs.length) return ''
+  return orgs.length <= 3 ? orgs.join('、') : `${orgs.slice(0, 3).join('、')}...`
+}
+
+/** 另开页面打开该指标的跳转位置（软件详情页对应页签） */
+function openJump(row) {
+  if (!row.jump) return
+  const id = props.item?.id
+  if (!id) return
+  const url = `${window.location.origin}/software/detail?id=${encodeURIComponent(id)}&tab=${row.jump.tab}`
+  window.open(url, '_blank', 'noopener')
+}
 
 /** 基线核查日志：读条目上真实写入的动作留痕（扫描、判定、改判、提交） */
 const checkLogs = computed(() => {
@@ -436,7 +465,7 @@ watch(
       const engine = nodeKey ? engineOfConfig(props.item.scanConfig, nodeKey) : null
       const autoResult = cap.auto ? autoResultOf(id, props.item) : 'pending'
       // lockedPending：不可人工判定，界面标灰；lockedPass：默认合格，不标灰
-      const lockedPending = DEFAULT_PASS_IDS.includes(id)
+      const lockedPending = TOOL_UNSUPPORTED_IDS.includes(id)
       const locked = lockedPending || LOCKED_PASS_IDS.includes(id)
       records[id] = {
         // 默认合格项直接给合格且不可改判；其余沿用已有判定，自动项打开即按扫描结果给结论
@@ -695,6 +724,43 @@ function save() {
   color: #5b6472;
   white-space: nowrap;
 }
+/* 所属组织：行内块才能让截断生效；悬停用自定义浮层展示全部（原生 title 需停留约 1 秒） */
+.bl-log-orgs-wrap {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+.bl-log-orgs {
+  display: inline-block;
+  max-width: 220px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #eef2f8;
+  font-size: 11px;
+  line-height: 17px;
+  color: #5b6472;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bl-log-orgs-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  max-width: 320px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: #1f2937;
+  color: #d1d5db;
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: normal;
+  word-break: break-all;
+  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.18);
+}
+.bl-log-orgs-wrap:hover .bl-log-orgs-tip { display: block; }
 .bl-log-text {
   margin: 0;
   font-size: 12.5px;
@@ -829,6 +895,35 @@ function save() {
   color: #111827;
   font-weight: 500;
 }
+/* 标题行：指标名、说明图标与跳转入口同一行 */
+.bl-ind-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+/* 说明图标：悬停展示该项详细说明 */
+.bl-ind-info {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin: 2px 0 0 5px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #6b7280;
+  font-size: 9px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 13px;
+  text-align: center;
+  cursor: pointer;
+  vertical-align: middle;
+  user-select: none;
+}
+.bl-ind-info:hover { background: #dbe0e9; color: #374151; }
+/* 标题即跳转入口：悬停变蓝加下划线，点击另开页面 */
+.bl-ind-name--link { cursor: pointer; }
+.bl-ind-name--link:hover { color: #2563eb; text-decoration: underline; }
 /* 扫描结果提示：仅自动项展示，一句话说明当前扫描结论 */
 .bl-ind-hint {
   display: block;
@@ -904,14 +999,6 @@ function save() {
   display: flex;
   gap: 8px;
 }
-/* 底部左侧：当前软件与版本的扫描详情入口 */
-.bl-ft-scan {
-  font-size: 12px;
-  color: #6b7280;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.bl-ft-scan:hover { text-decoration: underline; }
 .bl-btn {
   padding: 7px 16px;
   border: 1px solid #dfe3e8;

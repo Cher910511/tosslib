@@ -8,32 +8,29 @@
         type="button"
         class="bcl-chip bcl-chip--todo"
         :class="{ 'is-on': onlyTodo }"
-        :title="onlyTodo ? '显示全部指标' : '只看待判定'"
+        :title="onlyTodo ? '显示全部指标' : '只看未判定'"
         @click="toggleTodo"
-      >待判定 {{ stats.pending }}</button>
+      >未判定 {{ stats.pending }}</button>
       <button type="button" class="bcl-auto" @click="judgeAll">一键自动判定</button>
     </div>
 
     <div class="bcl-list">
-      <p v-if="!visibleRows.length" class="bcl-empty">该筛选下没有待判定指标</p>
+      <p v-if="!visibleRows.length" class="bcl-empty">该筛选下没有未判定指标</p>
       <article
         v-for="row in visibleRows"
         :key="row.id"
         class="bcl-row"
-        :class="{ 'is-highlight': highlightId === row.id, 'is-locked': LOCKED_PENDING.has(row.id) }"
+        :class="{ 'is-highlight': highlightId === row.id, 'is-locked': TOOL_UNSUPPORTED.has(row.id) }"
       >
         <div class="bcl-row-hd">
           <span
             class="bcl-name"
-            :class="{ 'is-locked': LOCKED_PENDING.has(row.id) }"
+            :class="{ 'is-locked': TOOL_UNSUPPORTED.has(row.id) }"
             @click.stop="emit('select', row.id)"
           >{{ row.name }}</span>
-          <span class="bcl-info">i</span>
-          <span class="bcl-tip">
-            <b>{{ row.name }}（{{ row.clause }}）</b>
-            <span>检测方法：{{ row.method }}</span>
-            <span v-if="row.tool">支持能力：{{ row.tool }}</span>
-            <span v-if="row.locked">该项不支持人工判定，结论按自动判定给出合格</span>
+          <span v-if="row.method" class="bcl-info">i</span>
+          <span v-if="row.method" class="bcl-tip">
+            <span>{{ row.method }}</span>
           </span>
           <span v-if="row.edited" class="bcl-edited">已改判</span>
           <PassToggle
@@ -44,6 +41,7 @@
           />
         </div>
         <p v-if="row.desc" class="bcl-desc">{{ row.desc }}</p>
+        <p v-if="TOOL_UNSUPPORTED.has(row.id)" class="bcl-hint">当前工具暂不支持该项检测，待接入工具</p>
         <p v-if="row.hint" class="bcl-hint">{{ row.hint }}</p>
       </article>
     </div>
@@ -55,7 +53,7 @@ import { computed, reactive, ref } from 'vue'
 import PassToggle from './PassToggle.vue'
 import { BASELINE_SPEC } from '../data/baselineSpec.js'
 import { BASELINE_IDS, INDICATOR_CAPABILITY } from '../data/scanEngines.js'
-import { setBaselineResult, isBaselinePassed } from '../data/governanceStore.js'
+import { setBaselineResult, isBaselinePassed, pushBaselineLog } from '../data/governanceStore.js'
 
 const props = defineProps({
   item: { type: Object, default: null },
@@ -64,10 +62,11 @@ const props = defineProps({
 })
 const emit = defineEmits(['select', 'saved'])
 
-/** 暂时置灰、维持「待判定」的检查项：判定按钮禁用，等待扫描能力接入后再开放 */
-const LOCKED_PENDING = new Set(['bs-07', 'bs-08', 'bs-12'])
-/** 置灰且默认「合格」的检查项：判定按钮禁用，结论直接按合格落库 */
-const LOCKED_PASS = new Set(['bs-13', 'bs-14'])
+/** 暂时置灰、维持「未判定」的检查项：判定按钮禁用，等待扫描能力接入后再开放 */
+/** 工具暂不支持的项：结论按合格处理，标灰并提示（供应链投毒防护） */
+const TOOL_UNSUPPORTED = new Set(['bs-06'])
+/** 默认合格的项：结论固定合格，不标灰 */
+const LOCKED_PASS = new Set(['bs-07', 'bs-08', 'bs-12', 'bs-13', 'bs-14'])
 
 /** 本地判定缓存：指标 id → 结论 */
 const records = reactive({})
@@ -116,9 +115,13 @@ function autoResultOf(id, it) {
   }
 }
 
+/** 许可证与知识产权、正式发布版本、源码获取与来源追溯：不展示扫描结果提示 */
+const HIDE_SCAN_HINT_IDS = ['bs-09', 'bs-11', 'bs-12']
+
 /** 扫描结果提示：只展示结论表达不出来的具体数据 */
 function scanHintOf(id, it) {
   if (!it) return ''
+  if (HIDE_SCAN_HINT_IDS.includes(id)) return ''
   switch (id) {
     case 'bs-01':
       return `高危漏洞 ${it.vulnCount || 0} 个`
@@ -141,7 +144,7 @@ function scanHintOf(id, it) {
 
 function resultOf(id) {
   // 不支持人工判定的项：结论固定「自动合格」，不读缓存与历史数据
-  if (LOCKED_PASS.has(id) || LOCKED_PENDING.has(id)) return 'pass'
+  if (LOCKED_PASS.has(id) || TOOL_UNSUPPORTED.has(id)) return 'pass'
   if (records[id]) return records[id].result
   const it = props.item
   if (!it) return 'pending'
@@ -155,7 +158,7 @@ const rows = computed(() =>
   BASELINE_SPEC.map((spec) => {
     const cap = INDICATOR_CAPABILITY[spec.id] || {}
     const autoResult = cap.auto ? autoResultOf(spec.id, props.item) : ''
-    const locked = LOCKED_PENDING.has(spec.id) || LOCKED_PASS.has(spec.id)
+    const locked = TOOL_UNSUPPORTED.has(spec.id) || LOCKED_PASS.has(spec.id)
     const result = resultOf(spec.id)
     return {
       id: spec.id,
@@ -173,7 +176,7 @@ const rows = computed(() =>
   }),
 )
 
-/** 只看待判定：点统计行的「待判定 N」切换 */
+/** 只看未判定：点统计行的「未判定 N」切换 */
 const onlyTodo = ref(false)
 function toggleTodo() {
   onlyTodo.value = !onlyTodo.value
@@ -193,17 +196,21 @@ const stats = computed(() => {
 /** 选择即保存：点合格 / 不合格立即写回并同步评估状态，无需再点保存 */
 function onResultChange(id, value) {
   // 置灰项不允许改判
-  if (LOCKED_PASS.has(id) || LOCKED_PENDING.has(id)) return
+  if (LOCKED_PASS.has(id) || TOOL_UNSUPPORTED.has(id)) return
   records[id] = { result: value }
   save()
 }
 
 /** 保存判定：写回治理软件并同步评估状态（由外层按钮调用） */
-function save() {
+function save(opts = {}) {
   const it = props.item
   if (!it) return false
   BASELINE_IDS.forEach((id) => {
-    setBaselineResult(it, id, { result: records[id]?.result || resultOf(id), by: '治理负责人' })
+    setBaselineResult(it, id, {
+      result: records[id]?.result || resultOf(id),
+      by: '治理负责人',
+      silent: !!opts.silent,
+    })
   })
   it.assessStatus = isBaselinePassed(it) ? '评估完成' : '待整改'
   Object.keys(records).forEach((k) => delete records[k])
@@ -215,28 +222,52 @@ function save() {
 function autoJudgeAll() {
   const it = props.item
   if (!it) return 0
+  // 批量前记录已有结论，用于识别「人工结论被覆盖」
+  const before = {}
+  BASELINE_IDS.forEach((id) => { before[id] = resultOf(id) })
   let n = 0
   BASELINE_SPEC.forEach((spec) => {
     const cap = INDICATOR_CAPABILITY[spec.id] || {}
     if (!cap.auto) return
     // 不支持人工判定的项一并落「合格」，与自动判定口径一致
-    if (LOCKED_PENDING.has(spec.id) || LOCKED_PASS.has(spec.id)) {
+    if (TOOL_UNSUPPORTED.has(spec.id) || LOCKED_PASS.has(spec.id)) {
       records[spec.id] = { result: 'pass' }
       n += 1
       return
     }
     const r = autoResultOf(spec.id, it)
-    // 系统结论为待判定的也写回，清掉此前的人工改判
+    // 系统结论为未判定的也写回，清掉此前的人工改判
     records[spec.id] = { result: r }
     if (r !== 'pending') n += 1
   })
-  save()
+  // 批量结果快照：save() 之后 records 会被清空，需先取
+  const after = {}
+  BASELINE_IDS.forEach((id) => { after[id] = records[id]?.result || resultOf(id) })
+  // 逐项落库但不逐项写日志，统一写一条汇总
+  save({ silent: true })
+  const passN = BASELINE_IDS.filter((id) => after[id] === 'pass').length
+  const failN = BASELINE_IDS.filter((id) => after[id] === 'fail').length
+  const pendN = BASELINE_IDS.length - passN - failN
+  pushBaselineLog(it, {
+    actor: '治理负责人',
+    action: 'auto',
+    text: `一键自动判定完成：合格 ${passN} 项，不合格 ${failN} 项，未判定 ${pendN} 项`,
+  })
+  // 覆盖了人工已有结论的项单独留痕，便于审计追溯
+  BASELINE_IDS.forEach((id) => {
+    const b = before[id]
+    const a = after[id]
+    if (b && b !== 'pending' && a && a !== b) {
+      const name = (BASELINE_SPEC.find((s) => s.id === id) || {}).name || id
+      pushBaselineLog(it, { actor: '治理负责人', action: 'change', name, from: b, to: a })
+    }
+  })
   return n
 }
 
 defineExpose({ save, stats, autoJudgeAll })
 
-/** 一键自动判定（统计栏按钮）：自动化指标批量出结论并落库，人工指标保持待判定 */
+/** 一键自动判定（统计栏按钮）：自动化指标批量出结论并落库，人工指标保持未判定 */
 function judgeAll() {
   const n = autoJudgeAll()
   if (!n) window.alert('当前没有可自动判定的指标，请先完成扫描')
@@ -274,7 +305,7 @@ function judgeAll() {
   flex-shrink: 0;
 }
 .bcl-chip--bad { background: #fef2f2; color: #dc2626; }
-/* 「待判定 N」作为筛选开关 */
+/* 「未判定 N」作为筛选开关 */
 .bcl-chip--todo {
   border: 1px solid #e5e7eb;
   background: #fff;
@@ -387,6 +418,9 @@ function judgeAll() {
   left: 0;
   right: 0;
   z-index: 30;
+  /* 详细说明可能较长：限高并在浮层内滚动，避免被侧栏裁切 */
+  max-height: 280px;
+  overflow-y: auto;
   padding: 8px 10px;
   border-radius: 8px;
   background: #1f2937;

@@ -88,7 +88,7 @@ export function initBaseline(item, { allPass = false, scanned = false } = {}) {
     pushBaselineLog(item, {
       actor: '系统',
       action: 'scan',
-      text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，待判定 ${checks.length - pass - fail} 项`,
+      text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，未判定 ${checks.length - pass - fail} 项`,
     })
   }
   return checks
@@ -97,7 +97,7 @@ export function initBaseline(item, { allPass = false, scanned = false } = {}) {
 /** 取基线判定（缺失时按条目状态懒初始化） */
 /**
  * 取基线判定（缺失时懒初始化）。
- * 默认全部「待判定」——不允许按评估状态直接置为合格；
+ * 默认全部「未判定」——不允许按评估状态直接置为合格；
  * 自动项只有真正跑过扫描、由 applyScanAutoResults 依据扫描结论回填后才有结论。
  */
 export function baselineChecksOf(item) {
@@ -132,7 +132,7 @@ export function baselineBlockReason(item) {
   if (pass === total) return ''
   const parts = []
   if (fail) parts.push(`${fail} 项不合格`)
-  if (pending) parts.push(`${pending} 项待判定`)
+  if (pending) parts.push(`${pending} 项未判定`)
   return `基线指标未全部合格（${pass}/${total}），${parts.join('、')}，需处理后再提交入库`
 }
 
@@ -159,7 +159,7 @@ export function baselineLogsOf(item) {
         at: item.scannedAt || item.createdAt || fmtNow(),
         actor: '系统',
         action: 'scan',
-        text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，待判定 ${total - pass - fail} 项`,
+        text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，未判定 ${total - pass - fail} 项`,
       })
     }
   }
@@ -170,7 +170,7 @@ export function baselineLogsOf(item) {
 export function pushBaselineLog(item, entry) {
   if (!item) return null
   const logs = baselineLogsOf(item)
-  const log = { at: fmtNow(), ...entry }
+  const log = { at: fmtNow(), orgs: item.orgs || [], ...entry }
   logs.push(log)
   return log
 }
@@ -181,7 +181,7 @@ export function logBaselineScan(item) {
   return pushBaselineLog(item, {
     actor: '系统',
     action: 'scan',
-    text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，待判定 ${pending} 项`,
+    text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，未判定 ${pending} 项`,
   })
 }
 
@@ -191,7 +191,7 @@ export function logBaselineSubmit(item, actor = '治理负责人') {
 }
 
 /** 写入单项判定 */
-export function setBaselineResult(item, id, { result, note, by = '', edited } = {}) {
+export function setBaselineResult(item, id, { result, note, by = '', edited, silent = false } = {}) {
   if (!item) return
   const checks = baselineChecksOf(item)
   const prev = checks[id] || {}
@@ -206,7 +206,8 @@ export function setBaselineResult(item, id, { result, note, by = '', edited } = 
     edited: edited !== undefined ? !!edited : !!prev.edited,
   }
   // 结论真的变了才留痕：首次给结论记为「判定」，已有结论被改记为「改判」
-  if (result && result !== before) {
+  // silent 用于批量动作（如一键自动判定）：由调用方统一写一条汇总，避免逐项刷屏
+  if (!silent && result && result !== before) {
     const actor = by || '治理负责人'
     const name = BASELINE_NAME.get(id) || id
     if (before === 'pending') {
@@ -334,7 +335,7 @@ function seedItem(opts) {
   if (opts.voidReason) item.voidReason = opts.voidReason
   // 扫描引擎配置（供五步版扫描使用；四步版不读该字段）
   item.scanConfig = { ...DEFAULT_SCAN_CONFIG }
-  // 基线默认全部待判定：已完成扫描的种子仅回填「可自动化项」（依据扫描结论），人工项仍需逐项判定
+  // 基线默认全部未判定：已完成扫描的种子仅回填「可自动化项」（依据扫描结论），人工项仍需逐项判定
   initBaseline(item)
   if ((opts.currentStep || 0) >= 4) {
     // 已进入「治理成果验收 / 入库」的条目必然已通过技术评估 → 基线全部合格（历史治理结论）
@@ -354,49 +355,79 @@ function seedItem(opts) {
       {
         at: addHoursStr(base, 0),
         actor: '系统',
+        orgs: [],
         action: 'scan',
-        text: `扫描成功，自动判定完成：合格 ${totalN - manualN} 项，不合格 0 项，待判定 ${manualN} 项`,
+        text: `扫描成功，自动判定完成：合格 ${totalN - manualN} 项，不合格 0 项，未判定 ${manualN} 项`,
       },
       {
         at: addHoursStr(base, 1),
         actor,
+        orgs: ['开源治理委员会', '基础软件部'],
+        action: 'auto',
+        text: `一键自动判定完成：合格 ${totalN - manualN} 项，不合格 0 项，未判定 ${manualN} 项`,
+      },
+      {
+        at: addHoursStr(base, 2),
+        actor,
+        orgs: ['开源治理委员会'],
         action: 'judge',
         name: '漏洞管理和披露',
         to: 'pass',
       },
       {
-        at: addHoursStr(base, 2),
+        at: addHoursStr(base, 3),
         actor,
+        orgs: ['基础软件部', '安全合规部'],
         action: 'judge',
         name: '安全设计',
         to: 'pass',
       },
       {
-        at: addHoursStr(base, 3),
+        at: addHoursStr(base, 4),
         actor,
+        orgs: ['开源治理委员会', '基础软件部', '法务部', '安全合规部', '架构评审委员会'],
         action: 'judge',
         name: '许可证与知识产权',
         to: 'pass',
       },
       {
-        at: addHoursStr(base, 4),
+        at: addHoursStr(base, 5),
         actor,
+        orgs: [
+          '云平台研发中心',
+          '数据中台组',
+          '测试中心',
+          '架构评审委员会',
+          '安全合规部',
+          '开源治理委员会',
+          '基础软件部',
+          '中间件团队',
+        ],
         action: 'change',
         name: '代码漏洞率',
         from: 'pass',
         to: 'fail',
       },
       {
-        at: addHoursStr(base, 5),
+        at: addHoursStr(base, 6),
         actor,
+        orgs: ['安全合规部', '基础软件部'],
         action: 'change',
         name: '代码漏洞率',
         from: 'fail',
         to: 'pass',
       },
       {
-        at: addHoursStr(base, 6),
+        at: addHoursStr(base, 7),
         actor,
+        orgs: ['云平台研发中心', '数据中台组', '测试中心', '安全合规部'],
+        action: 'auto',
+        text: `一键自动判定完成：合格 ${totalN - manualN} 项，不合格 0 项，未判定 ${manualN} 项`,
+      },
+      {
+        at: addHoursStr(base, 8),
+        actor,
+        orgs: ['开源治理委员会', '基础软件部', '测试中心'],
         action: 'submit',
         text: '提交治理成果验收',
       },
