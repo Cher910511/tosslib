@@ -1173,14 +1173,17 @@ import {
 import {
   baselineStats,
   baselineBlockReason,
+  baselineChecksOf,
   isBaselinePassed,
   defaultScanConfig,
   setBaselineResult,
+  pushBaselineLog,
   applyScanAutoResults,
   recordScan,
   logBaselineSubmit,
   fmtNow,
 } from './data/governanceStore.js'
+import { BASELINE_SPEC } from './data/baselineSpec.js'
 
 /* ===== 软件入库步骤：软件入库清单 / 组件入库需求反馈 ===== */
 const inboundTab = ref('software')
@@ -2092,10 +2095,27 @@ function openScoreDialog(item, readonly = false) {
 function saveBaseline(checks) {
   if (!scoreItem.value) return
   const item = scoreItem.value
-  Object.entries(checks || {}).forEach(([id, v]) => {
-    setBaselineResult(item, id, { result: v.result, note: v.note, by: '治理负责人' })
+  const entries = Object.entries(checks || {})
+  // 落库前快照，用于算出本次真正改动的指标名
+  const prev = baselineChecksOf(item)
+  const nameOf = (id) => (BASELINE_SPEC.find((s) => s.id === id) || {}).name || id
+  const changed = entries
+    .filter(([id, v]) => ((prev[id] || {}).result || 'pending') !== (v.result || 'pending'))
+    .map(([id]) => nameOf(id))
+  entries.forEach(([id, v]) => {
+    // 弹窗是批量保存：逐项静默落库，核查日志统一写一条汇总，避免一次刷出十几条
+    setBaselineResult(item, id, { result: v.result, note: v.note, by: '治理负责人', silent: true })
   })
   const stats = baselineStats(item)
+  // 弹窗点「保存结果」只留一条汇总核查日志，并列出本次真正改动的指标
+  if (entries.length) {
+    const suffix = changed.length ? `（本次修改：${changed.join('、')}）` : '（本次未修改判定）'
+    pushBaselineLog(item, {
+      actor: '治理负责人',
+      action: 'batch',
+      text: `保存基线核查结果：合格 ${stats.pass} 项，不合格 ${stats.fail} 项，未判定 ${stats.pending} 项${suffix}`,
+    })
+  }
   // 口径：只有基线全部合格才算评估完成；存在不合格/未判定时置「待整改」，避免状态与准入条件不符
   item.assessStatus = isBaselinePassed(item) ? '评估完成' : '待整改'
   item.logs.push({

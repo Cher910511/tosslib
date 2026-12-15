@@ -77,20 +77,7 @@ export function initBaseline(item, { allPass = false, scanned = false } = {}) {
     }
   })
   item.baselineChecks = checks
-  // 演示/历史数据：已有结论时只补一条扫描摘要，绝不逐项倒出判定日志
-  if (scanned || allPass) {
-    let pass = 0
-    let fail = 0
-    Object.values(checks).forEach((c) => {
-      if (c.result === 'pass') pass += 1
-      else if (c.result === 'fail') fail += 1
-    })
-    pushBaselineLog(item, {
-      actor: '系统',
-      action: 'scan',
-      text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，未判定 ${checks.length - pass - fail} 项`,
-    })
-  }
+  // 扫描不再写核查日志：只保留人工判定 / 一键自动判定 / 批量保存 / 提交验收的留痕
   return checks
 }
 
@@ -144,25 +131,7 @@ const BASELINE_NAME = new Map(BASELINE_SPEC.map((s) => [s.id, s.name]))
 export function baselineLogsOf(item) {
   if (!item) return []
   if (!Array.isArray(item.baselineLogs)) item.baselineLogs = []
-  // 历史数据：已有判定结论却没有任何日志时补一条扫描摘要，避免日志页签空白
-  if (item.baselineLogs.length === 0 && item.baselineChecks) {
-    let pass = 0
-    let fail = 0
-    let total = 0
-    Object.values(item.baselineChecks).forEach((c) => {
-      total += 1
-      if (c?.result === 'pass') pass += 1
-      else if (c?.result === 'fail') fail += 1
-    })
-    if (pass + fail > 0) {
-      item.baselineLogs.push({
-        at: item.scannedAt || item.createdAt || fmtNow(),
-        actor: '系统',
-        action: 'scan',
-        text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，未判定 ${total - pass - fail} 项`,
-      })
-    }
-  }
+  // 不再为历史数据补扫描摘要：扫描动作不写核查日志
   return item.baselineLogs
 }
 
@@ -173,16 +142,6 @@ export function pushBaselineLog(item, entry) {
   const log = { at: fmtNow(), orgs: item.orgs || [], ...entry }
   logs.push(log)
   return log
-}
-
-/** 扫描完成留痕：整批自动判定只落一条摘要 */
-export function logBaselineScan(item) {
-  const { total, pass, fail, pending } = baselineStats(item)
-  return pushBaselineLog(item, {
-    actor: '系统',
-    action: 'scan',
-    text: `扫描成功，自动判定完成：合格 ${pass} 项，不合格 ${fail} 项，未判定 ${pending} 项`,
-  })
 }
 
 /** 提交治理成果验收留痕：用户点提交才写 */
@@ -247,8 +206,6 @@ export function applyScanAutoResults(item) {
       at: now,
     }
   })
-  // 一次扫描只留一条摘要
-  logBaselineScan(item)
 }
 
 /** 记录一次扫描的节点工具与时间（可追溯） */
@@ -352,13 +309,6 @@ function seedItem(opts) {
     const manualN = Object.values(item.baselineChecks).filter((c) => c.source === 'manual').length
     const base = opts.createdAt || item.createdAt || fmtNow()
     item.baselineLogs = [
-      {
-        at: addHoursStr(base, 0),
-        actor: '系统',
-        orgs: [],
-        action: 'scan',
-        text: `扫描成功，自动判定完成：合格 ${totalN - manualN} 项，不合格 0 项，未判定 ${manualN} 项`,
-      },
       {
         at: addHoursStr(base, 1),
         actor,
