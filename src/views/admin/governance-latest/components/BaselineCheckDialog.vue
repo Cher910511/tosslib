@@ -82,8 +82,8 @@
                       <span v-if="row.hint" class="bl-ind-hint">{{ row.hint }}</span>
                     </td>
                     <td class="bl-col-mode">
-                      <span class="bl-mode" :class="row.unsupported ? 'bl-mode--locked' : (row.locked || row.auto ? 'bl-mode--auto' : 'bl-mode--manual')">
-                        {{ row.unsupported ? '工具暂不支持' : (row.locked || row.auto ? '自动' : '人工') }}
+                      <span class="bl-mode" :class="row.unsupported ? 'bl-mode--locked' : (row.locked || row.auto || row.defaultPass ? 'bl-mode--auto' : 'bl-mode--manual')">
+                        {{ row.unsupported ? '工具暂不支持' : (row.locked || row.auto || row.defaultPass ? '自动' : '人工') }}
                       </span>
                       <span v-if="row.auto && row.engineName && !row.locked" class="bl-engine">{{ row.engineName }}</span>
                       <span v-if="row.auto && row.edited && !row.locked" class="bl-engine bl-edited">已人工改判</span>
@@ -274,7 +274,7 @@ function scanHintOf(id, item) {
  */
 /** 扫描工具暂不支持的项：结论按自动合格处理，界面标灰并提示（供应链投毒防护） */
 const TOOL_UNSUPPORTED_IDS = ['bs-06']
-/** 默认合格的项：结论自动合格，不标灰 */
+/** 默认合格的项：初始结论自动合格，用户仍可手动改判（与自动判定项一致） */
 const LOCKED_PASS_IDS = ['bs-07', 'bs-08', 'bs-12', 'bs-13', 'bs-14']
 
 function autoResultOf(id, item) {
@@ -333,9 +333,10 @@ const rows = computed(() => {
       hint: scanHintOf(id, props.item),
       result,
       autoResult,
-      // locked：不可改判；lockedPending：工具不支持（标灰），默认合格项不标灰
+      // locked：工具不支持，不可改判；defaultPass：初始合格但允许人工改判
       locked: !!records[id]?.locked,
       lockedPending: !!records[id]?.lockedPending,
+      defaultPass: LOCKED_PASS_IDS.includes(id),
       unsupported: TOOL_UNSUPPORTED_IDS.includes(id),
       // 跳转位置：点击后另开页面对应区块
       jump: BASELINE_JUMP[id] || null,
@@ -390,7 +391,7 @@ const summaryClass = computed(() => {
 const activeRows = computed(() => {
   const items = baselineRows.value
   if (filterMode.value === 'todo') {
-    return items.filter((r) => r.locked || r.result !== 'pass')
+    return items.filter((r) => r.locked || r.defaultPass || r.result !== 'pass')
   }
   return items
 })
@@ -464,17 +465,17 @@ watch(
       const nodeKey = nodeForCapabilityType(cap.type)
       const engine = nodeKey ? engineOfConfig(props.item.scanConfig, nodeKey) : null
       const autoResult = cap.auto ? autoResultOf(id, props.item) : 'pending'
-      // lockedPending：不可人工判定，界面标灰；lockedPass：默认合格，不标灰
+      // lockedPending：工具不支持，界面标灰且不可判定；defaultPass：初始合格但允许人工改判
       const lockedPending = TOOL_UNSUPPORTED_IDS.includes(id)
-      const locked = lockedPending || LOCKED_PASS_IDS.includes(id)
+      const defaultPass = LOCKED_PASS_IDS.includes(id)
       records[id] = {
-        // 默认合格项直接给合格且不可改判；其余沿用已有判定，自动项打开即按扫描结果给结论
-        result: locked ? 'pass' : (c.result && c.result !== 'pending' ? c.result : autoResult),
-        source: locked ? 'default' : (cap.auto ? 'auto' : 'manual'),
+        // 工具不支持与默认合格项初始给合格；其余沿用已有判定，自动项打开即按扫描结果给结论
+        result: lockedPending ? 'pass' : (c.result && c.result !== 'pending' ? c.result : (defaultPass ? 'pass' : autoResult)),
+        source: lockedPending || defaultPass ? 'default' : (cap.auto ? 'auto' : 'manual'),
         engine: cap.auto ? engine?.id || '' : '',
-        edited: !locked && c.source === 'auto' && !!c.edited,
+        edited: !lockedPending && c.source === 'auto' && !!c.edited,
         at: c.at || '',
-        locked,
+        locked: lockedPending,
         lockedPending,
       }
     })
@@ -487,7 +488,7 @@ function onResultChange(id, value) {
   if (!rec) return
   rec.result = value
   // 是否「已人工改判」按与自动结论是否一致来定：改回去一致就不显示
-  if (rec.source === 'auto') {
+  if (rec.source === 'auto' || rec.source === 'default') {
     rec.edited = value !== autoResultOf(id, props.item)
   }
 }

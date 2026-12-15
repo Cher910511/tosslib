@@ -65,7 +65,7 @@ const emit = defineEmits(['select', 'saved'])
 /** 暂时置灰、维持「未判定」的检查项：判定按钮禁用，等待扫描能力接入后再开放 */
 /** 工具暂不支持的项：结论按合格处理，标灰并提示（供应链投毒防护） */
 const TOOL_UNSUPPORTED = new Set(['bs-06'])
-/** 默认合格的项：结论固定合格，不标灰 */
+/** 默认合格的项：初始结论自动合格，用户仍可手动改判（与自动判定项一致） */
 const LOCKED_PASS = new Set(['bs-07', 'bs-08', 'bs-12', 'bs-13', 'bs-14'])
 
 /** 本地判定缓存：指标 id → 结论 */
@@ -143,13 +143,15 @@ function scanHintOf(id, it) {
 }
 
 function resultOf(id) {
-  // 不支持人工判定的项：结论固定「自动合格」，不读缓存与历史数据
-  if (LOCKED_PASS.has(id) || TOOL_UNSUPPORTED.has(id)) return 'pass'
+  // 工具不支持的项：结论固定「自动合格」，不读缓存与历史数据
+  if (TOOL_UNSUPPORTED.has(id)) return 'pass'
   if (records[id]) return records[id].result
   const it = props.item
-  if (!it) return 'pending'
+  if (!it) return LOCKED_PASS.has(id) ? 'pass' : 'pending'
   const c = (it.baselineChecks || {})[id] || {}
   if (c.result && c.result !== 'pending') return c.result
+  // 默认合格项：没有历史判定时给合格，但允许被人工改判覆盖
+  if (LOCKED_PASS.has(id)) return 'pass'
   const cap = INDICATOR_CAPABILITY[id] || {}
   return cap.auto ? autoResultOf(id, it) : 'pending'
 }
@@ -158,7 +160,7 @@ const rows = computed(() =>
   BASELINE_SPEC.map((spec) => {
     const cap = INDICATOR_CAPABILITY[spec.id] || {}
     const autoResult = cap.auto ? autoResultOf(spec.id, props.item) : ''
-    const locked = TOOL_UNSUPPORTED.has(spec.id) || LOCKED_PASS.has(spec.id)
+    const locked = TOOL_UNSUPPORTED.has(spec.id)
     const result = resultOf(spec.id)
     return {
       id: spec.id,
@@ -195,8 +197,8 @@ const stats = computed(() => {
 
 /** 选择即保存：点合格 / 不合格立即写回并同步评估状态，无需再点保存 */
 function onResultChange(id, value) {
-  // 置灰项不允许改判
-  if (LOCKED_PASS.has(id) || TOOL_UNSUPPORTED.has(id)) return
+  // 仅工具不支持项不可改判，默认合格项与自动判定项一样允许人工改判
+  if (TOOL_UNSUPPORTED.has(id)) return
   records[id] = { result: value }
   save()
 }
