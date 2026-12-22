@@ -320,7 +320,7 @@ function submit() {
 .cp-stat b { margin-left: 2px; color: #111827; }
 .cp-stat--ok b { color: #059669; }
 .cp-stat--run b { color: #2563eb; }
-.cp-stat--sel b { color: #da203e; }
+.cp-stat--sel b { color: #075bd8; }
 .cp-stat--muted b { color: #6b7280; }
 
 /* 筛选 */
@@ -344,7 +344,7 @@ function submit() {
 }
 .cp-input { flex: 1; min-width: 200px; }
 .cp-input:focus,
-.cp-select:focus { border-color: #da203e; }
+.cp-select:focus { border-color: #075bd8; }
 
 /* 快捷选择 */
 .cp-quick {
@@ -435,7 +435,7 @@ function submit() {
   background: #fff;
 }
 .cp-bar-info { font-size: 12.5px; color: #374151; }
-.cp-bar-info b { color: #da203e; }
+.cp-bar-info b { color: #075bd8; }
 .cp-bar-hint { font-style: normal; font-size: 11.5px; color: #b45309; margin-left: 4px; }
 .cp-bar-actions { display: flex; gap: 8px; }
 .cp-btn {
@@ -450,7 +450,7 @@ function submit() {
 }
 .cp-btn:hover { background: #f9fafb; }
 .cp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.cp-btn--primary { border-color: #da203e; background: #da203e; color: #fff; }
+.cp-btn--primary { border-color: #075bd8; background: #075bd8; color: #fff; }
 .cp-btn--primary:hover { background: #c81c37; }
 
 .cp-toast {

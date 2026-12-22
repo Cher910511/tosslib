@@ -762,7 +762,7 @@ function syncInboundStatus(item) {
   cursor: pointer;
 }
 .wav-tab:hover { color: #374151; }
-.wav-tab.is-active { color: #da203e; border-bottom-color: #da203e; font-weight: 600; }
+.wav-tab.is-active { color: #075bd8; border-bottom-color: #075bd8; font-weight: 600; }
 .wav-component-state { padding: 1px 8px; border-radius: 9px; font-size: 12px; background: #f3f4f6; color: #6b7280; }
 .wav-component-state.is-approved { background: #fffbeb; color: #b45309; }
 .wav-component-state.is-stored { background: #ecfdf5; color: #059669; }
@@ -833,7 +833,7 @@ function syncInboundStatus(item) {
 .wav-selected-tip {
   font-size: 12px;
   font-weight: 600;
-  color: #da203e;
+  color: #075bd8;
 }
 /* 筛选信息卡 */
 .wav-filter-toggle {
@@ -906,8 +906,8 @@ function syncInboundStatus(item) {
   color: #9ca3af;
 }
 .wav-input:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 /* 表格 */
@@ -946,7 +946,7 @@ function syncInboundStatus(item) {
 .wav-td-chk input {
   width: 16px;
   height: 16px;
-  accent-color: #da203e;
+  accent-color: #075bd8;
   cursor: pointer;
 }
 .wav-td-chk input:disabled {
@@ -972,7 +972,7 @@ function syncInboundStatus(item) {
 }
 .wav-required {
   margin-left: 2px;
-  color: #da203e;
+  color: #075bd8;
 }
 .wav-name {
   color: #111827;
@@ -991,7 +991,7 @@ function syncInboundStatus(item) {
   transition: color 0.12s;
 }
 .wav-version-link:hover {
-  color: #da203e;
+  color: #075bd8;
   text-decoration: underline;
 }
 .wav-empty {
@@ -1101,7 +1101,7 @@ function syncInboundStatus(item) {
   font: inherit;
   font-size: 12px;
   font-weight: 500;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -1114,9 +1114,9 @@ function syncInboundStatus(item) {
   font-weight: 600;
 }
 .wav-op--approve:hover {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 /* 拒绝：危险操作，hover 深红底白字 */
 .wav-op--danger {
@@ -1150,9 +1150,9 @@ function syncInboundStatus(item) {
   border: 1px solid transparent;
 }
 .wav-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .wav-btn--primary:hover {
   background: #c41c37;
@@ -1173,8 +1173,8 @@ function syncInboundStatus(item) {
   border-color: #d1d5db;
 }
 .wav-btn--outline:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 /* 页脚分页 */
@@ -1210,12 +1210,12 @@ function syncInboundStatus(item) {
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .wav-page-btn:hover:not(:disabled):not(.is-active) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .wav-page-btn.is-active {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 .wav-page-btn:disabled {

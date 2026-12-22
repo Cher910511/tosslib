@@ -194,7 +194,7 @@
               </div>
               </template>
               <div v-else class="dash-rank-empty">
-                <span class="dash-empty-icon">🔒</span>
+                <svg class="dash-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
                 <p class="dash-empty-text">暂无漏洞数据</p>
                 <p class="dash-empty-hint">该组织暂无存在漏洞的软件</p>
               </div>
@@ -258,7 +258,7 @@
               <button type="button" class="dash-alert-more" @click="$emit('switchTab', 'alerts')">查看详情 →</button>
             </template>
             <div v-else class="dash-empty-state">
-              <span class="dash-empty-icon">🛡️</span>
+              <svg class="dash-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
               <p class="dash-empty-text">暂无预警信息</p>
               <p class="dash-empty-hint">当前组织没有待处理的漏洞预警</p>
             </div>
@@ -556,13 +556,13 @@ function initTrend() {
   const c = echarts.init(trendChartRef.value)
   const hasData = orgHasData.value
   c.setOption({
-    color: ['#da203e'],
+    color: ['#075bd8'],
     tooltip: { trigger: 'axis', formatter: '{b}<br/>预警数: {c}' },
     dataZoom: hasData ? [{
       type: 'slider', start: 0, end: 100,
       height: 14, bottom: 4,
       borderColor: '#e5e7eb', backgroundColor: '#f9fafb',
-      fillerColor: 'rgba(218,32,62,0.1)', handleStyle: { color: '#da203e' },
+      fillerColor: 'rgba(7, 91, 216,0.1)', handleStyle: { color: '#075bd8' },
       textStyle: { fontSize: 10, color: '#9ca3af' }, showDetail: false,
     }] : undefined,
     grid: { left: 45, right: 20, top: 24, bottom: hasData ? 40 : 16 },
@@ -582,8 +582,8 @@ function initTrend() {
       lineStyle: { width: 2 },
       areaStyle: hasData ? {
         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: 'rgba(218,32,62,0.2)' },
-          { offset: 1, color: 'rgba(218,32,62,0.02)' },
+          { offset: 0, color: 'rgba(7, 91, 216,0.2)' },
+          { offset: 1, color: 'rgba(7, 91, 216,0.02)' },
         ]),
       } : undefined,
       data: hasData ? [2, 5, 3, 8, 6, 4, 6] : [0, 0, 0, 0, 0, 0, 0],
@@ -762,7 +762,7 @@ onUnmounted(() => {
   margin-left: auto;
   font-size: 12px;
   font-weight: 500;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   border: none;
   background: none;
@@ -849,7 +849,7 @@ onUnmounted(() => {
 .dash-rank-filter {
   display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; font-size: 12px; color: #6b7280;
 }
-.dash-rank-filter input[type="checkbox"] { margin: 0; accent-color: #da203e; }
+.dash-rank-filter input[type="checkbox"] { margin: 0; accent-color: #075bd8; }
 
 /* Alert list */
 .dash-alert-list {
@@ -862,7 +862,7 @@ onUnmounted(() => {
 .dash-alert-more {
   display: block; width: 100%; padding: 7px 0; margin-top: 2px;
   border: none; border-top: 1px solid #f3f4f6; border-radius: 0;
-  background: transparent; font-family: inherit; font-size: 12px; color: #da203e;
+  background: transparent; font-family: inherit; font-size: 12px; color: #075bd8;
   cursor: pointer; text-align: center; font-weight: 500; transition: background 0.15s;
 }
 .dash-alert-more:hover { background: #fef2f2; }
@@ -921,7 +921,7 @@ onUnmounted(() => {
 .dash-table tbody tr:hover { background: #fafafa; }
 .dash-table-name { font-weight: 600; color: #111827; }
 .dash-version-link { color: #2563eb; cursor: pointer; transition: color 0.12s; }
-.dash-version-link:hover { color: #da203e; text-decoration: underline; }
+.dash-version-link:hover { color: #075bd8; text-decoration: underline; }
 .dash-table-empty { text-align: center; color: #9ca3af; padding: 16px 12px; }
 .dash-th-sort { cursor: pointer; user-select: none; white-space: nowrap; }
 .dash-sort-svg { vertical-align: middle; width: 16px; height: 16px; display: inline-block; margin-left: 2px; }
@@ -964,7 +964,7 @@ onUnmounted(() => {
   transition: all 0.15s;
 }
 .dash-tab-btn:hover { background: #f3f4f6; color: #374151; }
-.dash-tab-btn.is-active { background: #da203e; color: #fff; }
+.dash-tab-btn.is-active { background: #075bd8; color: #fff; }
 .dash-tab-count {
   font-size: 10px;
   font-weight: 700;
@@ -989,7 +989,7 @@ onUnmounted(() => {
   cursor: pointer;
   outline: none;
 }
-.dash-release-select:focus { border-color: #da203e; }
+.dash-release-select:focus { border-color: #075bd8; }
 .dash-release-search {
   height: 28px;
   width: 150px;
@@ -1001,7 +1001,7 @@ onUnmounted(() => {
   color: #374151;
   outline: none;
 }
-.dash-release-search:focus { border-color: #da203e; }
+.dash-release-search:focus { border-color: #075bd8; }
 
 /* 分页器 */
 .dash-pager {
@@ -1028,8 +1028,8 @@ onUnmounted(() => {
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
-.dash-page-btn:hover:not(:disabled):not(.is-active) { border-color: #da203e; color: #da203e; }
-.dash-page-btn.is-active { background: #da203e; border-color: #da203e; color: #fff; font-weight: 600; }
+.dash-page-btn:hover:not(:disabled):not(.is-active) { border-color: #075bd8; color: #075bd8; }
+.dash-page-btn.is-active { background: #075bd8; border-color: #075bd8; color: #fff; font-weight: 600; }
 .dash-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .dash-echart { width: 100%; height: 200px; }

@@ -370,7 +370,7 @@ function avatarLetter(name) {
 
 /** 根据名称生成稳定的色板 */
 const AVATAR_COLORS = [
-  { bg: 'linear-gradient(135deg, #fef2f2, #fce4e4)', text: '#da203e' },
+  { bg: 'linear-gradient(135deg, #fef2f2, #fce4e4)', text: '#075bd8' },
   { bg: 'linear-gradient(135deg, #eff6ff, #dbeafe)', text: '#2563eb' },
   { bg: 'linear-gradient(135deg, #f0fdf4, #dcfce7)', text: '#16a34a' },
   { bg: 'linear-gradient(135deg, #fefce8, #fef9c3)', text: '#ca8a04' },
@@ -426,8 +426,8 @@ function avatarBg(name) {
 }
 
 .org-list-search:focus-within {
-  border-color: var(--admin-primary, #da203e);
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.1);
+  border-color: var(--admin-primary, #075bd8);
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.1);
 }
 
 .org-search-input {
@@ -470,13 +470,13 @@ function avatarBg(name) {
 }
 
 .org-card:hover {
-  border-color: var(--admin-primary, #da203e);
-  box-shadow: 0 4px 14px rgba(218, 32, 62, 0.08);
+  border-color: var(--admin-primary, #075bd8);
+  box-shadow: 0 4px 14px rgba(7, 91, 216, 0.08);
   transform: translateY(-2px);
 }
 
 .org-card:focus-visible {
-  outline: 2px solid var(--admin-primary, #da203e);
+  outline: 2px solid var(--admin-primary, #075bd8);
   outline-offset: 2px;
 }
 
@@ -508,7 +508,7 @@ function avatarBg(name) {
 .org-card-industry {
   margin: 0 0 8px;
   font-size: 12px;
-  color: var(--admin-primary, #da203e);
+  color: var(--admin-primary, #075bd8);
   font-weight: 500;
 }
 
@@ -583,7 +583,7 @@ function avatarBg(name) {
 }
 
 .org-card:hover .org-card-arrow {
-  color: var(--admin-primary, #da203e);
+  color: var(--admin-primary, #075bd8);
   transform: translateX(4px);
 }
 
@@ -628,7 +628,7 @@ function avatarBg(name) {
   font-size: 14px;
   font-family: inherit;
   color: #fff;
-  background: var(--admin-primary, #da203e);
+  background: var(--admin-primary, #075bd8);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -695,7 +695,7 @@ function avatarBg(name) {
 .org-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .org-field--full { grid-column: 1 / -1; }
 .org-field-label { font-size: 13px; font-weight: 500; color: #374151; }
-.org-req { color: var(--admin-primary, #da203e); }
+.org-req { color: var(--admin-primary, #075bd8); }
 .org-field-input {
   width: 100%;
   height: 34px;
@@ -710,7 +710,7 @@ function avatarBg(name) {
   box-sizing: border-box;
   transition: border-color 0.15s;
 }
-.org-field-input:focus { border-color: var(--admin-primary, #da203e); }
+.org-field-input:focus { border-color: var(--admin-primary, #075bd8); }
 .org-field-textarea {
   width: 100%;
   padding: 8px 10px;
@@ -726,7 +726,7 @@ function avatarBg(name) {
   box-sizing: border-box;
   transition: border-color 0.15s;
 }
-.org-field-textarea:focus { border-color: var(--admin-primary, #da203e); }
+.org-field-textarea:focus { border-color: var(--admin-primary, #075bd8); }
 .org-field-hint { margin: 0; font-size: 12px; color: #9ca3af; }
 /* 跨两列的说明文字（如「创建后您将成为该组织的管理员」） */
 .org-field-hint--full { grid-column: 1 / -1; line-height: 1.6; }
@@ -771,8 +771,8 @@ function avatarBg(name) {
 .org-btn:hover { border-color: #9ca3af; background: #f9fafb; }
 .org-btn--primary {
   color: #fff;
-  background: var(--admin-primary, #da203e);
-  border-color: var(--admin-primary, #da203e);
+  background: var(--admin-primary, #075bd8);
+  border-color: var(--admin-primary, #075bd8);
 }
 .org-btn--primary:hover { background: #c11b36; border-color: #c11b36; }
 /* 危险操作按钮（删除组织确认） */

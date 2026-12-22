@@ -614,8 +614,8 @@ watch(govPageSize, () => { govPage.value = 1 })
 }
 
 .settings-tab.is-active {
-  color: var(--admin-primary, #da203e);
-  border-bottom-color: var(--admin-primary, #da203e);
+  color: var(--admin-primary, #075bd8);
+  border-bottom-color: var(--admin-primary, #075bd8);
 }
 
 /* ========== 卡片容器 ========== */
@@ -684,7 +684,7 @@ watch(govPageSize, () => { govPage.value = 1 })
 
 .form-input:focus {
   outline: none;
-  border-color: var(--admin-primary, #da203e);
+  border-color: var(--admin-primary, #075bd8);
   background: #fff;
 }
 
@@ -705,8 +705,8 @@ watch(govPageSize, () => { govPage.value = 1 })
 }
 
 .btn-edit-icon:hover {
-  color: var(--admin-primary, #da203e);
-  border-color: var(--admin-primary, #da203e);
+  color: var(--admin-primary, #075bd8);
+  border-color: var(--admin-primary, #075bd8);
 }
 
 /* ========== 头像上传 ========== */
@@ -751,14 +751,14 @@ watch(govPageSize, () => { govPage.value = 1 })
 }
 
 .btn-primary {
-  background: var(--admin-primary, #da203e);
+  background: var(--admin-primary, #075bd8);
   color: #fff;
-  border-color: var(--admin-primary, #da203e);
+  border-color: var(--admin-primary, #075bd8);
 }
 
 .btn-primary:hover {
-  background: #b81830;
-  border-color: #b81830;
+  background: #064fba;
+  border-color: #064fba;
 }
 
 .btn-ghost {
@@ -778,7 +778,7 @@ watch(govPageSize, () => { govPage.value = 1 })
   border: none;
   padding: 0;
   font-size: 14px;
-  color: var(--admin-primary, #da203e);
+  color: var(--admin-primary, #075bd8);
   cursor: pointer;
   font-family: inherit;
   line-height: 36px;
@@ -874,8 +874,8 @@ watch(govPageSize, () => { govPage.value = 1 })
   border-color: #d1d5db;
 }
 .mg-btn--outline:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .mg-filter-body {
   padding: 16px 20px 20px;
@@ -915,8 +915,8 @@ watch(govPageSize, () => { govPage.value = 1 })
   color: #9ca3af;
 }
 .mg-input:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 .mg-table-wrap {
   overflow-x: auto;
@@ -965,7 +965,7 @@ watch(govPageSize, () => { govPage.value = 1 })
   border: none;
   background: none;
   padding: 0;
-  color: #da203e;
+  color: #075bd8;
   font-size: 12.5px;
   cursor: pointer;
 }
@@ -1019,7 +1019,7 @@ watch(govPageSize, () => { govPage.value = 1 })
 }
 .mg-dialog-textarea:focus {
   outline: none;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .mg-dialog-ft {
   display: flex;
@@ -1036,8 +1036,8 @@ watch(govPageSize, () => { govPage.value = 1 })
   cursor: pointer;
 }
 .mg-dialog-btn--primary {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 .mg-dialog-btn--primary:hover { background: #c01b36; }
@@ -1188,12 +1188,12 @@ watch(govPageSize, () => { govPage.value = 1 })
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .mg-page-btn:hover:not(:disabled):not(.is-active) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .mg-page-btn.is-active {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 .mg-page-btn:disabled {
@@ -1251,6 +1251,6 @@ watch(govPageSize, () => { govPage.value = 1 })
   font-size: 10px;
   color: transparent;
 }
-.mg-comp-check.is-on { background: #da203e; border-color: #da203e; color: #fff; }
+.mg-comp-check.is-on { background: #075bd8; border-color: #075bd8; color: #fff; }
 .mg-comp-pager { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
 </style>

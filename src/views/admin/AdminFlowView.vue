@@ -518,8 +518,8 @@ function exportExcel(data, title) {
   background: #f9fafb;
 }
 .flow-step.is-active {
-  background: rgba(218, 32, 62, 0.06);
-  color: #da203e;
+  background: rgba(7, 91, 216, 0.06);
+  color: #075bd8;
   font-weight: 600;
 }
 .flow-step.is-done {
@@ -537,7 +537,7 @@ function exportExcel(data, title) {
   left: 8px;
   right: 8px;
   height: 2px;
-  background: #da203e;
+  background: #075bd8;
   border-radius: 1px 1px 0 0;
 }
 
@@ -555,7 +555,7 @@ function exportExcel(data, title) {
   flex-shrink: 0;
 }
 .flow-step.is-active .flow-step-num {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 .flow-step.is-done .flow-step-num {
@@ -625,21 +625,21 @@ function exportExcel(data, title) {
   box-sizing: border-box;
 }
 .flow-btn:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .flow-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .flow-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .flow-btn--primary:hover:not(:disabled) {
-  background: #b81830;
-  border-color: #b81830;
+  background: #064fba;
+  border-color: #064fba;
   color: #fff;
 }
 .flow-btn--outline {
@@ -648,8 +648,8 @@ function exportExcel(data, title) {
   border-color: #e5e7eb;
 }
 .flow-btn--outline:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .flow-btn--sm {
   height: 28px;
@@ -678,7 +678,7 @@ function exportExcel(data, title) {
 }
 .flow-progress-fill {
   height: 100%;
-  background: #da203e;
+  background: #075bd8;
   border-radius: 4px;
   transition: width 0.3s;
 }
@@ -721,7 +721,7 @@ function exportExcel(data, title) {
   gap: 8px;
   margin-top: 12px;
   padding: 10px 14px;
-  background: rgba(218, 32, 62, 0.05);
+  background: rgba(7, 91, 216, 0.05);
   border: 1px solid #e5e7eb;
   border-radius: 6px;
 }
@@ -731,8 +731,8 @@ function exportExcel(data, title) {
 }
 .flow-mirror-path {
   font-size: 13px;
-  color: #da203e;
-  background: rgba(218, 32, 62, 0.08);
+  color: #075bd8;
+  background: rgba(7, 91, 216, 0.08);
   padding: 2px 8px;
   border-radius: 4px;
   font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
@@ -768,7 +768,7 @@ function exportExcel(data, title) {
   background: #f9fafb;
 }
 .flow-link {
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   font-weight: 500;
 }
@@ -803,7 +803,7 @@ function exportExcel(data, title) {
   transition: all 0.15s;
 }
 .flow-subtask:hover {
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .flow-subtask.is-done {
   background: #f0fdf4;
@@ -813,7 +813,7 @@ function exportExcel(data, title) {
   border-color: #86efac;
 }
 .flow-subtask.is-running {
-  background: rgba(218, 32, 62, 0.04);
+  background: rgba(7, 91, 216, 0.04);
   border-color: #fecaca;
 }
 .flow-subtask.is-fail {
@@ -883,8 +883,8 @@ function exportExcel(data, title) {
   width: 12px;
   height: 12px;
   border-width: 1.5px;
-  border-color: rgba(218, 32, 62, 0.2);
-  border-top-color: #da203e;
+  border-color: rgba(7, 91, 216, 0.2);
+  border-top-color: #075bd8;
 }
 @keyframes flow-spin {
   to { transform: rotate(360deg); }

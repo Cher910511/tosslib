@@ -84,7 +84,7 @@ const NAV_ITEMS = [
   margin-bottom: 8px;
   transition: color .2s;
 }
-.sbom-back:hover { color: #da203e; }
+.sbom-back:hover { color: #075bd8; }
 .sbom-aside-title {
   font-size: 14px;
   font-weight: 700;
@@ -109,11 +109,11 @@ const NAV_ITEMS = [
   transition: background .18s, color .18s;
 }
 .sbom-nav-item:hover { background: #f7f7f8; color: #111827; }
-.sbom-nav-item.is-active { background: rgba(218,32,62,0.07); color: #da203e; }
+.sbom-nav-item.is-active { background: rgba(7, 91, 216,0.07); color: #075bd8; }
 .sbom-nav-ico { display: flex; flex-shrink: 0; margin-top: 2px; }
 .sbom-nav-label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 600; line-height: 1.3; }
 .sbom-nav-label small { font-size: 10px; font-weight: 400; color: #b0b5bd; letter-spacing: .01em; }
-.sbom-nav-item.is-active .sbom-nav-label small { color: rgba(218,32,62,0.55); }
+.sbom-nav-item.is-active .sbom-nav-label small { color: rgba(7, 91, 216,0.55); }
 
 .sbom-body { min-width: 0; min-height: calc(100vh - 108px); display: flex; flex-direction: column; }
 .sbom-body > * { flex: 1; }

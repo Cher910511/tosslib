@@ -11,7 +11,8 @@
         </div>
       </div>
       <button type="button" class="version-scan-btn" @click="goToScan">
-        📋 查看扫描记录
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H5V3h2Zm7 0v5h5M8 13h8m-8 4h8"/></svg>
+        查看扫描记录
       </button>
     </div>
 
@@ -207,7 +208,7 @@ function getVulnClass(count) {
   font-size: 14px;
   font-weight: 500;
   color: #fff;
-  background: #da203e;
+  background: #075bd8;
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -264,7 +265,7 @@ function getVulnClass(count) {
 }
 
 .version-link {
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: opacity 0.15s;
 }
@@ -312,7 +313,7 @@ function getVulnClass(count) {
 .version-action-btn {
   padding: 6px 12px;
   font-size: 13px;
-  color: #da203e;
+  color: #075bd8;
   background: #fff;
   border: 1px solid #fecdd3;
   border-radius: 6px;

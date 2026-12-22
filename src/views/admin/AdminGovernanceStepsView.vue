@@ -954,7 +954,7 @@ Commit：{{ detailItem.commitId || '--' }}
               确定作废 <strong>{{ removeConfirmItem.name }} v{{ removeConfirmItem.version }}</strong> 吗？作废后将从治理流程中移除，且<strong>不可恢复</strong>。
             </p>
             <div class="review-field">
-              <label class="review-field-label">作废原因 <span style="color:#da203e;">*</span></label>
+              <label class="review-field-label">作废原因 <span style="color:#075bd8;">*</span></label>
               <textarea v-model="removeReason" class="review-textarea" rows="3" placeholder="请填写作废原因" />
               <p class="review-modal-desc" style="margin:6px 0 0;color:#d97706;">
                 作废原因将展示给提交该软件的用户，请如实填写。
@@ -2119,7 +2119,7 @@ function statusTextOfState(state) {
 .gov-kpi-item--purple .gov-kpi-num { color: #7c3aed; }
 .gov-kpi-item--orange .gov-kpi-num { color: #ea580c; }
 .gov-kpi-item--green .gov-kpi-num { color: #16a34a; }
-.gov-kpi-item--ok .gov-kpi-num { color: #da203e; }
+.gov-kpi-item--ok .gov-kpi-num { color: #075bd8; }
 
 /* ===== 步骤卡片 ===== */
 .gov-step-cards {
@@ -2151,11 +2151,11 @@ function statusTextOfState(state) {
   margin-left: -1px;
 }
 .gov-step-card:hover {
-  border-color: #da203e;
+  border-color: #075bd8;
   z-index: 1;
 }
 .gov-step-card.is-active {
-  border-color: #da203e;
+  border-color: #075bd8;
   z-index: 2;
 }
 .gov-step-card-num {
@@ -2173,7 +2173,7 @@ function statusTextOfState(state) {
   transition: all 0.2s;
 }
 .gov-step-card.is-active .gov-step-card-num {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 .gov-step-card-body {
@@ -2304,7 +2304,7 @@ select.gov-filter-input {
   appearance: auto;
 }
 .gov-filter-input:focus {
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .gov-filter-input::placeholder {
   color: #9ca3af;
@@ -2403,24 +2403,24 @@ select.gov-filter-input {
   white-space: nowrap;
   font-family: inherit;
 }
-.gov-btn:hover { border-color: #da203e; color: #da203e; }
+.gov-btn:hover { border-color: #075bd8; color: #075bd8; }
 .gov-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .gov-btn:disabled:hover { border-color: #e5e7eb; color: #374151; }
 
 .gov-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
-.gov-btn--primary:hover { background: #b81830; border-color: #b81830; color: #fff; }
-.gov-btn--primary:disabled { background: #da203e; border-color: #da203e; color: #fff; opacity: 0.4; cursor: not-allowed; }
-.gov-btn--primary:disabled:hover { background: #da203e; border-color: #da203e; color: #fff; }
+.gov-btn--primary:hover { background: #064fba; border-color: #064fba; color: #fff; }
+.gov-btn--primary:disabled { background: #075bd8; border-color: #075bd8; color: #fff; opacity: 0.4; cursor: not-allowed; }
+.gov-btn--primary:disabled:hover { background: #075bd8; border-color: #075bd8; color: #fff; }
 .gov-btn--advance {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
-.gov-btn--advance:hover { background: #b81830; border-color: #b81830; color: #fff; }
+.gov-btn--advance:hover { background: #064fba; border-color: #064fba; color: #fff; }
 
 .gov-btn--danger {
   background: #fff;
@@ -2475,7 +2475,7 @@ select.gov-filter-input {
   cursor: pointer;
   min-width: 80px;
 }
-.gov-select:focus { border-color: #da203e; }
+.gov-select:focus { border-color: #075bd8; }
 .gov-textarea {
   width: 100%;
   padding: 8px 10px;
@@ -2488,7 +2488,7 @@ select.gov-filter-input {
   box-sizing: border-box;
   color: #374151;
 }
-.gov-textarea:focus { border-color: #da203e; }
+.gov-textarea:focus { border-color: #075bd8; }
 .gov-textarea::placeholder { color: #9ca3af; }
 .gov-field { margin-bottom: 4px; }
 .gov-field-label {
@@ -2550,12 +2550,12 @@ select.gov-filter-input {
   font: inherit;
   font-size: 13px;
   font-weight: 500;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
 }
 .gov-link:hover { text-decoration: underline; }
 .gov-link.is-empty { color: #d1d5db; font-weight: 400; }
-.gov-link.is-empty:hover { color: #da203e; }
+.gov-link.is-empty:hover { color: #075bd8; }
 
 .gov-link-sub {
   padding: 0;
@@ -2570,7 +2570,7 @@ select.gov-filter-input {
   color: #c3c8cf;
   cursor: not-allowed;
 }
-.gov-link-sub:hover { color: #da203e; }
+.gov-link-sub:hover { color: #075bd8; }
 .gov-link-sub--danger { color: #dc2626; }
 .gov-link-sub--danger:hover { color: #b91c1c; }
 
@@ -2629,7 +2629,7 @@ select.gov-filter-input {
 }
 .gov-flow-fill {
   height: 100%;
-  background: #da203e;
+  background: #075bd8;
   border-radius: 4px;
   transition: width 0.3s, background 0.3s;
 }
@@ -2741,24 +2741,24 @@ select.gov-filter-input {
 }
 .gov-page-selected {
   font-size: 12px;
-  color: #da203e;
+  color: #075bd8;
   font-weight: 500;
   margin-left: 8px;
 }
 .gov-page-select-all {
   display: inline-block;
   padding: 2px 10px;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   background: #fff;
   font: inherit;
   font-size: 12px;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   border-radius: 4px;
   line-height: 20px;
 }
 .gov-page-select-all:hover {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 
@@ -2784,11 +2784,11 @@ select.gov-filter-input {
 }
 .gov-select-all-label input[type="checkbox"] {
   margin: 0;
-  accent-color: #da203e;
+  accent-color: #075bd8;
 }
 .gov-select-all-count {
   font-size: 12px;
-  color: #da203e;
+  color: #075bd8;
   font-weight: 500;
 }
 
@@ -2814,17 +2814,17 @@ select.gov-filter-input {
   font-family: inherit;
 }
 .gov-page-btn:hover:not(:disabled) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .gov-page-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 .gov-page-btn.is-active {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
   font-weight: 600;
 }
 
@@ -2884,7 +2884,7 @@ select.gov-filter-input {
   font-family: inherit;
   white-space: nowrap;
 }
-.gov-drawer-back:hover { border-color: #da203e; color: #da203e; }
+.gov-drawer-back:hover { border-color: #075bd8; color: #075bd8; }
 .gov-drawer-body {
   flex: 1;
   overflow-y: auto;
@@ -2947,7 +2947,7 @@ select.gov-filter-input {
   cursor: pointer;
   font-family: inherit;
 }
-.gd-back:hover { border-color: #da203e; color: #da203e; }
+.gd-back:hover { border-color: #075bd8; color: #075bd8; }
 
 /* Hero 卡片 */
 .gd-hero {
@@ -2990,10 +2990,10 @@ select.gov-filter-input {
   margin-bottom: -1px; white-space: nowrap; font-family: inherit;
 }
 .gd-tab:hover { color: #111827; }
-.gd-tab.is-active { color: #da203e; font-weight: 600; }
+.gd-tab.is-active { color: #075bd8; font-weight: 600; }
 .gd-tab.is-active::after {
   content: ''; position: absolute; left: 12px; right: 12px; bottom: 0;
-  height: 3px; background: #da203e; border-radius: 2px 2px 0 0;
+  height: 3px; background: #075bd8; border-radius: 2px 2px 0 0;
 }
 
 .gd-tab-panel { margin-top: 20px; }
@@ -3017,7 +3017,7 @@ select.gov-filter-input {
   display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px;
   color: #374151; background: #f3f4f6; border: 1px solid #e5e7eb;
 }
-.gd-badge-sm--accent { background: rgba(218,32,62,0.08); border-color: rgba(218,32,62,0.25); color: #da203e; font-weight: 600; }
+.gd-badge-sm--accent { background: rgba(7, 91, 216,0.08); border-color: rgba(7, 91, 216,0.25); color: #075bd8; font-weight: 600; }
 .gd-badge-sm--ok { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
 .gd-readme-p { margin: 0 0 12px; font-size: 14px; color: #4b5563; line-height: 1.65; }
 .gd-readme-h3 { margin: 20px 0 10px; font-size: 15px; font-weight: 700; color: #111827; }
@@ -3053,7 +3053,7 @@ select.gov-filter-input {
   display: flex; align-items: flex-start; gap: 8px; text-decoration: none;
   color: #111827; font-size: 13px; line-height: 1.45;
 }
-.gd-link-row:hover .gd-link-url { text-decoration: underline; color: #da203e; }
+.gd-link-row:hover .gd-link-url { text-decoration: underline; color: #075bd8; }
 .gd-link-url { word-break: break-all; min-width: 0; }
 .gd-link-divider { border: none; border-top: 1px solid #f3f4f6; margin: 0; }
 .gd-meta-sep { border: none; border-top: 1px solid #e5e7eb; margin: 8px 0 4px; }
@@ -3085,7 +3085,7 @@ select.gov-filter-input {
 }
 @media (max-width: 700px) { .gd-assess-grid { grid-template-columns: repeat(2, 1fr); } }
 .gd-assess-card { border: 1px solid #e5e7eb; border-radius: 8px; transition: border-color 0.15s; }
-.gd-assess-card:hover { border-color: #da203e; }
+.gd-assess-card:hover { border-color: #075bd8; }
 .gd-assess-card-hd {
   display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
 }
@@ -3161,7 +3161,7 @@ select.gov-filter-input {
   cursor: pointer;
   font-family: inherit;
 }
-.gov-drawer-back:hover { border-color: #da203e; color: #da203e; }
+.gov-drawer-back:hover { border-color: #075bd8; color: #075bd8; }
 
 /* ===== 审核弹窗 ===== */
 .review-modal {
@@ -3245,7 +3245,7 @@ select.gov-filter-input {
   padding: 10px 14px;
   background: #f9fafb;
   border: 1px solid #eceef2;
-  border-left: 3px solid #da203e;
+  border-left: 3px solid #075bd8;
   border-radius: 8px;
 }
 .review-score-label {
@@ -3368,7 +3368,7 @@ select.gov-filter-input {
   color: #374151;
   transition: border-color 0.15s;
 }
-.review-textarea:focus { border-color: #da203e; }
+.review-textarea:focus { border-color: #075bd8; }
 .review-textarea::placeholder { color: #9ca3af; }
 
 /* 扫描配置下拉框 */
@@ -3384,7 +3384,7 @@ select.gov-filter-input {
   outline: none;
   box-sizing: border-box;
 }
-.gov-native-select:focus { border-color: #da203e; }
+.gov-native-select:focus { border-color: #075bd8; }
 
 /* 扫描配置：12 个节点单列逐项列出，名称与说明完整展示不截断 */
 .scan-cfg-grid {

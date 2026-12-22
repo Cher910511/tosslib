@@ -406,7 +406,7 @@ function save() {
   width: 13px;
   height: 13px;
   margin: 0;
-  accent-color: #da203e;
+  accent-color: #075bd8;
   cursor: pointer;
 }
 .bl-oneclick {
@@ -460,7 +460,7 @@ function save() {
 .bl-tab.is-active {
   color: #111827;
   font-weight: 600;
-  border-bottom-color: #da203e;
+  border-bottom-color: #075bd8;
 }
 .bl-tab-label { white-space: nowrap; }
 .bl-tab-count {
@@ -574,8 +574,8 @@ function save() {
   cursor: pointer;
 }
 .bl-btn--primary {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 .bl-btn--primary:hover { background: #c01b36; }

@@ -422,7 +422,7 @@ function confirmSubmit() {
   color: #111827;
 }
 /* 软件名称与版本：比标题更醒目 */
-.cg-title-soft { font-size: 22px; font-weight: 700; color: #da203e; }
+.cg-title-soft { font-size: 22px; font-weight: 700; color: #075bd8; }
 .cg-sub { margin: 6px 0 0; font-size: 12.5px; line-height: 1.7; color: #6b7280; max-width: 980px; }
 .cg-soft { color: #111827; font-weight: 600; }
 
@@ -452,8 +452,8 @@ function confirmSubmit() {
 .cg-stat--muted .cg-stat-val { color: #6b7280; }
 .cg-stat--pending { border-left-color: #2563eb; }
 .cg-stat--pending .cg-stat-val { color: #2563eb; }
-.cg-stat--selected { border-left-color: #da203e; }
-.cg-stat--selected .cg-stat-val { color: #da203e; }
+.cg-stat--selected { border-left-color: #075bd8; }
+.cg-stat--selected .cg-stat-val { color: #075bd8; }
 
 /* ===== 筛选 ===== */
 .cg-filter {
@@ -500,7 +500,7 @@ function confirmSubmit() {
   color: #374151;
   cursor: pointer;
 }
-.cg-filter-clear:hover { border-color: #da203e; color: #da203e; }
+.cg-filter-clear:hover { border-color: #075bd8; color: #075bd8; }
 .cg-tab {
   padding: 6px 0;
   border: none;
@@ -512,7 +512,7 @@ function confirmSubmit() {
   cursor: pointer;
 }
 .cg-tab:hover { color: #111827; }
-.cg-tab.is-active { color: #111827; font-weight: 600; border-bottom-color: #da203e; }
+.cg-tab.is-active { color: #111827; font-weight: 600; border-bottom-color: #075bd8; }
 .cg-input,
 .cg-select {
   width: 100%;
@@ -531,8 +531,8 @@ function confirmSubmit() {
 .cg-input::placeholder { color: #9ca3af; }
 .cg-input:focus,
 .cg-select:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 /* ===== 表格 ===== */
@@ -574,7 +574,7 @@ function confirmSubmit() {
   color: #111827;
   cursor: pointer;
 }
-.cg-name-link:hover { color: #da203e; text-decoration: underline; }
+.cg-name-link:hover { color: #075bd8; text-decoration: underline; }
 /* 组织编号（groupId） */
 .cg-group {
   max-width: 200px;
@@ -644,8 +644,8 @@ function confirmSubmit() {
   color: #374151;
   cursor: pointer;
 }
-.cg-page-btn:hover:not(:disabled) { border-color: #da203e; color: #da203e; }
-.cg-page-btn.is-active { border-color: #da203e; background: #fff1f3; color: #da203e; font-weight: 600; }
+.cg-page-btn:hover:not(:disabled) { border-color: #075bd8; color: #075bd8; }
+.cg-page-btn.is-active { border-color: #075bd8; background: #fff1f3; color: #075bd8; font-weight: 600; }
 .cg-page-btn:disabled { color: #c7cbd1; cursor: not-allowed; }
 .cg-page-ellipsis { padding: 0 4px; color: #9ca3af; }
 .cg-page-size {
@@ -677,7 +677,7 @@ function confirmSubmit() {
   z-index: 20;
 }
 .cg-bar-info { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: #374151; }
-.cg-bar-info b { color: #da203e; }
+.cg-bar-info b { color: #075bd8; }
 .cg-bar-warn { font-size: 11.5px; color: #b45309; }
 .cg-bar-actions { display: flex; gap: 8px; }
 
@@ -693,7 +693,7 @@ function confirmSubmit() {
 }
 .cg-btn:hover { background: #f9fafb; }
 .cg-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.cg-btn--primary { border-color: #da203e; background: #da203e; color: #fff; }
+.cg-btn--primary { border-color: #075bd8; background: #075bd8; color: #fff; }
 .cg-btn--primary:hover { background: #c81c37; }
 
 /* ===== 组件治理任务 ===== */
@@ -770,7 +770,7 @@ function confirmSubmit() {
 }
 .cg-modal-title { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: #111827; }
 .cg-modal-text { margin: 0 0 16px; font-size: 12.5px; line-height: 1.75; color: #4b5563; }
-.cg-modal-text b { color: #da203e; }
+.cg-modal-text b { color: #075bd8; }
 .cg-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* 组件详情抽屉 */

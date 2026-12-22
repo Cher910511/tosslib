@@ -137,11 +137,11 @@ watch(
 /* —— 侧栏 —— */
 .doc-aside {
   position: fixed;
-  top: 60px;
+  top: 72px;
   left: 220px;
   width: 240px;
-  height: calc(100vh - 60px);
-  height: calc(100dvh - 60px);
+  height: calc(100vh - 72px);
+  height: calc(100dvh - 72px);
   display: flex;
   flex-direction: column;
   background: #fff;
@@ -151,12 +151,14 @@ watch(
   overflow-y: auto;
 }
 .doc-aside::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 .doc-aside::-webkit-scrollbar-thumb {
-  background: #e5e7eb;
+  background: #c9d5e5;
   border-radius: 999px;
+  border: 1px solid #fff;
 }
+.doc-aside, .doc-nav { scrollbar-width: thin; scrollbar-color: #c9d5e5 #f3f6fa; }
 .doc-aside-top {
   display: flex;
   align-items: center;
@@ -182,8 +184,8 @@ watch(
   stroke: #9ca3af;
 }
 .doc-back-link:hover {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
 }
 .doc-back-link:hover svg {
   stroke: #fff;
@@ -201,11 +203,12 @@ watch(
   padding: 6px 8px 12px;
 }
 .doc-nav::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 .doc-nav::-webkit-scrollbar-thumb {
-  background: #e5e7eb;
+  background: #c9d5e5;
   border-radius: 999px;
+  border: 1px solid #f3f6fa;
 }
 .doc-nav-item {
   display: flex;
@@ -230,10 +233,10 @@ watch(
   color: #1f2937;
 }
 .doc-nav-item.is-active {
-  background: #fef2f3;
-  color: #da203e;
+  background: #edf4ff;
+  color: #075bd8;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(218, 32, 62, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(7, 91, 216, 0.1);
 }
 .doc-nav-label {
   min-width: 0;
@@ -273,7 +276,7 @@ watch(
   text-decoration: none;
 }
 .doc-breadcrumb a:hover {
-  color: #da203e;
+  color: #075bd8;
 }
 .doc-crumb-sep {
   color: #d1d5db;
@@ -443,7 +446,7 @@ watch(
   color: #374151;
 }
 .doc-md :deep(a) {
-  color: #da203e;
+  color: #075bd8;
   text-decoration: none;
 }
 .doc-md :deep(a:hover) {

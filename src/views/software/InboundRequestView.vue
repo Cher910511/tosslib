@@ -760,7 +760,7 @@ async function submitRequest() {
 
 .ir-required {
   margin-left: 2px;
-  color: #da203e;
+  color: #075bd8;
 }
 
 .ir-input {
@@ -780,8 +780,8 @@ async function submitRequest() {
 }
 
 .ir-input:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 .ir-input.is-invalid {
@@ -817,7 +817,7 @@ async function submitRequest() {
 }
 
 .ir-upload.is-dragover {
-  border-color: #da203e;
+  border-color: #075bd8;
   background: #fef2f2;
 }
 
@@ -833,9 +833,9 @@ async function submitRequest() {
 .ir-upload-btn {
   position: relative;
   padding: 8px 22px;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   border-radius: 6px;
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
   font-family: inherit;
   font-size: 13px;
@@ -860,19 +860,19 @@ async function submitRequest() {
 .ir-template-btn {
   flex-shrink: 0;
   padding: 6px 16px;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   border-radius: 4px;
   background: #fff;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 
 .ir-template-btn:hover {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 
@@ -922,10 +922,10 @@ async function submitRequest() {
 .ir-parse-btn {
   flex-shrink: 0;
   padding: 4px 14px;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   border-radius: 4px;
   background: #fff;
-  color: #da203e;
+  color: #075bd8;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -934,7 +934,7 @@ async function submitRequest() {
 }
 
 .ir-parse-btn:hover:not(:disabled) {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 
@@ -971,7 +971,7 @@ async function submitRequest() {
   background: none;
   font-family: inherit;
   font-size: 12px;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
 }
 
@@ -1040,8 +1040,8 @@ async function submitRequest() {
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
-.ir-page-btn:hover:not(:disabled):not(.is-active) { border-color: #da203e; color: #da203e; }
-.ir-page-btn.is-active { background: #da203e; border-color: #da203e; color: #fff; font-weight: 600; }
+.ir-page-btn:hover:not(:disabled):not(.is-active) { border-color: #075bd8; color: #075bd8; }
+.ir-page-btn.is-active { background: #075bd8; border-color: #075bd8; color: #fff; font-weight: 600; }
 .ir-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .ir-table-url {
@@ -1063,7 +1063,7 @@ async function submitRequest() {
   padding: 9px 28px;
   border: none;
   border-radius: 6px;
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
   font-family: inherit;
   font-size: 14px;
@@ -1116,11 +1116,11 @@ async function submitRequest() {
   cursor: pointer;
 }
 .ir-tab:hover { color: #374151; }
-.ir-tab.is-active { color: #da203e; border-bottom-color: #da203e; font-weight: 600; }
+.ir-tab.is-active { color: #075bd8; border-bottom-color: #075bd8; font-weight: 600; }
 .ir-tab-badge {
   padding: 0 6px;
   border-radius: 8px;
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
   font-size: 11px;
   line-height: 16px;
@@ -1149,7 +1149,7 @@ async function submitRequest() {
   background: transparent;
   font-family: inherit;
   font-size: 12.5px;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
 }
 .ir-demand-link:hover { text-decoration: underline; }

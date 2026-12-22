@@ -5,8 +5,8 @@
 import { COMPONENT_MOCKS } from './componentDetailMocks.js'
 
 /**
- * @type {{ id: string, text: string, icon: string, category: string, categoryEmoji: string }[]}
- * 首条为「软件发现与选型」，仅用于欢迎卡首行；其余 5 条带 categoryEmoji，与欢迎列表、推荐按钮一致。
+ * @type {{ id: string, text: string, icon: string, category: string, categoryIcon: string }[]}
+ * 推荐问题使用统一图标标识，供欢迎列表和推荐按钮复用。
  */
 export const RECOMMENDED_QUESTIONS = [
   {
@@ -14,42 +14,42 @@ export const RECOMMENDED_QUESTIONS = [
     text: '帮我推荐几个金融行业常用、高性能的 Java 加密库。',
     icon: 'discovery',
     category: '软件发现与选型',
-    categoryEmoji: '',
+    categoryIcon: 'search',
   },
   {
     id: 'risk-cve',
     text: 'OpenSSL 当前最新的版本有高危漏洞吗？对应的 CVEID 是什么？',
     icon: 'vuln',
     category: '安全风险评估',
-    categoryEmoji: '🛡️',
+    categoryIcon: 'shield',
   },
   {
     id: 'license-compliance',
     text: '我想在商用项目里引入 axios，它的开源 License 有合规风险吗？',
     icon: 'license',
     category: '协议合规咨询',
-    categoryEmoji: '⚖️',
+    categoryIcon: 'scale',
   },
   {
     id: 'supply-chain',
     text: 'Werkzeug 的依赖树里，是否引用了含有风险的上游组件？',
     icon: 'supply',
     category: '供应链依赖分析',
-    categoryEmoji: '⛓️',
+    categoryIcon: 'network',
   },
   {
     id: 'integrate-maven-npm',
     text: '请给出 thumbnailator 在 Maven、axios 在 NPM 中的引入配置代码。',
     icon: 'import',
     category: '快速集成指导',
-    categoryEmoji: '💻',
+    categoryIcon: 'code',
   },
   {
     id: 'maintain-health',
     text: 'Werkzeug 的开发商是谁？最近一年的版本更新和评分情况如何？',
     icon: 'maintain',
     category: '维护状态查询',
-    categoryEmoji: '📈',
+    categoryIcon: 'chart',
   },
 ]
 

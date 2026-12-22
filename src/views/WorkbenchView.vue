@@ -138,7 +138,7 @@ function onRoleSwitch() {
 }
 
 const AVATAR_COLORS = [
-  { bg: 'linear-gradient(135deg, #fef2f2, #fce4e4)', text: '#da203e' },
+  { bg: 'linear-gradient(135deg, #fef2f2, #fce4e4)', text: '#075bd8' },
   { bg: 'linear-gradient(135deg, #eff6ff, #dbeafe)', text: '#2563eb' },
   { bg: 'linear-gradient(135deg, #f0fdf4, #dcfce7)', text: '#16a34a' },
   { bg: 'linear-gradient(135deg, #fefce8, #fef9c3)', text: '#ca8a04' },
@@ -234,9 +234,9 @@ function avatarBg(name) {
   white-space: nowrap;
 }
 .wb-quick-link:hover {
-  border-color: #da203e;
+  border-color: #075bd8;
   background: #fef2f2;
-  color: #da203e;
+  color: #075bd8;
 }
 .wb-quick-ico {
   font-size: 14px;
@@ -283,7 +283,7 @@ function avatarBg(name) {
   border-radius: 999px;
   flex-shrink: 0;
 }
-.wb-role-tag--admin { background: #fef2f2; color: #da203e; }
+.wb-role-tag--admin { background: #fef2f2; color: #075bd8; }
 .wb-role-tag--member { background: #eff6ff; color: #2563eb; }
 .wb-role-switch {
   padding: 5px 8px;
@@ -295,7 +295,7 @@ function avatarBg(name) {
   cursor: pointer;
   outline: none;
 }
-.wb-role-switch:focus { border-color: #da203e; }
+.wb-role-switch:focus { border-color: #075bd8; }
 .wb-org-switch {
   padding: 5px 8px;
   border: 1px solid #d1d5db;
@@ -306,5 +306,5 @@ function avatarBg(name) {
   cursor: pointer;
   outline: none;
 }
-.wb-org-switch:focus { border-color: #da203e; }
+.wb-org-switch:focus { border-color: #075bd8; }
 </style>

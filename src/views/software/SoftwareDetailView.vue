@@ -1448,7 +1448,7 @@ function renderDepCharts() {
   }
   depSourceChart.setOption({
     ...base,
-    color: ['#da203e', '#2563eb', '#0d9488', '#d97706', '#7c3aed', '#059669', '#9ca3af'],
+    color: ['#075bd8', '#2563eb', '#0d9488', '#d97706', '#7c3aed', '#059669', '#9ca3af'],
     series: [{ ...base.series[0], data: depSourceData.value }],
   })
   depStatusChart.setOption({
@@ -2275,7 +2275,7 @@ const versionHistory = [
 <style scoped>
 /* 详情页 + 右侧基线核查侧栏并排 */
 .detail-page { display: flex; gap: 16px; align-items: flex-start; }
-.detail-page .detail { flex: 1; min-width: 0; }
+.detail-page .detail { flex: 1; min-width: 0; width: 100%; }
 @media (max-width: 1180px) {
   .detail-page.has-check { flex-direction: column; }
   .detail-page.has-check .detail { width: 100%; }
@@ -2292,10 +2292,10 @@ const versionHistory = [
    HERO
    ============================================================ */
 .hero-card {
-  background: linear-gradient(145deg, #ffffff, #fafbfc);
-  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  border: 1px solid #e0e6ef;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  box-shadow: 0 1px 3px rgba(25,45,75,0.05);
   overflow: hidden;
 }
 .hero-badge {
@@ -2304,11 +2304,11 @@ const versionHistory = [
   gap: 6px;
   padding: 5px 13px;
   margin: 10px 0 0 18px;
-  background: linear-gradient(135deg, rgba(218,32,62,0.08), rgba(218,32,62,0.03));
+  background: linear-gradient(135deg, rgba(7,91,216,0.10), rgba(7,91,216,0.04));
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  color: #da203e;
+  color: #075bd8;
   letter-spacing: 0.04em;
 }
 .hero-badge-ico { font-size: 13px; line-height: 1; }
@@ -2401,7 +2401,7 @@ const versionHistory = [
   transition: all .15s;
 }
 .btn-ghost:hover { background: #f9fafb; border-color: #d1d5db; }
-.btn-primary { background: #da203e; border-color: #da203e; color: #fff; font-weight: 600; }
+.btn-primary { background: #075bd8; border-color: #075bd8; color: #fff; font-weight: 600; }
 .btn-primary:hover { filter: brightness(0.92); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -2448,7 +2448,7 @@ const versionHistory = [
   border-radius: 8px 8px 0 0;
 }
 .tab:hover { color: #111827; background: #f9fafb; }
-.tab.is-active { color: #da203e; font-weight: 600; }
+.tab.is-active { color: #075bd8; font-weight: 600; }
 .tab.is-active::after {
   content: '';
   position: absolute;
@@ -2456,7 +2456,7 @@ const versionHistory = [
   right: 12px;
   bottom: 0;
   height: 3px;
-  background: #da203e;
+  background: #075bd8;
   border-radius: 2px 2px 0 0;
 }
 
@@ -2467,8 +2467,7 @@ const versionHistory = [
    ============================================================ */
 .card-grid-2col {
   display: grid;
-  /* 与「版本信息」页签同宽：卡片铺满内容区，不再两列各占一半显得窄 */
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 .card-grid-1col { display: grid; grid-template-columns: 1fr; gap: 16px; }
@@ -2479,7 +2478,7 @@ const versionHistory = [
 }
 
 @media (max-width: 860px) {
-  .card-grid-3col { grid-template-columns: 1fr 1fr; }
+  .card-grid-3col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* 窄屏全部变单列 */
 @media (max-width: 720px) {
@@ -2586,7 +2585,7 @@ const versionHistory = [
   padding: 1px 5px;
   border-radius: 4px;
   background: #f3f4f6;
-  color: #da203e;
+  color: #075bd8;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11.5px;
 }
@@ -2633,7 +2632,7 @@ const versionHistory = [
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.sd-val--risk { color: #da203e; }
+.sd-val--risk { color: #075bd8; }
 .sd-val--warn { color: #d97706; }
 .sd-val--ok { color: #111827; }
 .sd-readme-p {
@@ -2656,7 +2655,7 @@ const versionHistory = [
   width: 3px;
   height: 14px;
   border-radius: 2px;
-  background: #da203e;
+  background: #075bd8;
 }
 .sd-card-title {
   margin: 0;
@@ -2767,7 +2766,7 @@ const versionHistory = [
   color: #4b5563;
   line-height: 1.6;
 }
-.sd-feature-list li::marker { color: #da203e; }
+.sd-feature-list li::marker { color: #075bd8; }
 
 /* 右栏：多链接 / 省略 */
 .sd-meta-links {
@@ -2785,7 +2784,7 @@ const versionHistory = [
   font-size: 12px;
   text-decoration: none;
 }
-.sd-chip-link:hover { border-color: rgba(218, 32, 62, 0.35); color: #da203e; }
+.sd-chip-link:hover { border-color: rgba(7, 91, 216, 0.35); color: #075bd8; }
 .sd-ellipsis {
   display: block;
   max-width: 100%;
@@ -2823,7 +2822,7 @@ const versionHistory = [
    ============================================================ */
 .info-card-fill {
   background: #fff;
-  border: 1px solid #edf0f3;
+  border: 1px solid #e0e6ef;
   border-radius: 12px;
   padding: 18px 20px;
   display: flex;
@@ -2864,7 +2863,7 @@ const versionHistory = [
 .card-header-ico {
   font-size: 16px;
   line-height: 1;
-  color: #da203e;
+  color: #075bd8;
   opacity: 0.8;
   flex-shrink: 0;
 }
@@ -2915,9 +2914,9 @@ const versionHistory = [
   font-size: 11px;
   color: #374151;
 }
-.badge-lic { background: rgba(218,32,62,0.08); color: #da203e; font-weight: 500; }
+.badge-lic { background: rgba(7, 91, 216,0.08); color: #075bd8; font-weight: 500; }
 .na-text { color: #d1d5db; }
-.link-text { color: #da203e; text-decoration: none; font-weight: 500; }
+.link-text { color: #075bd8; text-decoration: none; font-weight: 500; }
 .link-text:hover { text-decoration: underline; }
 .desc-text {
   margin: 0;
@@ -3192,17 +3191,17 @@ const versionHistory = [
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(218,32,62,0.05), transparent 70%);
+  background: radial-gradient(circle, rgba(7, 91, 216,0.05), transparent 70%);
   top: -70px;
   right: -60px;
   pointer-events: none;
 }
 .info-card-fill--fancy .card-title { color: #111827; }
-.info-card-fill--fancy .card-header-ico { color: #da203e; opacity: 1; }
+.info-card-fill--fancy .card-header-ico { color: #075bd8; opacity: 1; }
 .card-badge--fancy {
   background: #fff;
-  color: #da203e;
-  border: 1px solid rgba(218,32,62,0.2);
+  color: #075bd8;
+  border: 1px solid rgba(7, 91, 216,0.2);
 }
 .fancy-stats {
   display: grid;
@@ -3332,7 +3331,7 @@ const versionHistory = [
 }
 .dep-root-ver {
   font-weight: 600;
-  color: #da203e;
+  color: #075bd8;
   font-variant-numeric: tabular-nums;
 }
 /* 分组行 */
@@ -3359,8 +3358,8 @@ const versionHistory = [
 /* 叶子行 */
 .dep-tr--leaf { cursor: pointer; }
 .dep-tr--leaf:hover { background: #f9fafb; }
-.dep-tr--leaf.is-selected { background: rgba(218, 32, 62, 0.08); }
-.dep-tr--leaf.is-selected .dep-td--name { color: #da203e; font-weight: 600; }
+.dep-tr--leaf.is-selected { background: rgba(7, 91, 216, 0.08); }
+.dep-tr--leaf.is-selected .dep-td--name { color: #075bd8; font-weight: 600; }
 .dep-leaf-name { padding-left: 14px; }
 .dep-indent { flex-shrink: 0; }
 /* 展开箭头 / 圆点（表格内沿用） */
@@ -3372,7 +3371,7 @@ const versionHistory = [
   text-align: center;
   transition: transform .15s;
 }
-.tree-caret.is-open { transform: rotate(90deg); color: #da203e; }
+.tree-caret.is-open { transform: rotate(90deg); color: #075bd8; }
 .tree-dot {
   width: 8px;
   height: 8px;
@@ -3383,8 +3382,8 @@ const versionHistory = [
 .tree-dot--root {
   width: 10px;
   height: 10px;
-  background: #da203e;
-  box-shadow: 0 0 0 3px rgba(218, 32, 62, 0.12);
+  background: #075bd8;
+  box-shadow: 0 0 0 3px rgba(7, 91, 216, 0.12);
 }
 /* 下载按钮 */
 .dep-download-btn {
@@ -3393,7 +3392,7 @@ const versionHistory = [
   font-size: 11.5px;
   font-weight: 600;
   color: #fff;
-  background: #da203e;
+  background: #075bd8;
   border-radius: 6px;
   text-decoration: none;
   white-space: nowrap;
@@ -3419,9 +3418,9 @@ const versionHistory = [
   gap: 12px;
   margin-bottom: 16px;
   padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(218, 32, 62, 0.08), rgba(218, 32, 62, 0.02));
-  border: 1px solid rgba(218, 32, 62, 0.18);
-  border-left: 4px solid #da203e;
+  background: linear-gradient(135deg, rgba(7, 91, 216, 0.08), rgba(7, 91, 216, 0.02));
+  border: 1px solid rgba(7, 91, 216, 0.18);
+  border-left: 4px solid #075bd8;
   border-radius: 12px;
 }
 .vuln-tip.is-clean {
@@ -3523,17 +3522,17 @@ const versionHistory = [
   flex-shrink: 0;
   transition: color 0.15s, transform 0.15s;
 }
-.vuln-list-item:hover .vuln-more { color: #da203e; transform: translateX(2px); }
+.vuln-list-item:hover .vuln-more { color: #075bd8; transform: translateX(2px); }
 
 /* 0Day 标签：与等级徽标并列，用深色描边区别于普通等级色 */
 .vuln-zd-tag {
   display: inline-block;
   flex-shrink: 0;
   padding: 2px 7px;
-  border: 1px solid rgba(218, 32, 62, 0.45);
+  border: 1px solid rgba(7, 91, 216, 0.45);
   border-radius: 4px;
   background: #fff;
-  color: #da203e;
+  color: #075bd8;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -3574,7 +3573,7 @@ const versionHistory = [
   width: 100%;
   padding: 14px 16px 13px;
   border: 1px solid #edf0f3;
-  border-left: 3px solid rgba(218, 32, 62, 0.55);
+  border-left: 3px solid rgba(7, 91, 216, 0.55);
   border-radius: 10px;
   background: #fff;
   cursor: pointer;
@@ -3583,12 +3582,12 @@ const versionHistory = [
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 .zd-card:hover {
-  border-color: rgba(218, 32, 62, 0.35);
-  border-left-color: #da203e;
-  box-shadow: 0 2px 10px rgba(218, 32, 62, 0.08);
+  border-color: rgba(7, 91, 216, 0.35);
+  border-left-color: #075bd8;
+  box-shadow: 0 2px 10px rgba(7, 91, 216, 0.08);
 }
 .zd-card:focus-visible {
-  outline: 2px solid rgba(218, 32, 62, 0.4);
+  outline: 2px solid rgba(7, 91, 216, 0.4);
   outline-offset: 2px;
 }
 .zd-card-hd {
@@ -3603,7 +3602,7 @@ const versionHistory = [
   line-height: 1;
   transition: color 0.15s, transform 0.15s;
 }
-.zd-card:hover .zd-card-more { color: #da203e; transform: translateX(2px); }
+.zd-card:hover .zd-card-more { color: #075bd8; transform: translateX(2px); }
 
 .zd-card-title {
   margin: 0;
@@ -3662,7 +3661,7 @@ const versionHistory = [
   /* 与下方卡片区拉开距离：栅格本身只有内部 gap，没有上外边距 */
   margin-bottom: 16px;
   padding: 9px 12px;
-  border: 1px solid rgba(218, 32, 62, 0.22);
+  border: 1px solid rgba(7, 91, 216, 0.22);
   border-radius: 8px;
   background: #fff7f8;
   font-size: 12.5px;
@@ -3773,7 +3772,7 @@ const versionHistory = [
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.vd-drawer-close:hover { background: #fee2e2; color: #da203e; }
+.vd-drawer-close:hover { background: #fee2e2; color: #075bd8; }
 .vd-drawer-body {
   flex: 1;
   overflow-y: auto;
@@ -3941,8 +3940,8 @@ const versionHistory = [
   margin-bottom: 12px;
 }
 .lic-type-badge {
-  background: rgba(218, 32, 62, 0.08);
-  color: #da203e;
+  background: rgba(7, 91, 216, 0.08);
+  color: #075bd8;
   font-weight: 600;
 }
 /* 许可证版本徽章 */
@@ -4037,7 +4036,7 @@ const versionHistory = [
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.ld-drawer-close:hover { background: #fee2e2; color: #da203e; }
+.ld-drawer-close:hover { background: #fee2e2; color: #075bd8; }
 .ld-drawer-body {
   flex: 1;
   overflow-y: auto;
@@ -4268,8 +4267,8 @@ const versionHistory = [
   margin-top: 2px;
   font-size: 11px;
   font-weight: 600;
-  color: #da203e;
-  background: rgba(218, 32, 62, 0.08);
+  color: #075bd8;
+  background: rgba(7, 91, 216, 0.08);
   padding: 2px 10px;
   border-radius: 999px;
 }
@@ -4469,8 +4468,8 @@ const versionHistory = [
   flex-shrink: 0;
   font-size: 11px;
   font-weight: 600;
-  color: #da203e;
-  background: rgba(218, 32, 62, 0.08);
+  color: #075bd8;
+  background: rgba(7, 91, 216, 0.08);
   padding: 2px 8px;
   border-radius: 4px;
 }
@@ -4498,12 +4497,12 @@ const versionHistory = [
   text-align: center;
   flex-shrink: 0;
 }
-.contrib-rank.is-top { color: #da203e; }
+.contrib-rank.is-top { color: #075bd8; }
 .contrib-avatar {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #da203e, #e06b7e);
+  background: linear-gradient(135deg, #075bd8, #e06b7e);
   color: #fff;
   display: flex;
   align-items: center;
@@ -4529,7 +4528,7 @@ const versionHistory = [
 .contrib-bar-fill {
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, #da203e, #f87171);
+  background: linear-gradient(90deg, #075bd8, #f87171);
   transition: width 0.5s ease;
 }
 .contrib-commits {
@@ -4569,8 +4568,8 @@ const versionHistory = [
   padding: 2px 8px;
   font-size: 10px;
   font-weight: 700;
-  color: #da203e;
-  background: rgba(218,32,62,0.1);
+  color: #075bd8;
+  background: rgba(7, 91, 216,0.1);
   border-radius: 4px;
 }
 .version-num {

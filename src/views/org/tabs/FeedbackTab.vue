@@ -131,8 +131,8 @@ function submitFeedback() {
 .feedback-input:focus,
 .feedback-select:focus,
 .feedback-textarea:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218,32,62,0.1);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216,0.1);
 }
 
 .feedback-textarea {
@@ -150,7 +150,7 @@ function submitFeedback() {
   padding: 8px 24px;
   border: none;
   border-radius: 8px;
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
   font-family: inherit;
   font-size: 14px;

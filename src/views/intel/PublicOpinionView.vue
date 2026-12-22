@@ -124,7 +124,7 @@ function viewDetail(item) { detailItem.value = item }
 .opi-status { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 12px; line-height: 20px; }
 .opi-status--on { background: #f0fdf4; color: #166534; }
 .opi-status--off { background: #f3f4f6; color: #6b7280; }
-.opi-link { padding: 0; border: none; background: none; font: inherit; font-size: 13px; color: #da203e; cursor: pointer; }
+.opi-link { padding: 0; border: none; background: none; font: inherit; font-size: 13px; color: #075bd8; cursor: pointer; }
 .opi-link:hover { text-decoration: underline; }
 .opi-empty { text-align: center; padding: 40px 0; color: #9ca3af; }
 
@@ -143,5 +143,5 @@ function viewDetail(item) { detailItem.value = item }
 .opi-section { margin-top: 16px; }
 .opi-section-title { font-size: 13px; font-weight: 600; color: #111827; margin: 0 0 6px; }
 .opi-section-text { font-size: 13px; color: #6b7280; line-height: 1.6; margin: 0; }
-.opi-section-link { font-size: 13px; color: #da203e; word-break: break-all; }
+.opi-section-link { font-size: 13px; color: #075bd8; word-break: break-all; }
 </style>

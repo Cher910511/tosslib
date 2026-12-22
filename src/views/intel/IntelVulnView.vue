@@ -263,7 +263,7 @@ function renderCharts() {
     xAxis: { type: 'category', data: Array.from({ length: 30 }, (_, i) => `${i + 1}日`), axisLabel: { fontSize: 10, color: '#9ca3af', interval: 4 } },
     yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f3f4f6' } }, axisLabel: { fontSize: 10, color: '#9ca3af' } },
     series: [
-      { name: '新增漏洞', type: 'line', smooth: true, data: [12, 15, 8, 20, 18, 25, 22, 28, 30, 24, 18, 15, 22, 26, 20, 18, 12, 8, 15, 22, 28, 32, 26, 20, 18, 24, 30, 28, 22, 18], lineStyle: { color: '#da203e', width: 2 }, itemStyle: { color: '#da203e' }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(218,32,62,0.15)' }, { offset: 1, color: 'rgba(218,32,62,0)' }]) } },
+      { name: '新增漏洞', type: 'line', smooth: true, data: [12, 15, 8, 20, 18, 25, 22, 28, 30, 24, 18, 15, 22, 26, 20, 18, 12, 8, 15, 22, 28, 32, 26, 20, 18, 24, 30, 28, 22, 18], lineStyle: { color: '#075bd8', width: 2 }, itemStyle: { color: '#075bd8' }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(7, 91, 216,0.15)' }, { offset: 1, color: 'rgba(7, 91, 216,0)' }]) } },
       { name: '高危漏洞', type: 'line', smooth: true, data: [5, 8, 3, 10, 8, 12, 10, 14, 16, 10, 6, 5, 8, 12, 10, 8, 4, 2, 5, 8, 12, 15, 10, 8, 6, 10, 14, 12, 8, 6], lineStyle: { color: '#f59e0b', width: 2, type: 'dashed' }, itemStyle: { color: '#f59e0b' } },
     ],
     legend: { data: ['新增漏洞', '高危漏洞'], bottom: 0, icon: 'circle', itemWidth: 6, itemHeight: 6, textStyle: { fontSize: 11, color: '#6b7280' } },
@@ -338,7 +338,7 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 .ic-vuln-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; cursor: pointer; transition: box-shadow 0.15s; }
 .ic-vuln-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .ic-vuln-card-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.ic-cve { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; font-size: 12px; color: #da203e; font-weight: 500; }
+.ic-cve { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; font-size: 12px; color: #075bd8; font-weight: 500; }
 .ic-cvss { font-size: 11px; color: #9ca3af; margin-left: auto; }
 .ic-vuln-name { font-size: 13px; color: #374151; margin: 0 0 8px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ic-vuln-card-meta { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; }
@@ -358,15 +358,15 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 .ic-rank-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
 .ic-rank-item:last-child { border-bottom: none; }
 .ic-rank-num { width: 20px; font-size: 13px; font-weight: 500; color: #6b7280; text-align: center; }
-.ic-rank-num--top { color: #da203e; font-weight: 700; }
+.ic-rank-num--top { color: #075bd8; font-weight: 700; }
 .ic-rank-name { width: 130px; font-size: 13px; color: #374151; font-weight: 500; }
 .ic-rank-bar-wrap { flex: 1; height: 6px; background: #f3f4f6; border-radius: 3px; overflow: hidden; }
-.ic-rank-bar { height: 100%; background: linear-gradient(90deg, #da203e, #f59e0b); border-radius: 3px; }
+.ic-rank-bar { height: 100%; background: linear-gradient(90deg, #075bd8, #f59e0b); border-radius: 3px; }
 .ic-rank-count { width: 60px; font-size: 12px; color: #6b7280; text-align: right; }
 .ic-rank-item .ic-level { flex-shrink: 0; }
 .ic-tl-item:last-child { border-bottom: none; }
 .ic-tl-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
-.ic-tl-dot--new { background: #da203e; }
+.ic-tl-dot--new { background: #075bd8; }
 .ic-tl-dot--update { background: #f59e0b; }
 .ic-tl-dot--fix { background: #166534; }
 .ic-tl-dot--change { background: #6366f1; }
@@ -401,12 +401,12 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 .ic-vlist-filters { display: flex; align-items: center; gap: 8px; }
 .ic-vlist-select { height: 30px; padding: 0 28px 0 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; color: #374151; background: #fff; cursor: pointer; outline: none; appearance: auto; }
 .ic-vlist-sort-btn { height: 30px; padding: 0 12px; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; font-size: 12px; color: #374151; cursor: pointer; font-family: inherit; }
-.ic-vlist-sort-btn:hover { border-color: #da203e; color: #da203e; }
+.ic-vlist-sort-btn:hover { border-color: #075bd8; color: #075bd8; }
 .ic-vlist-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .ic-vlist-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: box-shadow 0.2s; display: flex; flex-direction: column; }
 .ic-vlist-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
 .ic-vlist-card-hd { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.ic-vlist-card-hd .ic-cve { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; font-size: 11px; color: #da203e; font-weight: 500; flex-shrink: 0; }
+.ic-vlist-card-hd .ic-cve { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; font-size: 11px; color: #075bd8; font-weight: 500; flex-shrink: 0; }
 .ic-vlist-status { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 10px; font-weight: 500; line-height: 16px; margin-left: auto; flex-shrink: 0; }
 .ic-vlist-status--ok { background: #f0fdf4; color: #166534; }
 .ic-vlist-status--warn { background: #fef2f2; color: #991b1b; }
@@ -415,11 +415,11 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 .ic-vlist-desc { font-size: 11px; color: #6b7280; margin: 0 0 8px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
 .ic-vlist-card-ft { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; border-top: 1px solid #f3f4f6; }
 .ic-vlist-time { font-size: 11px; color: #9ca3af; }
-.ic-vlist-detail-btn { padding: 0; border: none; background: none; font: inherit; font-size: 11px; color: #da203e; cursor: pointer; font-weight: 500; }
+.ic-vlist-detail-btn { padding: 0; border: none; background: none; font: inherit; font-size: 11px; color: #075bd8; cursor: pointer; font-weight: 500; }
 .ic-vlist-detail-btn:hover { text-decoration: underline; }
 .ic-pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
 .ic-page-btn { padding: 3px 12px; border: 1px solid #e5e7eb; background: #fff; font-size: 13px; color: #374151; cursor: pointer; border-radius: 4px; font-family: inherit; }
-.ic-page-btn:hover:not(:disabled) { border-color: #da203e; color: #da203e; }
+.ic-page-btn:hover:not(:disabled) { border-color: #075bd8; color: #075bd8; }
 .ic-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .ic-page-info { font-size: 12px; color: #6b7280; }
 </style>

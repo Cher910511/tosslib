@@ -714,7 +714,7 @@ function goSoftwareDetail(sw) {
   color: #111827;
 }
 .tab.is-active {
-  color: #da203e;
+  color: #075bd8;
   font-weight: 600;
 }
 .tab.is-active::after {
@@ -724,7 +724,7 @@ function goSoftwareDetail(sw) {
   right: 12px;
   bottom: 0;
   height: 3px;
-  background: #da203e;
+  background: #075bd8;
   border-radius: 2px 2px 0 0;
 }
 
@@ -1106,7 +1106,7 @@ tbody tr:last-child td {
 }
 .table-link-code:hover {
   text-decoration: underline;
-  color: #da203e;
+  color: #075bd8;
 }
 
 /* 与软件详情 link-stack 一致 */
@@ -1272,21 +1272,21 @@ tbody tr:last-child td {
 }
 
 .link-pkg:hover {
-  color: #da203e;
+  color: #075bd8;
 }
 
 .link-pkg:hover .link-pkg-ico {
-  color: #da203e;
+  color: #075bd8;
 }
 
 .link-pkg:hover .link-pkg-txt {
-  border-bottom-color: rgba(218, 32, 62, 0.45);
+  border-bottom-color: rgba(7, 91, 216, 0.45);
 }
 
 .link-pkg:focus-visible {
   outline: none;
   border-radius: 4px;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.35);
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.35);
 }
 
 .placeholder {
@@ -1319,9 +1319,9 @@ tbody tr:last-child td {
 
 /* —— 组件版本列表（与软件详情 version-sheet 一致） —— */
 .version-sheet {
-  --v-accent: #da203e;
-  --v-accent-soft: rgba(218, 32, 62, 0.1);
-  --v-accent-ring: rgba(218, 32, 62, 0.28);
+  --v-accent: #075bd8;
+  --v-accent-soft: rgba(7, 91, 216, 0.1);
+  --v-accent-ring: rgba(7, 91, 216, 0.28);
   padding: 0;
 }
 
@@ -1355,7 +1355,7 @@ tbody tr:last-child td {
 .version-release:hover {
   background: #fff;
   border-color: #e5e7eb;
-  border-left-color: rgba(218, 32, 62, 0.55);
+  border-left-color: rgba(7, 91, 216, 0.55);
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
@@ -1369,7 +1369,7 @@ tbody tr:last-child td {
   background: #fff;
   border-color: #f5d0d6;
   border-left-color: var(--v-accent);
-  box-shadow: 0 2px 8px rgba(218, 32, 62, 0.07);
+  box-shadow: 0 2px 8px rgba(7, 91, 216, 0.07);
 }
 
 .version-release__main {

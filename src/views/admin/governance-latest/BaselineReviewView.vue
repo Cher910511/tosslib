@@ -356,7 +356,7 @@ function saveResult() {
   cursor: pointer;
 }
 .bl-review-btn:hover { background: #f9fafb; }
-.bl-review-btn--primary { border-color: #da203e; background: #da203e; color: #fff; }
+.bl-review-btn--primary { border-color: #075bd8; background: #075bd8; color: #fff; }
 .bl-review-btn--primary:hover { background: #c81c37; }
 
 /* ===== 右：扫描详情 ===== */
@@ -388,7 +388,7 @@ function saveResult() {
 .bl-review-flow li { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6b7280; }
 .bl-review-flow-dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; }
 .bl-review-flow li.is-ok .bl-review-flow-dot { background: #10b981; }
-.bl-review-flow li.is-run .bl-review-flow-dot { background: #da203e; }
+.bl-review-flow li.is-run .bl-review-flow-dot { background: #075bd8; }
 .bl-review-flow-name { width: 96px; flex-shrink: 0; color: #374151; }
 .bl-review-flow-data { color: #9ca3af; font-size: 11.5px; }
 .bl-review-kv { margin: 0; display: flex; flex-direction: column; gap: 8px; }

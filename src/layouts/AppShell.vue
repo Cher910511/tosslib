@@ -213,7 +213,7 @@ onUnmounted(() => {
   min-height: 100dvh;
   max-height: 100vh;
   max-height: 100dvh;
-  background: var(--bg-dark);
+  background: #f4f6f9;
   overflow: hidden;
 }
 
@@ -221,6 +221,7 @@ onUnmounted(() => {
   position: absolute;
   inset: 0;
   z-index: 0;
+  display: none;
   pointer-events: none;
   overflow: hidden;
 }
@@ -233,9 +234,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   padding: 20px 12px 16px;
-  /* 与主区同一背景，仅做弱分隔 */
-  background: transparent;
-  border-right: 1px solid var(--border-subtle);
+  background: var(--sidebar-gradient);
+  border-right: 1px solid rgba(255,255,255,.12);
 }
 
 .brand {
@@ -244,7 +244,7 @@ onUnmounted(() => {
   gap: 12px;
   padding: 8px 10px 18px;
   margin-bottom: 8px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--sidebar-brand-divider);
 }
 .brand-mark {
   width: 44px;
@@ -270,12 +270,12 @@ onUnmounted(() => {
 .brand-title {
   font-size: 15px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #fff;
   letter-spacing: 2px;
 }
 .brand-sub {
   font-size: 11px;
-  color: var(--text-secondary);
+  color: rgba(255,255,255,.72);
   letter-spacing: 3px;
   text-transform: uppercase;
 }
@@ -295,7 +295,7 @@ onUnmounted(() => {
   gap: 10px;
   padding: 11px 12px;
   border-radius: 8px;
-  color: var(--text-secondary);
+  color: rgba(255,255,255,.82);
   text-decoration: none;
   font-size: 14px;
   letter-spacing: 1px;
@@ -310,12 +310,12 @@ onUnmounted(() => {
 }
 .nav-item:hover {
   background: var(--nav-hover-bg);
-  color: var(--text-primary);
+  color: #fff;
 }
 .nav-item.active {
-  background: var(--nav-active-bg);
-  border-color: var(--nav-active-border);
-  color: var(--accent-cyan);
+  background: rgba(255,255,255,.18);
+  border-color: rgba(255,255,255,.12);
+  color: #fff;
 }
 .nav-icon {
   opacity: 0.85;
@@ -338,7 +338,7 @@ onUnmounted(() => {
   border: 1px solid transparent;
   background: transparent;
   cursor: pointer;
-  color: var(--text-secondary);
+  color: rgba(255,255,255,.82);
   font-family: inherit;
   font-size: 14px;
   letter-spacing: 1px;
@@ -350,7 +350,7 @@ onUnmounted(() => {
 }
 .nav-dropdown-trigger:hover {
   background: var(--nav-hover-bg);
-  color: var(--text-primary);
+  color: #fff;
 }
 .nav-dropdown-trigger.is-open,
 .nav-dropdown-trigger.is-active-group {
@@ -383,7 +383,7 @@ onUnmounted(() => {
   flex: 1 1 0%;
   min-width: 0;
   min-height: 0;
-  background: transparent;
+  background: #f4f6f9;
   overflow-x: auto;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;

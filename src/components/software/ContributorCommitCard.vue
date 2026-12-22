@@ -44,8 +44,8 @@ function formatNum(n) {
   return typeof n === 'number' ? n.toLocaleString('zh-CN') : String(n)
 }
 
-const THEME_RED = '#da203e'
-const THEME_RED_FILL = 'rgba(218, 32, 62, 0.14)'
+const THEME_RED = '#075bd8'
+const THEME_RED_FILL = 'rgba(7, 91, 216, 0.14)'
 
 function buildOption() {
   const raw = props.contributor.series || []

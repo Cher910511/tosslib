@@ -143,14 +143,13 @@ function scanHintOf(id, it) {
 }
 
 function resultOf(id) {
-  // 工具不支持的项：结论固定「自动合格」，不读缓存与历史数据
-  if (TOOL_UNSUPPORTED.has(id)) return 'pass'
+  // 人工记录优先：工具不支持项同样允许人工改判
   if (records[id]) return records[id].result
   const it = props.item
   if (!it) return LOCKED_PASS.has(id) ? 'pass' : 'pending'
   const c = (it.baselineChecks || {})[id] || {}
   if (c.result && c.result !== 'pending') return c.result
-  // 默认合格项：没有历史判定时给合格，但允许被人工改判覆盖
+  // 工具不支持项保持未判定等人工；默认合格项没历史判定时给合格
   if (LOCKED_PASS.has(id)) return 'pass'
   const cap = INDICATOR_CAPABILITY[id] || {}
   return cap.auto ? autoResultOf(id, it) : 'pending'
@@ -160,7 +159,8 @@ const rows = computed(() =>
   BASELINE_SPEC.map((spec) => {
     const cap = INDICATOR_CAPABILITY[spec.id] || {}
     const autoResult = cap.auto ? autoResultOf(spec.id, props.item) : ''
-    const locked = TOOL_UNSUPPORTED.has(spec.id)
+    // 工具不支持项只灰化标题文字，不禁用判定按钮
+    const locked = false
     const result = resultOf(spec.id)
     return {
       id: spec.id,
@@ -197,8 +197,7 @@ const stats = computed(() => {
 
 /** 选择即保存：点合格 / 不合格立即写回并同步评估状态，无需再点保存 */
 function onResultChange(id, value) {
-  // 仅工具不支持项不可改判，默认合格项与自动判定项一样允许人工改判
-  if (TOOL_UNSUPPORTED.has(id)) return
+  // 允许对所有指标人工改判；工具不支持项只做灰化提示，不禁用
   records[id] = { result: value }
   save()
 }
@@ -231,8 +230,10 @@ function autoJudgeAll() {
   BASELINE_SPEC.forEach((spec) => {
     const cap = INDICATOR_CAPABILITY[spec.id] || {}
     if (!cap.auto) return
-    // 不支持人工判定的项一并落「合格」，与自动判定口径一致
-    if (TOOL_UNSUPPORTED.has(spec.id) || LOCKED_PASS.has(spec.id)) {
+    // 工具不支持项不参与一键判定，保持未判定等人工
+    if (TOOL_UNSUPPORTED.has(spec.id)) return
+    // 默认合格项一并落「合格」，与自动判定口径一致
+    if (LOCKED_PASS.has(spec.id)) {
       records[spec.id] = { result: 'pass' }
       n += 1
       return

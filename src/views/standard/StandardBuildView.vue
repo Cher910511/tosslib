@@ -565,17 +565,17 @@ onMounted(() => {
   white-space: nowrap;
 }
 .btn-primary {
-  background: var(--admin-primary, #da203e);
+  background: var(--admin-primary, #075bd8);
   color: #fff;
-  border-color: var(--admin-primary, #da203e);
+  border-color: var(--admin-primary, #075bd8);
 }
-.btn-primary:hover { background: #b81830; }
+.btn-primary:hover { background: #064fba; }
 .btn-outline {
   background: #fff;
   color: #374151;
   border-color: #e5e7eb;
 }
-.btn-outline:hover { border-color: #da203e; color: #da203e; }
+.btn-outline:hover { border-color: #075bd8; color: #075bd8; }
 .btn-ghost {
   background: transparent;
   color: #374151;
@@ -778,8 +778,8 @@ onMounted(() => {
 }
 .level-tab:hover { color: #374151; }
 .level-tab.is-active {
-  color: var(--admin-primary, #da203e);
-  border-bottom-color: var(--admin-primary, #da203e);
+  color: var(--admin-primary, #075bd8);
+  border-bottom-color: var(--admin-primary, #075bd8);
   font-weight: 600;
 }
 .level-hint {
@@ -919,12 +919,12 @@ onMounted(() => {
   border-radius: 4px;
   font-size: 14px;
   font-weight: 600;
-  color: #da203e;
+  color: #075bd8;
   text-align: center;
 }
 .config-weight-input:focus {
   outline: none;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .config-weight-unit {
   font-size: 13px;

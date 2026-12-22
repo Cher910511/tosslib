@@ -669,9 +669,9 @@ onUnmounted(() => {
 .mw-card-actions { display: flex; gap: 8px; }
 
 .mw-search { padding: 5px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; font-family: inherit; outline: none; width: 140px; }
-.mw-search:focus { border-color: #da203e; }
+.mw-search:focus { border-color: #075bd8; }
 .mw-select { padding: 5px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; font-family: inherit; color: #374151; outline: none; cursor: pointer; }
-.mw-select:focus { border-color: #da203e; }
+.mw-select:focus { border-color: #075bd8; }
 
 /* ===== 火车列表（纵向滑动块） ===== */
 .mw-train-scroll {
@@ -712,7 +712,7 @@ onUnmounted(() => {
 .mw-alert-item:last-child { border-bottom: none; }
 .mw-alert-item:hover {
   background: #fef2f2;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .mw-alert-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .mw-alert-level { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; flex-shrink: 0; width: max-content; }
@@ -727,7 +727,7 @@ onUnmounted(() => {
 /* ===== 软件卡片流 ===== */
 .mw-soft-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 12px; }
 .mw-soft-card { border: 1px solid #eef0f2; border-radius: 10px; padding: 10px 12px; background: #fafafa; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.mw-soft-card:hover { border-color: #da203e; }
+.mw-soft-card:hover { border-color: #075bd8; }
 .mw-soft-head { display: flex; align-items: center; gap: 6px; }
 .mw-soft-name { flex: 1; font-size: 13px; font-weight: 600; color: #374151; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mw-soft-ver { font-size: 11px; font-weight: 600; color: #2563eb; background: #eff6ff; padding: 1px 6px; border-radius: 4px; flex-shrink: 0; }
@@ -742,7 +742,7 @@ onUnmounted(() => {
 .mw-soft-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f3f4f6; padding-top: 6px; }
 .mw-lang-tag { font-size: 10px; color: #2563eb; background: #eff6ff; padding: 1px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
 .mw-soft-ops { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.mw-link { padding: 0; border: none; background: none; font: inherit; font-size: 12px; color: #da203e; cursor: pointer; }
+.mw-link { padding: 0; border: none; background: none; font: inherit; font-size: 12px; color: #075bd8; cursor: pointer; }
 .mw-link:hover { text-decoration: underline; }
 .mw-sep { color: #d1d5db; font-size: 11px; }
 
@@ -815,8 +815,8 @@ onUnmounted(() => {
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
-.mw-page-btn:hover:not(:disabled):not(.is-active) { border-color: #da203e; color: #da203e; }
-.mw-page-btn.is-active { background: #da203e; border-color: #da203e; color: #fff; font-weight: 600; }
+.mw-page-btn:hover:not(:disabled):not(.is-active) { border-color: #075bd8; color: #075bd8; }
+.mw-page-btn.is-active { background: #075bd8; border-color: #075bd8; color: #fff; font-weight: 600; }
 .mw-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* ===== 许可证 ===== */
@@ -832,7 +832,7 @@ onUnmounted(() => {
 .mw-quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
 .mw-quick-grid--4 { grid-template-columns: repeat(4, 1fr); }
 .mw-quick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border: 1px solid #eef0f2; border-radius: 10px; background: #fafafa; cursor: pointer; text-align: left; font-family: inherit; transition: border-color 0.15s; }
-.mw-quick:hover { border-color: #da203e; }
+.mw-quick:hover { border-color: #075bd8; }
 .mw-quick-ico { font-size: 20px; }
 .mw-quick-text { font-size: 13px; font-weight: 600; color: #374151; }
 .mw-quick-sub { font-size: 11px; color: #9ca3af; }

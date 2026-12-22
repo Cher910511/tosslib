@@ -504,8 +504,8 @@ onUnmounted(() => {
   font-family: inherit;
 }
 .assistant-new:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
   background: #fff5f5;
 }
 
@@ -667,7 +667,7 @@ onUnmounted(() => {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #da203e;
+  background: #075bd8;
   animation: think-bounce 1.2s ease-in-out infinite;
 }
 .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
@@ -940,7 +940,7 @@ onUnmounted(() => {
   justify-content: center;
   padding: 20px 20px 28px;
   overflow-y: auto;
-  background: radial-gradient(ellipse 100% 70% at 50% 0%, rgba(218, 32, 62, 0.06), transparent 52%),
+  background: radial-gradient(ellipse 100% 70% at 50% 0%, rgba(7, 91, 216, 0.06), transparent 52%),
     radial-gradient(ellipse 55% 45% at 85% 40%, rgba(37, 99, 235, 0.045), transparent 50%),
     linear-gradient(180deg, #eef0f4 0%, #f6f7f9 45%, #f1f2f5 100%);
 }
@@ -952,7 +952,7 @@ onUnmounted(() => {
   width: min(420px, 85vw);
   height: 120px;
   transform: translateX(-50%);
-  background: radial-gradient(circle at 50% 40%, rgba(218, 32, 62, 0.1), transparent 70%);
+  background: radial-gradient(circle at 50% 40%, rgba(7, 91, 216, 0.1), transparent 70%);
   pointer-events: none;
 }
 
@@ -1027,7 +1027,7 @@ onUnmounted(() => {
   height: 40px;
   border-radius: 10px;
   border: none;
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
   cursor: pointer;
   display: flex;
@@ -1035,7 +1035,7 @@ onUnmounted(() => {
   justify-content: center;
   transition: background 0.15s;
 }
-.assistant-send--hero:hover { background: #b81830; }
+.assistant-send--hero:hover { background: #064fba; }
 .assistant-send--hero:disabled { background: #d1d5db; cursor: not-allowed; }
 .assistant-send-hero-ico { font-size: 20px; font-weight: 700; line-height: 1; }
 
@@ -1066,8 +1066,8 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 .assistant-welcome-btn:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
   background: #fff5f5;
 }
 .assistant-welcome-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -1103,8 +1103,8 @@ onUnmounted(() => {
   transition: all 0.15s;
 }
 .assistant-chip:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
   background: #fff5f5;
 }
 .assistant-chip:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -1133,7 +1133,7 @@ onUnmounted(() => {
   min-height: 44px;
   max-height: 120px;
 }
-.assistant-input:focus { border-color: #da203e; }
+.assistant-input:focus { border-color: #075bd8; }
 .assistant-input:disabled { background: #f9fafb; }
 .assistant-input::placeholder { color: #9ca3af; }
 .assistant-send {
@@ -1141,7 +1141,7 @@ onUnmounted(() => {
   height: 44px;
   border-radius: 10px;
   border: none;
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
   cursor: pointer;
   display: flex;
@@ -1150,6 +1150,6 @@ onUnmounted(() => {
   flex-shrink: 0;
   transition: background 0.15s;
 }
-.assistant-send:hover { background: #b81830; }
+.assistant-send:hover { background: #064fba; }
 .assistant-send:disabled { background: #d1d5db; cursor: not-allowed; }
 </style>

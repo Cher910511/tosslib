@@ -997,8 +997,8 @@ const scanRecords = ref(
 
 .filter-select:focus {
   outline: none;
-  border-color: #da203e;
-  box-shadow: 0 0 0 3px rgba(218, 32, 62, 0.1);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 3px rgba(7, 91, 216, 0.1);
 }
 
 .filter-search {
@@ -1029,8 +1029,8 @@ const scanRecords = ref(
 
 .filter-search-input:focus {
   outline: none;
-  border-color: #da203e;
-  box-shadow: 0 0 0 3px rgba(218, 32, 62, 0.1);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 3px rgba(7, 91, 216, 0.1);
 }
 
 .filter-search-input::placeholder {
@@ -1201,7 +1201,7 @@ const scanRecords = ref(
 }
 
 .action-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 
@@ -1269,8 +1269,8 @@ const scanRecords = ref(
 }
 
 .manage-page-btn:hover:not(:disabled) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .manage-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -1286,7 +1286,7 @@ const scanRecords = ref(
   font-size: 14px;
   font-weight: 600;
   color: #fff;
-  background: #da203e;
+  background: #075bd8;
 }
 
 .manage-page-size { margin-left: 4px; }

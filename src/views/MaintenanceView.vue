@@ -77,7 +77,7 @@
   width: 38%;
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, rgba(218, 32, 62, 0.35), #da203e);
+  background: linear-gradient(90deg, rgba(7, 91, 216, 0.35), #075bd8);
   animation: mt-progress 1.8s cubic-bezier(0.5, 0, 0.5, 1) infinite;
 }
 @keyframes mt-progress {

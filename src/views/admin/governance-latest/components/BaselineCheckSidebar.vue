@@ -133,9 +133,9 @@ onBeforeUnmount(() => {
 .bcs-tip { font-size: 11px; color: #9ca3af; }
 .bcs-save {
   padding: 5px 12px;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   border-radius: 6px;
-  background: #da203e;
+  background: #075bd8;
   font-family: inherit;
   font-size: 12px;
   color: #fff;

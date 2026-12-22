@@ -137,7 +137,7 @@
         </div>
         <ul v-if="form.files.length" class="feedback-file-list">
           <li class="feedback-file-item" v-for="(f, i) in form.files" :key="`${f.name}-${i}`">
-            <span class="feedback-file-ico">📄</span>
+            <svg class="feedback-file-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 13h8m-8 4h8"/></svg>
             <span class="feedback-file-name" :title="f.name">{{ f.name }}</span>
             <span class="feedback-file-size">{{ formatSize(f.size) }}</span>
             <button type="button" class="feedback-file-remove" @click="removeFile(i)">✕</button>
@@ -371,7 +371,7 @@ async function submitFeedback() {
 
 .feedback-required {
   margin-left: 2px;
-  color: #da203e;
+  color: #075bd8;
 }
 
 .feedback-input,
@@ -396,8 +396,8 @@ async function submitFeedback() {
 .feedback-input:focus,
 .feedback-select:focus,
 .feedback-textarea:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 .feedback-input.is-invalid,
@@ -461,8 +461,8 @@ async function submitFeedback() {
   transition: border-color 0.2s, background 0.2s;
 }
 .feedback-upload.is-dragover {
-  border-color: #da203e;
-  background: rgba(218, 32, 62, 0.04);
+  border-color: #075bd8;
+  background: rgba(7, 91, 216, 0.04);
 }
 .feedback-upload-input {
   position: absolute;
@@ -474,10 +474,10 @@ async function submitFeedback() {
 }
 .feedback-upload-btn {
   padding: 7px 18px;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   border-radius: 8px;
   background: #fff;
-  color: #da203e;
+  color: #075bd8;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -485,7 +485,7 @@ async function submitFeedback() {
   transition: background 0.15s, color 0.15s;
 }
 .feedback-upload-btn:hover {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 .feedback-upload-hint {
@@ -546,7 +546,7 @@ async function submitFeedback() {
 }
 .feedback-file-remove:hover {
   background: #fee2e2;
-  color: #da203e;
+  color: #075bd8;
 }
 
 .feedback-actions {
@@ -560,7 +560,7 @@ async function submitFeedback() {
   padding: 9px 28px;
   border: none;
   border-radius: 8px;
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
   font-family: inherit;
   font-size: 14px;

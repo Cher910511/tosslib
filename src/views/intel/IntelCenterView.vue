@@ -130,7 +130,7 @@
             <div class="ic-hot-body">
               <div class="ic-hot-name">{{ p.name }}</div>
               <div class="ic-hot-meta">
-                <span class="ic-hot-heat">🔥 {{ p.heat }}</span>
+                <span class="ic-hot-heat"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-4-7 0 3-1 4-2 5 0-5-2-8-5-11 0 4-1 6-3 9-1 1-2 3-2 4 0 4 3 7 9 7Z"/></svg> {{ p.heat }}</span>
                 <span class="ic-level" :class="'ic-level--' + p.level">{{ p.levelLabel }}</span>
                 <span class="ic-muted">讨论 {{ p.discussions }}</span>
               </div>
@@ -341,7 +341,7 @@ function renderVulnTrend() {
     xAxis: { type: 'category', data: Array.from({ length: 30 }, (_, i) => `${i + 1}日`), axisLabel: { fontSize: 10, color: '#9ca3af', interval: 4 } },
     yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f3f4f6' } }, axisLabel: { fontSize: 10, color: '#9ca3af' } },
     series: [
-      { name: '新增漏洞', type: 'line', smooth: true, data: [12, 15, 8, 20, 18, 25, 22, 28, 30, 24, 18, 15, 22, 26, 20, 18, 12, 8, 15, 22, 28, 32, 26, 20, 18, 24, 30, 28, 22, 18], lineStyle: { color: '#da203e', width: 2 }, itemStyle: { color: '#da203e' }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(218,32,62,0.15)' }, { offset: 1, color: 'rgba(218,32,62,0)' }]) } },
+      { name: '新增漏洞', type: 'line', smooth: true, data: [12, 15, 8, 20, 18, 25, 22, 28, 30, 24, 18, 15, 22, 26, 20, 18, 12, 8, 15, 22, 28, 32, 26, 20, 18, 24, 30, 28, 22, 18], lineStyle: { color: '#075bd8', width: 2 }, itemStyle: { color: '#075bd8' }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(7, 91, 216,0.15)' }, { offset: 1, color: 'rgba(7, 91, 216,0)' }]) } },
       { name: '高危漏洞', type: 'line', smooth: true, data: [5, 8, 3, 10, 8, 12, 10, 14, 16, 10, 6, 5, 8, 12, 10, 8, 4, 2, 5, 8, 12, 15, 10, 8, 6, 10, 14, 12, 8, 6], lineStyle: { color: '#f59e0b', width: 2, type: 'dashed' }, itemStyle: { color: '#f59e0b' } },
     ],
     legend: { data: ['新增漏洞', '高危漏洞'], bottom: 0, icon: 'circle', itemWidth: 6, itemHeight: 6, textStyle: { fontSize: 11, color: '#6b7280' } },
@@ -481,7 +481,7 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 .ic-vuln-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; cursor: pointer; transition: box-shadow 0.15s; }
 .ic-vuln-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .ic-vuln-card-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.ic-cve { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; font-size: 12px; color: #da203e; font-weight: 500; }
+.ic-cve { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; font-size: 12px; color: #075bd8; font-weight: 500; }
 .ic-cvss { font-size: 11px; color: #9ca3af; margin-left: auto; }
 .ic-vuln-name { font-size: 13px; color: #374151; margin: 0 0 8px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ic-vuln-card-meta { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; }
@@ -499,10 +499,10 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 .ic-rank-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
 .ic-rank-item:last-child { border-bottom: none; }
 .ic-rank-num { width: 20px; font-size: 13px; font-weight: 500; color: #6b7280; text-align: center; }
-.ic-rank-num--top { color: #da203e; font-weight: 700; }
+.ic-rank-num--top { color: #075bd8; font-weight: 700; }
 .ic-rank-name { width: 130px; font-size: 13px; color: #374151; font-weight: 500; }
 .ic-rank-bar-wrap { flex: 1; height: 6px; background: #f3f4f6; border-radius: 3px; overflow: hidden; }
-.ic-rank-bar { height: 100%; background: linear-gradient(90deg, #da203e, #f59e0b); border-radius: 3px; transition: width 0.3s; }
+.ic-rank-bar { height: 100%; background: linear-gradient(90deg, #075bd8, #f59e0b); border-radius: 3px; transition: width 0.3s; }
 .ic-rank-count { width: 60px; font-size: 12px; color: #6b7280; text-align: right; }
 .ic-rank-item .ic-level { flex-shrink: 0; }
 
@@ -511,7 +511,7 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 .ic-tl-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
 .ic-tl-item:last-child { border-bottom: none; }
 .ic-tl-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
-.ic-tl-dot--new { background: #da203e; }
+.ic-tl-dot--new { background: #075bd8; }
 .ic-tl-dot--update { background: #f59e0b; }
 .ic-tl-dot--fix { background: #166534; }
 .ic-tl-dot--change { background: #6366f1; }
@@ -529,7 +529,7 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 .ic-hot-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; display: flex; gap: 10px; align-items: flex-start; transition: box-shadow 0.15s; cursor: pointer; }
 .ic-hot-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .ic-hot-rank { width: 24px; height: 24px; background: #f3f4f6; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #6b7280; flex-shrink: 0; }
-.ic-hot-card:nth-child(1) .ic-hot-rank { background: #da203e; color: #fff; }
+.ic-hot-card:nth-child(1) .ic-hot-rank { background: #075bd8; color: #fff; }
 .ic-hot-card:nth-child(2) .ic-hot-rank { background: #dc2626; color: #fff; }
 .ic-hot-card:nth-child(3) .ic-hot-rank { background: #f59e0b; color: #fff; }
 .ic-hot-body { flex: 1; min-width: 0; }

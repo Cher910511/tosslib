@@ -515,8 +515,8 @@ function onUploadImported() {
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .mgt-head-tpl:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
   background: #fef2f2;
 }
 
@@ -617,8 +617,8 @@ function onUploadImported() {
   color: #9ca3af;
 }
 .mgt-input:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 /* 表格 */
@@ -684,7 +684,7 @@ function onUploadImported() {
   font: inherit;
   font-size: 12px;
   font-weight: 500;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -697,9 +697,9 @@ function onUploadImported() {
   font-weight: 600;
 }
 .mgt-op--strong:hover {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 
 /* 回传状态：待回传 / 成功 / 失败 */
@@ -819,12 +819,12 @@ function onUploadImported() {
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .mgt-page-btn:hover:not(:disabled):not(.is-active) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .mgt-page-btn.is-active {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 .mgt-page-btn:disabled {
@@ -868,9 +868,9 @@ function onUploadImported() {
   border: 1px solid transparent;
 }
 .mgt-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .mgt-btn--primary:hover {
   background: #c41c37;
@@ -882,8 +882,8 @@ function onUploadImported() {
   border-color: #d1d5db;
 }
 .mgt-btn--outline:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 /* 弹窗 */

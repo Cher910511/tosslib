@@ -318,7 +318,7 @@ function goToVersions(software) {
 }
 
 .manage-tab.is-active {
-  color: #da203e;
+  color: #075bd8;
 }
 
 .manage-tab.is-active::after {
@@ -332,7 +332,7 @@ function goToVersions(software) {
   left: 0;
   right: 0;
   height: 2px;
-  background: #da203e;
+  background: #075bd8;
 }
 
 .manage-add-btn {
@@ -348,8 +348,8 @@ function goToVersions(software) {
 }
 
 .manage-add-btn:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .manage-card {
@@ -405,7 +405,7 @@ function goToVersions(software) {
   background: none;
   font: inherit;
   font-size: 14px;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   text-decoration: none;
   font-weight: 500;
@@ -421,7 +421,7 @@ function goToVersions(software) {
   background: none;
   font: inherit;
   font-size: 13px;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   text-decoration: none;
 }
@@ -505,8 +505,8 @@ function goToVersions(software) {
 }
 
 .manage-page-btn:hover:not(:disabled) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .manage-page-btn:disabled {
@@ -525,7 +525,7 @@ function goToVersions(software) {
   font-size: 14px;
   font-weight: 600;
   color: #fff;
-  background: #da203e;
+  background: #075bd8;
 }
 
 .manage-page-size {

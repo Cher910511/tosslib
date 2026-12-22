@@ -337,7 +337,7 @@ const kpiList = computed(() => {
     : RANGE_DAYS[range.value] || 30
   const k = days / 30
   return [
-    { label: `${prefix}需求反馈`, value: Math.round(186 * k), icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>', color: '#da203e', bg: '#fef2f2', trend: 3.4 },
+    { label: `${prefix}需求反馈`, value: Math.round(186 * k), icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>', color: '#075bd8', bg: '#fef2f2', trend: 3.4 },
     { label: `${prefix}订阅总数`, value: 12840, icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>', color: '#2563eb', bg: '#eff6ff', trend: 6.8 },
     { label: `${prefix}AI 对话次数`, value: Math.round(6840 * k), icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="14" rx="2"/><rect x="9" y="8" width="6" height="4" rx="1"/><path d="M9 15h6M12 2v2M12 20v2"/></svg>', color: '#d97706', bg: '#fff7ed', trend: 18.6 },
     { label: `${prefix}活跃用户`, value: Math.round(1280 * k), icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>', color: '#dc2626', bg: '#fef2f2', trend: 5.2 },
@@ -559,7 +559,7 @@ function renderAll() {
   // 需求反馈提交趋势：折线图
   initChart(feedbackTrendChartRef, {
     tooltip: { ...tooltipBase, trigger: 'axis' },
-    color: ['#da203e'],
+    color: ['#075bd8'],
     grid: { left: 40, right: 14, top: 24, bottom: 36 },
     xAxis: { type: 'category', data: labels, ...axisStyle },
     yAxis: { type: 'value', ...splitLine, axisLabel: { color: '#9ca3af', fontSize: 10 } },
@@ -659,7 +659,7 @@ onUnmounted(() => {
 }
 .train-tab.is-active {
   background: #fff;
-  color: #da203e;
+  color: #075bd8;
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }

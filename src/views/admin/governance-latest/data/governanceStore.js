@@ -178,7 +178,7 @@ export function setBaselineResult(item, id, { result, note, by = '', edited, sil
 }
 
 /** 扫描完成 → 自动回填可自动化项的判定 */
-export function applyScanAutoResults(item) {
+export function applyScanAutoResults(item, scannedNodeKeys = null) {
   if (!item) return
   const checks = baselineChecksOf(item)
   const vulnCount = item.vulnCount || 0
@@ -196,6 +196,7 @@ export function applyScanAutoResults(item) {
     const cap = INDICATOR_CAPABILITY[id]
     if (!cap?.auto) return
     const nodeKey = nodeForCapabilityType(cap.type)
+    if (Array.isArray(scannedNodeKeys) && !scannedNodeKeys.includes(nodeKey)) return
     const engine = nodeKey ? engineOfConfig(item.scanConfig, nodeKey) : null
     checks[id] = {
       result: v.pass ? 'pass' : 'fail',

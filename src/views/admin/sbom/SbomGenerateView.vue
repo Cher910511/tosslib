@@ -582,17 +582,17 @@ onUnmounted(stopTimer)
 .sbg-tabs { display: flex; gap: 4px; margin: -6px 0 2px; border-bottom: 1px solid #e5e7eb; }
 .sbg-tab { padding: 10px 18px; margin-bottom: -1px; font-size: 13px; font-weight: 500; color: #8b919b; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-family: inherit; transition: color .2s, border-color .2s; }
 .sbg-tab:hover { color: #374151; }
-.sbg-tab.is-active { color: #da203e; border-bottom-color: #da203e; font-weight: 600; }
+.sbg-tab.is-active { color: #075bd8; border-bottom-color: #075bd8; font-weight: 600; }
 
 /* 拖拽上传区 */
 .sbg-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 34px 22px; border: 1.5px dashed #d8dce3; border-radius: 9px; background: #fafbfc; cursor: pointer; transition: border-color .2s, background .2s; }
-.sbg-drop:hover, .sbg-drop.is-drag { border-color: #da203e; background: rgba(218,32,62,0.025); }
+.sbg-drop:hover, .sbg-drop.is-drag { border-color: #075bd8; background: rgba(7, 91, 216,0.025); }
 .sbg-drop-ico { color: #b9bfc9; transition: color .2s; }
-.sbg-drop:hover .sbg-drop-ico, .sbg-drop.is-drag .sbg-drop-ico { color: #da203e; }
+.sbg-drop:hover .sbg-drop-ico, .sbg-drop.is-drag .sbg-drop-ico { color: #075bd8; }
 .sbg-drop-main { font-size: 13px; font-weight: 500; color: #4b5563; margin: 2px 0 0; }
 .sbg-drop-sub { font-size: 11px; color: #a8aeb8; margin: 0; }
 .sbg-drop.has-file { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 16px 18px; border-style: solid; border-color: #e0e3e8; background: #fff; }
-.sbg-file-ico { color: #da203e; display: flex; flex-shrink: 0; }
+.sbg-file-ico { color: #075bd8; display: flex; flex-shrink: 0; }
 .sbg-file-info { flex: 1; min-width: 0; }
 .sbg-file-name { font-size: 13px; font-weight: 600; color: #111827; margin: 0 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sbg-file-size { font-size: 11px; color: #9ca3af; margin: 0; }
@@ -601,9 +601,9 @@ onUnmounted(stopTimer)
 
 /* 二进制文件上传区 */
 .sbg-bin-drop { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 4px; padding: 22px 20px; border: 1.5px dashed #d8dce3; border-radius: 9px; background: #fafbfc; transition: border-color .2s, background .2s; }
-.sbg-bin-drop.is-drag { border-color: #da203e; background: rgba(218,32,62,0.025); }
+.sbg-bin-drop.is-drag { border-color: #075bd8; background: rgba(7, 91, 216,0.025); }
 .sbg-bin-add { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; color: #9ca3af; background: #fff; border: 1px dashed #d8dce3; border-radius: 8px; cursor: pointer; transition: color .2s, border-color .2s; }
-.sbg-bin-add:hover { color: #da203e; border-color: #da203e; }
+.sbg-bin-add:hover { color: #075bd8; border-color: #075bd8; }
 .sbg-bin-tip { font-size: 12px; color: #a8aeb8; margin: 0; }
 .sbg-bin-file { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 4px; padding: 10px 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 7px; }
 .sbg-bin-file .sbg-file-name { flex: 1; min-width: 0; margin: 0; }
@@ -620,34 +620,34 @@ onUnmounted(stopTimer)
 /* 带前置图标的输入框 */
 .sbg-input-wrap { position: relative; display: flex; align-items: center; }
 .sbg-input-ico { position: absolute; left: 11px; display: flex; align-items: center; justify-content: center; color: #b0b5bd; pointer-events: none; font-size: 13px; line-height: 1; }
-.sbg-input-ico--danger { color: #da203e; font-size: 10px; font-weight: 700; }
+.sbg-input-ico--danger { color: #075bd8; font-size: 10px; font-weight: 700; }
 .sbg-input { width: 100%; padding: 9px 12px; font-size: 13px; color: #111827; background: #fff; border: 1px solid #e1e4e8; border-radius: 7px; outline: none; font-family: inherit; box-sizing: border-box; transition: border-color .2s, box-shadow .2s; }
 .sbg-input--icon { padding-left: 33px; }
-.sbg-input:focus { border-color: #da203e; box-shadow: 0 0 0 3px rgba(218,32,62,0.08); }
+.sbg-input:focus { border-color: #075bd8; box-shadow: 0 0 0 3px rgba(7, 91, 216,0.08); }
 .sbg-input::placeholder { color: #c4c9d1; }
 
 /* 输出配置分隔 */
 .sbg-divider { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
 .sbg-divider::after { content: ''; flex: 1; height: 1px; background: #f0f1f3; }
-.sbg-divider-label { font-size: 12px; font-weight: 700; color: #da203e; letter-spacing: .04em; }
+.sbg-divider-label { font-size: 12px; font-weight: 700; color: #075bd8; letter-spacing: .04em; }
 
 /* 标签式单选 */
 .sbg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .sbg-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; font-size: 12.5px; font-weight: 500; color: #4b5563; background: #fff; border: 1px solid #e1e4e8; border-radius: 7px; cursor: pointer; font-family: inherit; transition: color .2s, border-color .2s, background .2s; }
 .sbg-chip:hover { border-color: #c9cdd4; }
-.sbg-chip.is-active { color: #da203e; background: rgba(218,32,62,0.06); border-color: #da203e; font-weight: 600; }
-.sbg-ai-badge { padding: 0 4px; border-radius: 3px; font-size: 9px; font-weight: 700; color: #fff; background: #da203e; letter-spacing: .04em; }
+.sbg-chip.is-active { color: #075bd8; background: rgba(7, 91, 216,0.06); border-color: #075bd8; font-weight: 600; }
+.sbg-ai-badge { padding: 0 4px; border-radius: 3px; font-size: 9px; font-weight: 700; color: #fff; background: #075bd8; letter-spacing: .04em; }
 
 /* 复选框：默认一行展示，容器变窄时自动换行 */
 .sbg-checks { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px 28px; }
 .sbg-check { display: flex; align-items: center; gap: 9px; cursor: pointer; white-space: nowrap; }
 .sbg-check-box { width: 15px; height: 15px; flex-shrink: 0; border-radius: 3px; border: 1px solid #d8dce3; color: transparent; font-size: 10px; line-height: 1; display: flex; align-items: center; justify-content: center; background: #fff; transition: background .2s, border-color .2s, color .2s; }
-.sbg-check input:checked + .sbg-check-box { background: #da203e; border-color: #da203e; color: #fff; }
+.sbg-check input:checked + .sbg-check-box { background: #075bd8; border-color: #075bd8; color: #fff; }
 .sbg-check-text { font-size: 12.5px; color: #4b5563; }
 
 /* 生成按钮 */
-.sbg-submit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 20px; font-size: 14px; font-weight: 600; color: #fff; background: #da203e; border: none; border-radius: 9px; cursor: pointer; font-family: inherit; letter-spacing: .02em; transition: background .2s, opacity .2s, box-shadow .2s; }
-.sbg-submit:hover:not(:disabled) { background: #c01b36; box-shadow: 0 6px 20px rgba(218,32,62,0.22); }
+.sbg-submit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 20px; font-size: 14px; font-weight: 600; color: #fff; background: #075bd8; border: none; border-radius: 9px; cursor: pointer; font-family: inherit; letter-spacing: .02em; transition: background .2s, opacity .2s, box-shadow .2s; }
+.sbg-submit:hover:not(:disabled) { background: #c01b36; box-shadow: 0 6px 20px rgba(7, 91, 216,0.22); }
 .sbg-submit:disabled { opacity: .5; cursor: not-allowed; }
 .sbg-play { font-size: 11px; }
 .sbg-spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: sbg-spin .7s linear infinite; }
@@ -660,16 +660,16 @@ onUnmounted(stopTimer)
 .sbg-task-status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #111827; letter-spacing: -.01em; }
 .sbg-task-status.is-done { color: #2f9e57; }
 .sbg-task-status.is-cancelled { color: #9ca3af; }
-.sbg-task-dot { width: 7px; height: 7px; border-radius: 50%; background: #da203e; flex-shrink: 0; animation: sbg-pulse 1.2s ease-in-out infinite; }
+.sbg-task-dot { width: 7px; height: 7px; border-radius: 50%; background: #075bd8; flex-shrink: 0; animation: sbg-pulse 1.2s ease-in-out infinite; }
 @keyframes sbg-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .3; transform: scale(.8); } }
-.sbg-cancel { padding: 6px 14px; font-size: 12px; font-weight: 600; color: #da203e; background: #fff; border: 1px solid rgba(218,32,62,0.45); border-radius: 6px; cursor: pointer; font-family: inherit; transition: background .2s; flex-shrink: 0; }
-.sbg-cancel:hover { background: rgba(218,32,62,0.06); }
+.sbg-cancel { padding: 6px 14px; font-size: 12px; font-weight: 600; color: #075bd8; background: #fff; border: 1px solid rgba(7, 91, 216,0.45); border-radius: 6px; cursor: pointer; font-family: inherit; transition: background .2s; flex-shrink: 0; }
+.sbg-cancel:hover { background: rgba(7, 91, 216,0.06); }
 
 /* 进度条 */
 .sbg-progress { display: flex; align-items: center; gap: 12px; }
 .sbg-progress-track { flex: 1; height: 8px; border-radius: 4px; background: #f0f1f3; overflow: hidden; }
-.sbg-progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #da203e, #e8536b); transition: width .3s ease; }
-.sbg-progress-num { min-width: 36px; text-align: right; font-size: 12px; font-weight: 700; color: #da203e; font-variant-numeric: tabular-nums; }
+.sbg-progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #075bd8, #e8536b); transition: width .3s ease; }
+.sbg-progress-num { min-width: 36px; text-align: right; font-size: 12px; font-weight: 700; color: #075bd8; font-variant-numeric: tabular-nums; }
 .sbg-progress-hint { font-size: 11.5px; color: #9ca3af; margin: -4px 0 0; }
 
 /* 日志输出区 */
@@ -683,7 +683,7 @@ onUnmounted(stopTimer)
 .sbg-log::-webkit-scrollbar-thumb:hover { background: #4a5568; }
 
 /* 生成结果 */
-.sbg-result { background: #fff; border: 1px solid rgba(218,32,62,0.25); border-radius: 10px; padding: 20px 24px; }
+.sbg-result { background: #fff; border: 1px solid rgba(7, 91, 216,0.25); border-radius: 10px; padding: 20px 24px; }
 .sbg-result-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .sbg-result-badge { padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; color: #2f9e57; background: rgba(47,158,87,0.08); }
 .sbg-result-id { font-size: 11px; color: #b0b5bd; font-family: 'SF Mono', 'JetBrains Mono', monospace; }
@@ -693,10 +693,10 @@ onUnmounted(stopTimer)
 .sbg-result-value { font-size: 13px; font-weight: 600; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sbg-result-actions { display: flex; gap: 8px; margin-top: 16px; }
 .sbg-btn { padding: 7px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit; border: 1px solid transparent; transition: background .2s, border-color .2s; }
-.sbg-btn--primary { background: #da203e; color: #fff; }
+.sbg-btn--primary { background: #075bd8; color: #fff; }
 .sbg-btn--primary:hover { background: #c01b36; }
 .sbg-btn--ghost { background: #fff; color: #6b7280; border-color: #e5e7eb; }
-.sbg-btn--ghost:hover { color: #da203e; border-color: #da203e; }
+.sbg-btn--ghost:hover { color: #075bd8; border-color: #075bd8; }
 
 .sbg-fade-enter-active, .sbg-fade-leave-active { transition: opacity .25s, transform .25s; }
 .sbg-fade-enter-from, .sbg-fade-leave-to { opacity: 0; transform: translateY(-6px); }

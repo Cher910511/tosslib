@@ -18,7 +18,7 @@
             <div class="ic-hot-body">
               <div class="ic-hot-title">{{ item.title }}</div>
               <div class="ic-hot-meta">
-                <span class="ic-hot-heat">🔥 {{ item.heat }}</span>
+                <span class="ic-hot-heat"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-4-7 0 3-1 4-2 5 0-5-2-8-5-11 0 4-1 6-3 9-1 1-2 3-2 4 0 4 3 7 9 7Z"/></svg> {{ item.heat }}</span>
                 <span class="ic-level" :class="'ic-level--' + item.level">{{ item.levelLabel }}</span>
                 <span class="ic-hot-soft">{{ item.software }}</span>
               </div>
@@ -109,7 +109,7 @@
               </div>
               <div class="ic-opi-meta-item">
                 <span class="ic-opi-meta-label">热度</span>
-                <span class="ic-opi-meta-value">🔥 {{ opiDetail.heat || '--' }}</span>
+                <span class="ic-opi-meta-value"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-4-7 0 3-1 4-2 5 0-5-2-8-5-11 0 4-1 6-3 9-1 1-2 3-2 4 0 4 3 7 9 7Z"/></svg> {{ opiDetail.heat || '--' }}</span>
               </div>
             </div>
             <div v-if="opiDetail.tags" class="ic-opi-tags">
@@ -326,7 +326,7 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 .ic-hot-row:last-child { border-bottom: none; }
 .ic-hot-row:hover { background: #f9fafb; margin: 0 -12px; padding-left: 12px; padding-right: 12px; border-radius: 6px; }
 .ic-hot-rank { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #6b7280; background: #f3f4f6; flex-shrink: 0; }
-.ic-hot-rank--top { background: #da203e; color: #fff; }
+.ic-hot-rank--top { background: #075bd8; color: #fff; }
 .ic-hot-rank:nth-child(2) { background: #dc2626; color: #fff; }
 .ic-hot-rank:nth-child(3) { background: #f59e0b; color: #fff; }
 .ic-hot-body { flex: 1; min-width: 0; }
@@ -355,7 +355,7 @@ onUnmounted(() => window.removeEventListener('resize', resizeHandler))
 /* 分页 */
 .ic-pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f3f4f6; }
 .ic-page-btn { padding: 3px 12px; border: 1px solid #e5e7eb; background: #fff; font-size: 13px; color: #374151; cursor: pointer; border-radius: 4px; font-family: inherit; transition: all 0.15s; }
-.ic-page-btn:hover:not(:disabled) { border-color: #da203e; color: #da203e; }
+.ic-page-btn:hover:not(:disabled) { border-color: #075bd8; color: #075bd8; }
 .ic-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .ic-page-info { font-size: 12px; color: #6b7280; }
 .ic-timeline-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }

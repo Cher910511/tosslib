@@ -1029,7 +1029,7 @@ function showToast(msg, type = 'info') {
 }
 
 .shelf-tab.is-active {
-  color: #da203e;
+  color: #075bd8;
 }
 
 .shelf-tab.is-active::after {
@@ -1043,7 +1043,7 @@ function showToast(msg, type = 'info') {
   left: 12px;
   right: 12px;
   height: 2px;
-  background: #da203e;
+  background: #075bd8;
 }
 
 .shelf-card {
@@ -1164,8 +1164,8 @@ function showToast(msg, type = 'info') {
 
 .shelf-input:focus,
 .shelf-select:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 .shelf-select {
@@ -1189,9 +1189,9 @@ function showToast(msg, type = 'info') {
 }
 
 .shelf-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 
 .shelf-btn--primary:hover {
@@ -1206,14 +1206,14 @@ function showToast(msg, type = 'info') {
 }
 
 .shelf-btn--outline:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .shelf-btn--ghost {
   background: #fff;
-  color: #da203e;
-  border-color: #da203e;
+  color: #075bd8;
+  border-color: #075bd8;
 }
 
 .shelf-btn--ghost:hover:not(:disabled) {
@@ -1265,7 +1265,7 @@ function showToast(msg, type = 'info') {
 .shelf-td-chk input {
   width: 16px;
   height: 16px;
-  accent-color: #da203e;
+  accent-color: #075bd8;
   cursor: pointer;
 }
 
@@ -1313,7 +1313,7 @@ function showToast(msg, type = 'info') {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid #da203e;
+  border: 2px solid #075bd8;
   box-shadow: inset 0 0 0 2px #fff;
   flex-shrink: 0;
 }
@@ -1345,7 +1345,7 @@ function showToast(msg, type = 'info') {
 }
 
 .shelf-vuln--risk {
-  color: #da203e;
+  color: #075bd8;
 }
 
 .shelf-lang {
@@ -1391,7 +1391,7 @@ function showToast(msg, type = 'info') {
   font: inherit;
   font-size: 12px;
   font-weight: 500;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -1445,13 +1445,13 @@ function showToast(msg, type = 'info') {
 }
 
 .shelf-page-btn:hover:not(:disabled):not(.is-active) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .shelf-page-btn.is-active {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 

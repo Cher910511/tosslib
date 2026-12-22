@@ -10,6 +10,7 @@ import { addOrgMember } from './orgMembershipData.js'
 
 const INVITE_KEY = 'tosslib_invites'
 const REGISTER_KEY = 'tosslib_registered_users'
+const REQUEST_KEY = 'tosslib_registration_requests'
 const SEED_VERSION = 1
 
 /** 邀请链接有效期选项（天） */
@@ -331,6 +332,49 @@ export function isEmailTaken(email) {
   const e = String(email || '').trim().toLowerCase()
   if (!e) return false
   return getRegisteredUsers().some((u) => (u.email || '').toLowerCase() === e)
+}
+
+/** 组织注册链接提交：仅写入待审核申请，不创建账号、不加入组织。 */
+export function submitInviteRegistration(token, { username = '', password = '', confirmPassword = '' } = {}) {
+  const check = validateInvite(token)
+  if (!check.ok) return { ok: false, reason: check.reason }
+  const name = String(username).trim()
+  if (!name) return { ok: false, reason: '请输入用户名' }
+  if (name.length < 2 || name.length > 32) return { ok: false, reason: '用户名长度需为 2–32 个字符' }
+  if (!password) return { ok: false, reason: '请输入密码' }
+  if (password !== confirmPassword) return { ok: false, reason: '两次输入的密码不一致' }
+  if (getRegisteredUsers().some((u) => (u.username || '').toLowerCase() === name.toLowerCase())) return { ok: false, reason: '该用户名已注册' }
+  const requests = readStore(REQUEST_KEY)
+  if (requests.some((r) => r.inviteToken === token && r.username.toLowerCase() === name.toLowerCase() && r.status === 'pending')) return { ok: false, reason: '该用户名已有待审核申请' }
+  const now = new Date()
+  const request = { id: `reg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, inviteToken: token, orgId: check.invite.orgId, orgName: check.invite.orgName, orgRole: check.invite.orgRole || 'member', platformRoles: check.invite.platformRoles || [], username: name, password, status: 'pending', createdAt: fmt(now) }
+  requests.push(request)
+  writeStore(REQUEST_KEY, requests)
+  return { ok: true, request }
+}
+
+export function getPendingRegistrations(orgId) {
+  return readStore(REQUEST_KEY).filter((r) => r.orgId === orgId && r.status === 'pending')
+}
+
+export function reviewRegistration(requestId, approved) {
+  const requests = readStore(REQUEST_KEY)
+  const request = requests.find((r) => r.id === requestId && r.status === 'pending')
+  if (!request) return { ok: false, reason: '申请已处理或不存在' }
+  request.status = approved ? 'approved' : 'rejected'
+  request.reviewedAt = fmt(new Date())
+  if (approved) {
+    if (getRegisteredUsers().some((u) => (u.username || '').toLowerCase() === request.username.toLowerCase())) return { ok: false, reason: '该用户名已注册' }
+    const user = { id: `user-invited-${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`, name: request.username, username: request.username, password: request.password, email: '', phone: '', avatar: '', role: 'member', orgId: request.orgId, orgIds: request.orgId ? [request.orgId] : [], orgMemberships: request.orgId ? [{ orgId: request.orgId, orgRole: request.orgRole }] : [], platformRoles: request.platformRoles || [], createdBy: '邀请注册', createdAt: request.createdAt, updatedBy: '组织管理员', updatedAt: request.reviewedAt }
+    const users = getRegisteredUsers(); users.push(user); writeStore(REGISTER_KEY, users)
+    if (request.orgId) addOrgMember(user.id, request.orgId, request.orgRole, '注册审核通过')
+    const payload = readInvitePayload(); const idx = payload.list.findIndex((i) => i.token === request.inviteToken)
+    if (idx !== -1) { payload.list[idx].usedCount += 1; payload.list[idx].updatedBy = request.username; payload.list[idx].updatedAt = request.reviewedAt }
+    else { const seed = SEED_INVITES.find((i) => i.token === request.inviteToken); if (seed) payload.list.push({ ...seed, usedCount: seed.usedCount + 1, updatedBy: request.username, updatedAt: request.reviewedAt }) }
+    writeInvitePayload(payload)
+  }
+  writeStore(REQUEST_KEY, requests)
+  return { ok: true }
 }
 
 /**

@@ -463,7 +463,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick))
 
 /* 头像底色：按用户名哈希取色 */
 const AVATAR_COLORS = [
-  { bg: 'linear-gradient(135deg, #fef2f2, #fce4e4)', text: '#da203e' },
+  { bg: 'linear-gradient(135deg, #fef2f2, #fce4e4)', text: '#075bd8' },
   { bg: 'linear-gradient(135deg, #eff6ff, #dbeafe)', text: '#2563eb' },
   { bg: 'linear-gradient(135deg, #f0fdf4, #dcfce7)', text: '#16a34a' },
   { bg: 'linear-gradient(135deg, #fefce8, #fef9c3)', text: '#ca8a04' },
@@ -602,7 +602,7 @@ function downloadDetail(r) {
 }
 
 .fa-tab.is-active {
-  color: #da203e;
+  color: #075bd8;
 }
 
 .fa-tab.is-active::before {
@@ -612,7 +612,7 @@ function downloadDetail(r) {
   left: 12px;
   right: 12px;
   height: 2px;
-  background: #da203e;
+  background: #075bd8;
 }
 
 /* ===== 卡片 ===== */
@@ -737,8 +737,8 @@ function downloadDetail(r) {
 
 .fa-input:focus,
 .fa-select:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 .fa-select {
@@ -763,9 +763,9 @@ function downloadDetail(r) {
 }
 
 .fa-btn-shelf--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 
 .fa-btn-shelf--primary:hover {
@@ -780,8 +780,8 @@ function downloadDetail(r) {
 }
 
 .fa-btn-shelf--outline:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 /* ===== 表格 ===== */
@@ -875,7 +875,7 @@ function downloadDetail(r) {
   padding: 0;
   border: none;
   background: none;
-  color: #da203e;
+  color: #075bd8;
   font-size: 12px;
   font-family: inherit;
   cursor: pointer;
@@ -994,7 +994,7 @@ function downloadDetail(r) {
   font: inherit;
   font-size: 12px;
   font-weight: 500;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -1049,13 +1049,13 @@ function downloadDetail(r) {
 }
 
 .fa-page-btn:hover:not(:disabled):not(.is-active) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .fa-page-btn.is-active {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 
@@ -1224,8 +1224,8 @@ function downloadDetail(r) {
 
 .fa-user-trigger:hover,
 .fa-user-select.is-open .fa-user-trigger {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 .fa-user-placeholder {
@@ -1319,6 +1319,6 @@ function downloadDetail(r) {
 
 .fa-required {
   margin-left: 2px;
-  color: #da203e;
+  color: #075bd8;
 }
 </style>

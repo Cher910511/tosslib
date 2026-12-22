@@ -329,7 +329,7 @@ defineExpose({ focus })
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 :where(.ss):hover { border-color: #c2c8d0; }
-.ss.is-open { box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.1); }
+.ss.is-open { box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.1); }
 :where(.ss.is-disabled) { background: #f5f6f8; cursor: not-allowed; }
 /* 内层只负责布局，不再画边框，避免与根元素形成双层边框 */
 .ss-control {
@@ -408,7 +408,7 @@ defineExpose({ focus })
 }
 .ss-option-label { overflow: hidden; text-overflow: ellipsis; }
 .ss-option.is-active { background: #f5f6f8; }
-.ss-option.is-selected { color: #da203e; font-weight: 500; }
+.ss-option.is-selected { color: #075bd8; font-weight: 500; }
 .ss-option.is-disabled { color: #c4c9d0; cursor: not-allowed; }
 .ss-check { flex-shrink: 0; font-size: 12px; }
 .ss-empty {

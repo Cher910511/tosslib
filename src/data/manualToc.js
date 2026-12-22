@@ -59,9 +59,10 @@ export const manualToc = [
   },
   {
     id: 'software-care',
-    title: '软件看护',
+    title: '看护与治理',
     children: [
-      { id: 'software-care-intro', title: '软件看护介绍', doc: 'software-care' },
+      { id: 'software-care-intro', title: '软件治理', doc: 'software-care' },
+      { id: 'component-care', title: '组件治理', doc: 'component-care' },
       { id: 'governance-template-guide', title: '治理模板说明', doc: 'governance-template-guide' },
     ],
   },

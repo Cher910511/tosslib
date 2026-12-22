@@ -85,7 +85,7 @@
                       <span class="bl-mode" :class="row.unsupported ? 'bl-mode--locked' : (row.locked || row.auto || row.defaultPass ? 'bl-mode--auto' : 'bl-mode--manual')">
                         {{ row.unsupported ? '工具暂不支持' : (row.locked || row.auto || row.defaultPass ? '自动' : '人工') }}
                       </span>
-                      <span v-if="row.auto && row.engineName && !row.locked" class="bl-engine">{{ row.engineName }}</span>
+                      <span v-if="row.auto && row.engineName && row.showEngine" class="bl-engine">{{ row.engineName }}</span>
                       <span v-if="row.auto && row.edited && !row.locked" class="bl-engine bl-edited">已人工改判</span>
                     </td>
                     <td class="bl-col-result">
@@ -272,14 +272,18 @@ function scanHintOf(id, item) {
  * 自动项的自动结论：pass 合格 / fail 不合格 / pending 数据不足。
  * 与 scanHintOf 的口径保持一致，只是把结论落到「合格 / 不合格」上。
  */
-/** 扫描工具暂不支持的项：结论按自动合格处理，界面标灰并提示（供应链投毒防护） */
+/** 扫描工具暂不支持的项：保持未判定，等人工判定，界面标灰并提示（供应链投毒防护） */
 const TOOL_UNSUPPORTED_IDS = ['bs-06']
 /** 默认合格的项：初始结论自动合格，用户仍可手动改判（与自动判定项一致） */
 const LOCKED_PASS_IDS = ['bs-07', 'bs-08', 'bs-12', 'bs-13', 'bs-14']
+/** 需要展示「判定依据引擎名」的指标：漏洞控制 / 漏洞率 / 恶意软件防护 / 许可证 */
+const ENGINE_LABEL_IDS = ['bs-01', 'bs-02', 'bs-04', 'bs-09']
 
 function autoResultOf(id, item) {
   if (!item) return 'pending'
-  if (TOOL_UNSUPPORTED_IDS.includes(id) || LOCKED_PASS_IDS.includes(id)) return 'pass'
+  // 工具不支持项不给结论，等人工判定；默认合格项才直接给合格
+  if (TOOL_UNSUPPORTED_IDS.includes(id)) return 'pending'
+  if (LOCKED_PASS_IDS.includes(id)) return 'pass'
   const done = (v) => Math.min(v || 0, 100) >= 100
   switch (id) {
     case 'bs-01':
@@ -337,11 +341,12 @@ const rows = computed(() => {
       locked: !!records[id]?.locked,
       lockedPending: !!records[id]?.lockedPending,
       defaultPass: LOCKED_PASS_IDS.includes(id),
+      showEngine: ENGINE_LABEL_IDS.includes(id),
       unsupported: TOOL_UNSUPPORTED_IDS.includes(id),
       // 跳转位置：点击后另开页面对应区块
       jump: BASELINE_JUMP[id] || null,
       // 只有人工改判的结果与自动结论不一致时才提示「已人工改判」
-      edited: !!autoResult && result !== 'pending' && result !== autoResult,
+      edited: !TOOL_UNSUPPORTED_IDS.includes(id) && !!autoResult && result !== 'pending' && result !== autoResult,
     }
   })
 })
@@ -465,18 +470,19 @@ watch(
       const nodeKey = nodeForCapabilityType(cap.type)
       const engine = nodeKey ? engineOfConfig(props.item.scanConfig, nodeKey) : null
       const autoResult = cap.auto ? autoResultOf(id, props.item) : 'pending'
-      // lockedPending：工具不支持，界面标灰且不可判定；defaultPass：初始合格但允许人工改判
-      const lockedPending = TOOL_UNSUPPORTED_IDS.includes(id)
+      // 工具不支持的项初始给合格，但与默认合格项一样允许人工改判，不再锁定或灰化
+      const toolUnsupported = TOOL_UNSUPPORTED_IDS.includes(id)
       const defaultPass = LOCKED_PASS_IDS.includes(id)
       records[id] = {
-        // 工具不支持与默认合格项初始给合格；其余沿用已有判定，自动项打开即按扫描结果给结论
-        result: lockedPending ? 'pass' : (c.result && c.result !== 'pending' ? c.result : (defaultPass ? 'pass' : autoResult)),
-        source: lockedPending || defaultPass ? 'default' : (cap.auto ? 'auto' : 'manual'),
+        // 工具不支持项保持未判定等人工；默认合格项初始给合格；其余沿用已有判定
+        result: toolUnsupported ? 'pending' : (c.result && c.result !== 'pending' ? c.result : (defaultPass ? 'pass' : autoResult)),
+        source: toolUnsupported || defaultPass ? 'default' : (cap.auto ? 'auto' : 'manual'),
         engine: cap.auto ? engine?.id || '' : '',
-        edited: !lockedPending && c.source === 'auto' && !!c.edited,
+        edited: c.source === 'auto' && !!c.edited,
         at: c.at || '',
-        locked: lockedPending,
-        lockedPending,
+        // locked 控制按钮禁用（放开），lockedPending 只负责标题/文字灰化
+        locked: false,
+        lockedPending: toolUnsupported,
       }
     })
   },
@@ -487,8 +493,8 @@ function onResultChange(id, value) {
   const rec = records[id]
   if (!rec) return
   rec.result = value
-  // 是否「已人工改判」按与自动结论是否一致来定：改回去一致就不显示
-  if (rec.source === 'auto' || rec.source === 'default') {
+  // 是否「已人工改判」按与自动结论是否一致来定：改回去一致就不显示；工具不支持项不算改判
+  if (!TOOL_UNSUPPORTED_IDS.includes(id) && (rec.source === 'auto' || rec.source === 'default')) {
     rec.edited = value !== autoResultOf(id, props.item)
   }
 }
@@ -798,7 +804,7 @@ function save() {
   width: 13px;
   height: 13px;
   margin: 0;
-  accent-color: #da203e;
+  accent-color: #075bd8;
   cursor: pointer;
 }
 .bl-oneclick {
@@ -854,7 +860,7 @@ function save() {
 .bl-tab.is-active {
   color: #111827;
   font-weight: 600;
-  border-bottom-color: #da203e;
+  border-bottom-color: #075bd8;
 }
 /* 静态标题：只保留选中态外观，不再是可切换的 tab */
 .bl-tab--static { cursor: default; }
@@ -1010,8 +1016,8 @@ function save() {
   cursor: pointer;
 }
 .bl-btn--primary {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 .bl-btn--primary:hover { background: #c01b36; }

@@ -176,7 +176,7 @@ const kpiList = computed(() => {
     : RANGE_DAYS[range.value] || 30
   const k = days / 30
   return [
-    { label: `${prefix}PV`, value: Math.round(128400 * k), icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>', color: '#da203e', bg: '#fef2f2', trend: 12.4 },
+    { label: `${prefix}PV`, value: Math.round(128400 * k), icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>', color: '#075bd8', bg: '#fef2f2', trend: 12.4 },
     { label: `${prefix}UV`, value: Math.round(8923 * k), icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>', color: '#2563eb', bg: '#eff6ff', trend: 8.1 },
     { label: `${prefix}人均 PV`, value: (14.4 * k).toFixed(1), icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>', color: '#8b5cf6', bg: '#f5f3ff', trend: 4.1 },
   ]
@@ -285,7 +285,7 @@ function initChart(elRef, option) {
 function renderAll() {
   const labels = genLabels()
   initChart(pvuvChartRef, {
-    color: ['#da203e', '#2563eb'],
+    color: ['#075bd8', '#2563eb'],
     tooltip: { ...tooltipBase, trigger: 'axis' },
     legend: { ...legendBottom, data: ['PV', 'UV'] },
     grid: { left: 48, right: 14, top: 24, bottom: 36 },
@@ -310,7 +310,7 @@ function renderAll() {
     },
     yAxis: { type: 'value', ...splitLine, axisLabel: { color: '#9ca3af', fontSize: 10 } },
     series: [
-      { name: 'PV', type: 'bar', barWidth: 8, itemStyle: { color: '#da203e', borderRadius: [3, 3, 0, 0] }, data: pageDetail.map((r) => r.pv) },
+      { name: 'PV', type: 'bar', barWidth: 8, itemStyle: { color: '#075bd8', borderRadius: [3, 3, 0, 0] }, data: pageDetail.map((r) => r.pv) },
       { name: 'UV', type: 'bar', barWidth: 8, itemStyle: { color: '#2563eb', borderRadius: [3, 3, 0, 0] }, data: pageDetail.map((r) => r.uv) },
     ],
   })

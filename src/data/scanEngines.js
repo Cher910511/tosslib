@@ -73,7 +73,7 @@ export const SCAN_NODES = [
     short: '恶意代码',
     data: '恶意代码、后门、投毒',
     desc: '恶意代码、后门与供应链投毒检测',
-    tools: ['huawei-malware'],
+    tools: ['qianxin-code-guard', 'huawei-malware'],
     progress: 'malware',
   },
   {
@@ -207,6 +207,15 @@ export const SCAN_ENGINES = [
     note: '当前唯一可用引擎；并发能力受限，大批量需排队',
   },
   {
+    id: 'qianxin-code-guard',
+    name: '奇安信代码安全卫士',
+    vendor: '奇安信',
+    version: '1.0',
+    nodes: ['malware'],
+    capabilities: ['恶意代码检测', '后门检测', '供应链投毒检测'],
+    note: '奇安信代码安全卫士，恶意代码扫描默认工具',
+  },
+  {
     id: 'contributor',
     name: '贡献者画像采集',
     vendor: '自建',
@@ -250,6 +259,7 @@ const DEFAULT_ENGINE_BY_KEY = {
   vuln: 'liantu',
   sbom: 'liantu',
   license: 'liantu',
+  malware: 'qianxin-code-guard',
 }
 
 export const DEFAULT_SCAN_CONFIG = SCAN_NODES.reduce((acc, node) => {

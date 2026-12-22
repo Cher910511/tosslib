@@ -453,7 +453,7 @@ function returnForReview() {
   transition: border-color 0.15s, color 0.15s;
   font-family: inherit;
 }
-.detail-back:hover { border-color: #da203e; color: #da203e; }
+.detail-back:hover { border-color: #075bd8; color: #075bd8; }
 .detail-title {
   margin: 0;
   font-size: 20px;
@@ -504,7 +504,7 @@ function returnForReview() {
   flex-shrink: 0;
   transition: all 0.15s;
 }
-.detail-step.is-active .detail-step-num { background: #da203e; color: #fff; }
+.detail-step.is-active .detail-step-num { background: #075bd8; color: #fff; }
 .detail-step.is-done .detail-step-num { background: #16a34a; color: #fff; }
 .detail-step-line {
   width: 2px;
@@ -614,7 +614,7 @@ function returnForReview() {
   cursor: pointer;
   transition: border-color 0.15s;
 }
-.detail-assess-card:hover { border-color: #da203e; }
+.detail-assess-card:hover { border-color: #075bd8; }
 .detail-assess-hd {
   display: flex;
   align-items: center;
@@ -755,13 +755,13 @@ function returnForReview() {
   white-space: nowrap;
   font-family: inherit;
 }
-.gov-btn:hover { border-color: #da203e; color: #da203e; }
+.gov-btn:hover { border-color: #075bd8; color: #075bd8; }
 .gov-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
-.gov-btn--primary:hover { background: #b81830; border-color: #b81830; color: #fff; }
+.gov-btn--primary:hover { background: #064fba; border-color: #064fba; color: #fff; }
 .gov-btn--danger {
   background: #fff;
   color: #dc2626;
@@ -835,8 +835,8 @@ function returnForReview() {
   box-sizing: border-box;
   font-family: inherit;
 }
-.gov-textarea:focus { border-color: #da203e; }
+.gov-textarea:focus { border-color: #075bd8; }
 
-.detail-link { color: #da203e; cursor: pointer; font-weight: 500; }
+.detail-link { color: #075bd8; cursor: pointer; font-weight: 500; }
 .detail-link:hover { text-decoration: underline; }
 </style>

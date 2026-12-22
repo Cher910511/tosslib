@@ -1,17 +1,29 @@
 <template>
   <div class="admin-shell" :class="{ 'is-embed': isEmbed }">
+    <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="nav-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="nav-code" viewBox="0 0 24 24"><path d="m8 5-7 7 7 7M16 5l7 7-7 7M14 3l-4 18"/></symbol>
+      <symbol id="nav-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+      <symbol id="nav-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 15l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"/></symbol>
+      <symbol id="nav-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="nav-tool" viewBox="0 0 24 24"><path d="M14 6a5 5 0 0 0-6.4 6.4L3 17l4 4 4.6-4.6A5 5 0 0 0 18 10l-3 3-4-4 3-3Z"/></symbol>
+      <symbol id="nav-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 13h8M8 17h8"/></symbol>
+      <symbol id="nav-org" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
+      <symbol id="nav-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m10 10-4-4m8 4 4-4m-8 8-4 4m8-4 4 4"/></symbol>
+      <symbol id="nav-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19 13.5 2 1.5-2 3-2.4-1a8 8 0 0 1-2 1.2L14 21h-4l-.6-2.8a8 8 0 0 1-2-1.2L5 18l-2-3 2-1.5a8 8 0 0 1 0-2L3 10l2-3 2.4 1a8 8 0 0 1 2-1.2L10 4h4l.6 2.8a8 8 0 0 1 2 1.2L19 7l2 3-2 1.5a8 8 0 0 1 0 2Z"/></symbol>
+    </svg>
     <aside class="admin-aside">
       <div class="admin-brand">
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none"><path fill="#DA203E" d="M16 0c8.837 0 16 7.163 16 16s-7.163 16-16 16c-3.567 0-6.86-1.168-9.52-3.14L9 13.643H4.775L2.96 25.273A15.93 15.93 0 0 1 0 16c0-1.381.175-2.722.504-4h11.56l-.476 3h4.05l.477-3h6.465l-.9 9h-6.994l.635-4h-4.05l-.72 4.53A3 3 0 0 0 13.514 25h9.071a3 3 0 0 0 2.943-2.418l.042-.283 1.1-11A3 3 0 0 0 23.685 8H2.142C4.908 3.218 10.078 0 16 0"></path></svg>
+        <svg class="admin-brand-mark" xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none"><path fill="#075bd8" d="M16 0c8.837 0 16 7.163 16 16s-7.163 16-16 16c-3.567 0-6.86-1.168-9.52-3.14L9 13.643H4.775L2.96 25.273A15.93 15.93 0 0 1 0 16c0-1.381.175-2.722.504-4h11.56l-.476 3h4.05l.477-3h6.465l-.9 9h-6.994l.635-4h-4.05l-.72 4.53A3 3 0 0 0 13.514 25h9.071a3 3 0 0 0 2.943-2.418l.042-.283 1.1-11A3 3 0 0 0 23.685 8H2.142C4.908 3.218 10.078 0 16 0"></path></svg>
         <span class="admin-brand-text">可信开源代码库</span>
       </div>
       <nav class="admin-nav">
         <RouterLink class="admin-nav-item" to="/software/home" active-class="is-active">
-          <span class="nav-ico" aria-hidden="true">▦</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-home" /></svg>
           首页
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/library" active-class="is-active">
-          <span class="nav-ico" aria-hidden="true">⟨⟩</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-code" /></svg>
           软件库
         </RouterLink>
         <RouterLink
@@ -19,15 +31,15 @@
           to="/software/components"
           :class="{ 'is-active': route.name === 'component-library' || route.name === 'component-detail' }"
         >
-          <span class="nav-ico" aria-hidden="true">◇</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-box" /></svg>
           组件库
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/assistant" active-class="is-active">
-          <span class="nav-ico" aria-hidden="true">✦</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-spark" /></svg>
           AI 助手
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/signature-verify" active-class="is-active">
-          <span class="nav-ico" aria-hidden="true">◈</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-shield" /></svg>
           签名验证
         </RouterLink>
         <RouterLink
@@ -36,11 +48,11 @@
           active-class="is-active"
           :class="{ 'is-active': String(route.name || '').startsWith('sbom-') }"
         >
-          <span class="nav-ico" aria-hidden="true">▤</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
           工具集
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/detection-report" active-class="is-active">
-          <span class="nav-ico" aria-hidden="true">▧</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
           检测报告
         </RouterLink>
         <!-- 软件管理（带二级菜单） -->
@@ -50,7 +62,7 @@
             :class="{ 'is-open': softwareManageOpen }"
             @click="softwareManageOpen = !softwareManageOpen"
           >
-            <span class="nav-ico" aria-hidden="true">▣</span>
+            <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
             <span class="nav-label">软件管理</span>
             <span class="nav-caret" aria-hidden="true">{{ softwareManageOpen ? '▾' : '▸' }}</span>
           </div>
@@ -72,11 +84,11 @@
           </div>
         </div>
         <RouterLink class="admin-nav-item" to="/software/org" active-class="is-active">
-          <span class="nav-ico" aria-hidden="true">⌘</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-org" /></svg>
           组织管理
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/openapi-tools" active-class="is-active">
-          <span class="nav-ico" aria-hidden="true">◈</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-shield" /></svg>
           Open API
         </RouterLink>
         <!-- 安全情报中心（带二级菜单） -->
@@ -86,7 +98,7 @@
             :class="{ 'is-open': intelOpen }"
             @click="intelOpen = !intelOpen"
           >
-            <span class="nav-ico" aria-hidden="true">◉</span>
+            <svg class="nav-ico" aria-hidden="true"><use href="#nav-network" /></svg>
             <span class="nav-label">安全情报中心</span>
             <span class="nav-caret" aria-hidden="true">{{ intelOpen ? '▾' : '▸' }}</span>
           </div>
@@ -109,11 +121,11 @@
         </div>
         <!-- 软件入库需求反馈（一级菜单） -->
         <RouterLink class="admin-nav-item" to="/software/feedback/inbound-request" active-class="is-active">
-          <span class="nav-ico" aria-hidden="true">▤</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
           <span class="nav-label">软件入库需求反馈</span>
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/standard-build" active-class="is-active">
-          <span class="nav-ico" aria-hidden="true">▣</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
           指标配置
         </RouterLink>
         <!-- 软件治理（一级菜单，库主可用） -->
@@ -123,7 +135,7 @@
           to="/software/admin-flow"
           active-class="is-active"
         >
-          <span class="nav-ico" aria-hidden="true">⚖️</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-shield" /></svg>
           软件治理
         </RouterLink>
         <!-- 软件治理（五步版，历史版本页面） -->
@@ -133,7 +145,7 @@
           to="/software/admin-flow-steps"
           active-class="is-active"
         >
-          <span class="nav-ico" aria-hidden="true">⌗</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
           软件治理（五步版）
         </RouterLink>
         <!-- 软件治理旧版留档：扫描配置只有三类下拉 -->
@@ -143,7 +155,7 @@
           to="/software/admin-flow-steps-legacy"
           active-class="is-active"
         >
-          <span class="nav-ico" aria-hidden="true">⌗</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
           软件治理（三类扫描）
         </RouterLink>
         <!-- 软件治理新需求版：基于三类扫描另开一版，供新需求迭代 -->
@@ -153,7 +165,7 @@
           to="/software/admin-flow-steps-new"
           active-class="is-active"
         >
-          <span class="nav-ico" aria-hidden="true">⌗</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
           软件治理（回退）
         </RouterLink>
         <!-- 软件治理最新版：五步版 12 节点扫描的独立副本 -->
@@ -163,7 +175,7 @@
           to="/software/admin-flow-steps-latest"
           active-class="is-active"
         >
-          <span class="nav-ico" aria-hidden="true">⌗</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
           软件治理（最新版）
         </RouterLink>
         <!-- 软件治理（组件入库）：复制最新版流程，在流程内选择组件入库 -->
@@ -173,7 +185,7 @@
           to="/software/admin-components-flow"
           active-class="is-active"
         >
-          <span class="nav-ico" aria-hidden="true">⬡</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-box" /></svg>
           软件治理（组件入库）
         </RouterLink>
         <!-- 组件治理任务：全局共享的任务中心 -->
@@ -183,7 +195,7 @@
           to="/software/admin-component-tasks"
           active-class="is-active"
         >
-          <span class="nav-ico" aria-hidden="true">☑</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
           组件治理
         </RouterLink>
         <!-- 我的待治理清单（一级菜单，库主可用） -->
@@ -193,7 +205,7 @@
           to="/software/my-governance-tasks"
           active-class="is-active"
         >
-          <span class="nav-ico" aria-hidden="true">🗂</span>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
           我的待治理清单
         </RouterLink>
         <!-- 后台管理（仅平台管理员可见） -->
@@ -203,7 +215,7 @@
             :class="{ 'is-open': versionTrainOpen }"
             @click="versionTrainOpen = !versionTrainOpen"
           >
-            <span class="nav-ico" aria-hidden="true">⚙️</span>
+            <svg class="nav-ico" aria-hidden="true"><use href="#nav-settings" /></svg>
             <span class="nav-label">后台管理</span>
             <span class="nav-caret" aria-hidden="true">{{ versionTrainOpen ? '▾' : '▸' }}</span>
           </div>
@@ -821,11 +833,11 @@ const manualPageUrl = computed(() => {
 
 <style scoped>
 .admin-shell {
-  --admin-primary: #da203e;
-  --admin-primary-soft: rgba(218, 32, 62, 0.08);
-  --admin-bg: #f4f5f7;
+  --admin-primary: #075bd8;
+  --admin-primary-soft: rgba(255, 255, 255, 0.16);
+  --admin-bg: #f4f6f9;
   --admin-card: #ffffff;
-  --admin-text: #1a1a1a;
+  --admin-text: #252a31;
   --admin-muted: #6b7280;
   --admin-border: #e5e7eb;
 
@@ -849,8 +861,8 @@ const manualPageUrl = computed(() => {
 .admin-aside {
   width: 220px;
   flex-shrink: 0;
-  background: var(--admin-card);
-  border-right: 1px solid var(--admin-border);
+  background: linear-gradient(180deg, #2f64cc 0%, #2055bd 100%);
+  border-right: 1px solid rgba(255,255,255,.1);
   display: flex;
   flex-direction: column;
   padding: 20px 0 24px;
@@ -861,7 +873,7 @@ const manualPageUrl = computed(() => {
   align-items: center;
   gap: 10px;
   padding: 0 20px 24px;
-  border-bottom: 1px solid var(--admin-border);
+  border-bottom: 1px solid rgba(255,255,255,.18);
   margin-bottom: 8px;
 }
 
@@ -869,17 +881,18 @@ const manualPageUrl = computed(() => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #da203e, #b81830);
+  background: linear-gradient(135deg, #075bd8, #064fba);
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(218, 32, 62, 0.35);
+  box-shadow: 0 2px 8px rgba(7, 91, 216, 0.35);
 }
 
 .admin-brand-text {
   font-size: 15px;
   font-weight: 600;
-  color: var(--admin-text);
+  color: #fff;
   line-height: 1.3;
 }
+.admin-brand-mark { flex: 0 0 32px; padding: 4px; border-radius: 8px; background: #fff; }
 
 .admin-nav {
   display: flex;
@@ -889,13 +902,19 @@ const manualPageUrl = computed(() => {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.38) rgba(255,255,255,.08);
 }
+.admin-nav::-webkit-scrollbar { width: 6px; }
+.admin-nav::-webkit-scrollbar-track { background: rgba(255,255,255,.08); border-radius: 999px; }
+.admin-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.38); border-radius: 999px; border: 1px solid rgba(30,78,170,.35); }
+.admin-nav::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.58); }
 
 .admin-aside-footer {
   flex-shrink: 0;
   margin-top: auto;
   padding: 14px 16px 16px;
-  border-top: 1px solid var(--admin-border);
+  border-top: 1px solid rgba(255,255,255,.18);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -907,13 +926,13 @@ const manualPageUrl = computed(() => {
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #6b7280;
+  color: rgba(255,255,255,.78);
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
 .admin-footer-manual:hover {
-  color: var(--admin-primary);
+  color: #fff;
 }
 
 .admin-footer-manual-ico {
@@ -929,7 +948,7 @@ const manualPageUrl = computed(() => {
 }
 
 .admin-footer-icp a {
-  color: #9ca3af;
+  color: rgba(255,255,255,.62);
   text-decoration: none;
 }
 
@@ -945,18 +964,19 @@ const manualPageUrl = computed(() => {
   padding: 11px 14px;
   border-radius: 8px;
   font-size: 14px;
-  color: #374151;
+  color: rgba(255,255,255,.82);
   text-decoration: none;
   transition:
     background 0.15s,
     color 0.15s;
 }
 .admin-nav-item:hover:not(.is-disabled) {
-  background: #f3f4f6;
+  background: rgba(255,255,255,.1);
+  color: #fff;
 }
 .admin-nav-item.is-active {
-  background: var(--admin-primary-soft);
-  color: var(--admin-primary);
+  background: rgba(255,255,255,.17);
+  color: #fff;
   font-weight: 600;
 }
 .admin-nav-item.is-disabled {
@@ -971,12 +991,8 @@ const manualPageUrl = computed(() => {
   color: var(--admin-primary);
 }
 
-.nav-ico {
-  width: 20px;
-  text-align: center;
-  font-size: 13px;
-  opacity: 0.85;
-}
+.icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.nav-ico { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 
 /* 分组一级标题作为可点击链接（如「需求反馈」） */
 .admin-nav-group-link {
@@ -994,7 +1010,7 @@ const manualPageUrl = computed(() => {
 }
 
 .admin-nav-group-link.is-active {
-  color: var(--admin-primary);
+  color: #fff;
   font-weight: 600;
 }
 
@@ -1005,7 +1021,7 @@ const manualPageUrl = computed(() => {
   user-select: none;
   padding: 2px 4px;
   font-size: 12px;
-  color: #9ca3af;
+  color: rgba(255,255,255,.7);
 }
 
 /* 嵌入模式：被 iframe 引用时隐藏侧边栏与顶栏，只显示内容区 */
@@ -1024,14 +1040,14 @@ const manualPageUrl = computed(() => {
 }
 
 .admin-header {
-  height: 60px;
+  height: 72px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 24px;
   padding: 0 24px;
-  background: var(--admin-card);
-  border-bottom: 1px solid var(--admin-border);
+  background: linear-gradient(105deg, #d8eaff 0%, #eff7ff 52%, #d8eaff 100%);
+  border-bottom: 1px solid #d5e6f8;
 }
 
 .admin-breadcrumb {
@@ -1098,7 +1114,7 @@ const manualPageUrl = computed(() => {
 }
 .admin-dash-pill:hover {
   background: #fee2e2;
-  color: #da203e;
+  color: #075bd8;
 }
 
 .admin-help-btn {
@@ -1118,8 +1134,8 @@ const manualPageUrl = computed(() => {
 }
 
 .admin-help-btn:hover {
-  background: rgba(218, 32, 62, 0.08);
-  color: #da203e;
+  background: rgba(7, 91, 216, 0.08);
+  color: #075bd8;
 }
 
 
@@ -1313,7 +1329,7 @@ const manualPageUrl = computed(() => {
 }
 .admin-bell:hover {
   background: #f3f4f6;
-  color: #da203e;
+  color: #075bd8;
 }
 .admin-bell-badge {
   position: absolute;
@@ -1323,7 +1339,7 @@ const manualPageUrl = computed(() => {
   height: 16px;
   padding: 0 4px;
   border-radius: 99px;
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
   font-size: 10px;
   font-weight: 700;
@@ -1361,7 +1377,7 @@ const manualPageUrl = computed(() => {
   background: none;
   padding: 0;
   font-size: 12px;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
 }
 .admin-message-readall:hover {
@@ -1391,7 +1407,7 @@ const manualPageUrl = computed(() => {
   background: #e5e7eb;
 }
 .admin-message-item.is-unread .admin-message-dot {
-  background: #da203e;
+  background: #075bd8;
 }
 .admin-message-item.is-unread .admin-message-text {
   font-weight: 600;
@@ -1439,7 +1455,7 @@ const manualPageUrl = computed(() => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #e8b4bc, #da203e);
+  background: linear-gradient(135deg, #e8b4bc, #075bd8);
   color: #fff;
   display: flex;
   align-items: center;
@@ -1524,7 +1540,7 @@ const manualPageUrl = computed(() => {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #e8b4bc, #da203e);
+  background: linear-gradient(135deg, #e8b4bc, #075bd8);
   color: #fff;
   display: flex;
   align-items: center;
@@ -1550,7 +1566,7 @@ const manualPageUrl = computed(() => {
 .admin-content {
   flex: 1;
   min-height: 0;
-  padding: 24px;
+  padding: 20px 24px 28px;
   overflow: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;

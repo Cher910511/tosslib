@@ -399,13 +399,13 @@ onMounted(() => {
   font-family: inherit;
 }
 .btn-primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .btn-primary:hover {
-  background: #b81830;
-  border-color: #b81830;
+  background: #064fba;
+  border-color: #064fba;
 }
 .btn-primary:disabled {
   opacity: 0.5;
@@ -413,11 +413,11 @@ onMounted(() => {
 }
 .btn-outline {
   background: transparent;
-  color: #da203e;
-  border-color: #da203e;
+  color: #075bd8;
+  border-color: #075bd8;
 }
 .btn-outline:hover {
-  background: #fef2f3;
+  background: #edf4ff;
 }
 .btn-ghost {
   background: transparent;
@@ -612,8 +612,8 @@ onMounted(() => {
 }
 .form-input:focus {
   outline: none;
-  border-color: #da203e;
-  box-shadow: 0 0 0 3px rgba(218, 32, 62, 0.1);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 3px rgba(7, 91, 216, 0.1);
 }
 .form-hint {
   margin: 6px 0 0;

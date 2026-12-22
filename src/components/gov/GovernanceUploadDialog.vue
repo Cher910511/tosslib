@@ -525,17 +525,17 @@ async function confirmImport() {
   white-space: nowrap;
   font-family: inherit;
 }
-.gov-btn:hover { border-color: #da203e; color: #da203e; }
+.gov-btn:hover { border-color: #075bd8; color: #075bd8; }
 .gov-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .gov-btn:disabled:hover { border-color: #e5e7eb; color: #374151; }
 .gov-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
-.gov-btn--primary:hover { background: #b81830; border-color: #b81830; color: #fff; }
-.gov-btn--primary:disabled { background: #da203e; border-color: #da203e; color: #fff; opacity: 0.4; cursor: not-allowed; }
-.gov-btn--primary:disabled:hover { background: #da203e; border-color: #da203e; color: #fff; }
+.gov-btn--primary:hover { background: #064fba; border-color: #064fba; color: #fff; }
+.gov-btn--primary:disabled { background: #075bd8; border-color: #075bd8; color: #fff; opacity: 0.4; cursor: not-allowed; }
+.gov-btn--primary:disabled:hover { background: #075bd8; border-color: #075bd8; color: #fff; }
 
 .visually-hidden {
   position: absolute;

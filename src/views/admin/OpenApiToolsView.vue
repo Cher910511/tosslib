@@ -1,5 +1,15 @@
 <template>
   <div class="api-landing">
+    <svg class="api-icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="api-sca" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="4"/></symbol>
+      <symbol id="api-vuln" viewBox="0 0 24 24"><path d="M12 3 21 20H3L12 3Z"/><path d="M12 9v5m0 3h.01"/></symbol>
+      <symbol id="api-sbom" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M4 7v14h11M10 12h6m-6 4h6"/></symbol>
+      <symbol id="api-ai" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></symbol>
+      <symbol id="api-license" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="api-malware" viewBox="0 0 24 24"><path d="M8 8V5m8 3V5M5 12H2m20 0h-3M6 17H3m18 0h-3M9 21v-4m6 4v-4"/><rect x="6" y="8" width="12" height="10" rx="4"/><path d="M9 12h.01m6 0h.01"/></symbol>
+      <symbol id="api-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="api-report" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 13h8m-8 4h8"/></symbol>
+    </svg>
     <!-- ========== 顶部横幅 ========== -->
     <div class="api-banner">
       <div class="banner-bg" aria-hidden="true">
@@ -12,30 +22,30 @@
       <div class="banner-illus" aria-hidden="true">
         <svg viewBox="15 20 355 145" fill="none" xmlns="http://www.w3.org/2000/svg" class="illus-svg">
           <g class="server-group">
-            <rect x="24" y="50" width="52" height="72" rx="6" fill="#da203e" fill-opacity="0.04" stroke="#da203e" stroke-width="1.5" stroke-opacity="0.2"/>
-            <rect x="24" y="50" width="52" height="4" rx="2" fill="#da203e" fill-opacity="0.3"/>
-            <rect x="32" y="62" width="36" height="4" rx="2" fill="#da203e" fill-opacity="0.1"/>
-            <rect x="32" y="71" width="36" height="4" rx="2" fill="#da203e" fill-opacity="0.08"/>
-            <rect x="32" y="80" width="24" height="4" rx="2" fill="#da203e" fill-opacity="0.06"/>
-            <rect x="40" y="94" width="8" height="8" rx="2" fill="#da203e" fill-opacity="0.6"/>
+            <rect x="24" y="50" width="52" height="72" rx="6" fill="#075bd8" fill-opacity="0.04" stroke="#075bd8" stroke-width="1.5" stroke-opacity="0.2"/>
+            <rect x="24" y="50" width="52" height="4" rx="2" fill="#075bd8" fill-opacity="0.3"/>
+            <rect x="32" y="62" width="36" height="4" rx="2" fill="#075bd8" fill-opacity="0.1"/>
+            <rect x="32" y="71" width="36" height="4" rx="2" fill="#075bd8" fill-opacity="0.08"/>
+            <rect x="32" y="80" width="24" height="4" rx="2" fill="#075bd8" fill-opacity="0.06"/>
+            <rect x="40" y="94" width="8" height="8" rx="2" fill="#075bd8" fill-opacity="0.6"/>
             <rect x="52" y="94" width="8" height="8" rx="2" fill="#22c55e" fill-opacity="0.6"/>
           </g>
           <g class="line-group">
-            <path d="M76 86h20" stroke="#da203e" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.3"/>
-            <circle cx="100" cy="86" r="4" fill="#da203e" fill-opacity="0.5">
+            <path d="M76 86h20" stroke="#075bd8" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.3"/>
+            <circle cx="100" cy="86" r="4" fill="#075bd8" fill-opacity="0.5">
               <animate attributeName="opacity" values="0.2;0.6;0.2" dur="2s" repeatCount="indefinite"/>
             </circle>
           </g>
           <g class="server-main">
-            <rect x="108" y="30" width="80" height="120" rx="10" fill="#da203e" fill-opacity="0.04" stroke="#da203e" stroke-width="2" stroke-opacity="0.3"/>
-            <rect x="108" y="30" width="80" height="6" rx="3" fill="#da203e" fill-opacity="0.35"/>
-            <rect x="120" y="46" width="56" height="50" rx="6" fill="#da203e" fill-opacity="0.04"/>
-            <rect x="120" y="106" width="56" height="4" rx="2" fill="#da203e" fill-opacity="0.08"/>
-            <rect x="120" y="115" width="44" height="4" rx="2" fill="#da203e" fill-opacity="0.06"/>
-            <rect x="120" y="124" width="50" height="4" rx="2" fill="#da203e" fill-opacity="0.05"/>
-            <rect x="120" y="133" width="38" height="4" rx="2" fill="#da203e" fill-opacity="0.04"/>
-            <circle cx="148" cy="71" r="14" fill="#da203e" fill-opacity="0.1"/>
-            <path d="M143 71h10M148 66v10" stroke="#da203e" stroke-width="2" stroke-opacity="0.5"/>
+            <rect x="108" y="30" width="80" height="120" rx="10" fill="#075bd8" fill-opacity="0.04" stroke="#075bd8" stroke-width="2" stroke-opacity="0.3"/>
+            <rect x="108" y="30" width="80" height="6" rx="3" fill="#075bd8" fill-opacity="0.35"/>
+            <rect x="120" y="46" width="56" height="50" rx="6" fill="#075bd8" fill-opacity="0.04"/>
+            <rect x="120" y="106" width="56" height="4" rx="2" fill="#075bd8" fill-opacity="0.08"/>
+            <rect x="120" y="115" width="44" height="4" rx="2" fill="#075bd8" fill-opacity="0.06"/>
+            <rect x="120" y="124" width="50" height="4" rx="2" fill="#075bd8" fill-opacity="0.05"/>
+            <rect x="120" y="133" width="38" height="4" rx="2" fill="#075bd8" fill-opacity="0.04"/>
+            <circle cx="148" cy="71" r="14" fill="#075bd8" fill-opacity="0.1"/>
+            <path d="M143 71h10M148 66v10" stroke="#075bd8" stroke-width="2" stroke-opacity="0.5"/>
             <circle cx="130" cy="97" r="3" fill="#22c55e" fill-opacity="0.6">
               <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite"/>
             </circle>
@@ -47,41 +57,41 @@
             </circle>
           </g>
           <g class="line-group-2">
-            <path d="M188 90h18" stroke="#da203e" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.3"/>
-            <circle cx="210" cy="90" r="3" fill="#da203e" fill-opacity="0.4">
+            <path d="M188 90h18" stroke="#075bd8" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.3"/>
+            <circle cx="210" cy="90" r="3" fill="#075bd8" fill-opacity="0.4">
               <animate attributeName="opacity" values="0.1;0.5;0.1" dur="2.5s" repeatCount="indefinite"/>
             </circle>
-            <path d="M213 87l6 3-6 3" stroke="#da203e" stroke-width="1.5" stroke-opacity="0.35"/>
+            <path d="M213 87l6 3-6 3" stroke="#075bd8" stroke-width="1.5" stroke-opacity="0.35"/>
           </g>
           <g class="server-right">
-            <rect x="224" y="60" width="42" height="52" rx="5" fill="#da203e" fill-opacity="0.04" stroke="#da203e" stroke-width="1.5" stroke-opacity="0.15"/>
-            <rect x="232" y="70" width="26" height="4" rx="2" fill="#da203e" fill-opacity="0.1"/>
-            <rect x="232" y="79" width="26" height="4" rx="2" fill="#da203e" fill-opacity="0.08"/>
-            <rect x="232" y="88" width="16" height="4" rx="2" fill="#da203e" fill-opacity="0.06"/>
+            <rect x="224" y="60" width="42" height="52" rx="5" fill="#075bd8" fill-opacity="0.04" stroke="#075bd8" stroke-width="1.5" stroke-opacity="0.15"/>
+            <rect x="232" y="70" width="26" height="4" rx="2" fill="#075bd8" fill-opacity="0.1"/>
+            <rect x="232" y="79" width="26" height="4" rx="2" fill="#075bd8" fill-opacity="0.08"/>
+            <rect x="232" y="88" width="16" height="4" rx="2" fill="#075bd8" fill-opacity="0.06"/>
           </g>
           <g class="bus-group">
-            <path d="M50 132h220" stroke="#da203e" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.12"/>
-            <path d="M50 142h220" stroke="#da203e" stroke-width="1" stroke-dasharray="5 4" stroke-opacity="0.08"/>
-            <path d="M50 152h220" stroke="#da203e" stroke-width="1" stroke-dasharray="2 6" stroke-opacity="0.06"/>
+            <path d="M50 132h220" stroke="#075bd8" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.12"/>
+            <path d="M50 142h220" stroke="#075bd8" stroke-width="1" stroke-dasharray="5 4" stroke-opacity="0.08"/>
+            <path d="M50 152h220" stroke="#075bd8" stroke-width="1" stroke-dasharray="2 6" stroke-opacity="0.06"/>
           </g>
-          <circle r="3" fill="#da203e" opacity="0.5">
+          <circle r="3" fill="#075bd8" opacity="0.5">
             <animateMotion dur="3s" repeatCount="indefinite" path="M50,137 L270,137"/>
           </circle>
-          <circle r="2" fill="#da203e" opacity="0.35">
+          <circle r="2" fill="#075bd8" opacity="0.35">
             <animateMotion dur="4s" repeatCount="indefinite" path="M50,147 L270,147"/>
           </circle>
           <g class="deco-dots">
-            <circle cx="290" cy="45" r="3" fill="#da203e" fill-opacity="0.12"><animate attributeName="r" values="3;5;3" dur="3s" repeatCount="indefinite"/></circle>
-            <circle cx="310" cy="55" r="2" fill="#da203e" fill-opacity="0.08"><animate attributeName="r" values="2;4;2" dur="2.5s" repeatCount="indefinite"/></circle>
-            <circle cx="280" cy="70" r="2.5" fill="#da203e" fill-opacity="0.1"><animate attributeName="r" values="2.5;4.5;2.5" dur="3.5s" repeatCount="indefinite"/></circle>
-            <circle cx="300" cy="80" r="2" fill="#da203e" fill-opacity="0.06"><animate attributeName="r" values="2;3.5;2" dur="2s" repeatCount="indefinite"/></circle>
+            <circle cx="290" cy="45" r="3" fill="#075bd8" fill-opacity="0.12"><animate attributeName="r" values="3;5;3" dur="3s" repeatCount="indefinite"/></circle>
+            <circle cx="310" cy="55" r="2" fill="#075bd8" fill-opacity="0.08"><animate attributeName="r" values="2;4;2" dur="2.5s" repeatCount="indefinite"/></circle>
+            <circle cx="280" cy="70" r="2.5" fill="#075bd8" fill-opacity="0.1"><animate attributeName="r" values="2.5;4.5;2.5" dur="3.5s" repeatCount="indefinite"/></circle>
+            <circle cx="300" cy="80" r="2" fill="#075bd8" fill-opacity="0.06"><animate attributeName="r" values="2;3.5;2" dur="2s" repeatCount="indefinite"/></circle>
           </g>
           <g class="mini-icons">
-            <text x="295" y="110" font-size="14" fill="#da203e" opacity="0.15">🔒</text>
-            <text x="310" y="125" font-size="12" fill="#da203e" opacity="0.1">📊</text>
-            <text x="325" y="110" font-size="10" fill="#da203e" opacity="0.12">⚡</text>
-            <text x="340" y="130" font-size="13" fill="#da203e" opacity="0.08">🔌</text>
-            <text x="355" y="105" font-size="11" fill="#da203e" opacity="0.1">📋</text>
+            <use href="#api-license" x="288" y="100" width="16" height="16" color="#075bd8" opacity="0.18" />
+            <use href="#api-report" x="307" y="114" width="14" height="14" color="#075bd8" opacity="0.15" />
+            <use href="#api-ai" x="324" y="100" width="12" height="12" color="#075bd8" opacity="0.16" />
+            <use href="#api-sca" x="340" y="116" width="14" height="14" color="#075bd8" opacity="0.12" />
+            <use href="#api-sbom" x="358" y="98" width="14" height="14" color="#075bd8" opacity="0.13" />
           </g>
         </svg>
       </div>
@@ -123,7 +133,7 @@
               <span class="card-overlay-btn">查看文档 →</span>
             </div>
 
-            <div class="card-icon">{{ t.icon }}</div>
+            <div class="card-icon"><svg aria-hidden="true"><use :href="`#api-${t.icon}`" /></svg></div>
             <div class="card-top-row">
               <h3 class="card-name">{{ t.name }}</h3>
               <span class="card-tier" :class="'ct-' + t.tierType">{{ t.tier }}</span>
@@ -180,14 +190,14 @@ function goDoc(id) {
 }
 
 const tools = [
-  { id: 'sca', icon: '🔌', name: 'SCA 扫描 API', tier: '免费', tierType: 'free', desc: '提供软件组成分析扫描接口，支持上传软件包自动识别组件清单、许可证信息及依赖关系。', features: ['自动识别组件清单', '多语言支持', '依赖树分析'], tags: ['7×24 技术支持', 'SLA 99.9%'] },
-  { id: 'vuln', icon: '🔒', name: '漏洞预警 API', tier: '热门', tierType: 'hot', desc: '基于 CVE/NVD 数据库实时检测软件漏洞，支持 CVSS 评分、影响范围分析及修复建议。', features: ['实时 CVE 匹配', 'CVSS 评分', '修复建议'], tags: ['实时更新', '专业维护'] },
-  { id: 'sbom', icon: '📋', name: 'SBOM 生成 API', tier: '免费', tierType: 'free', desc: '根据软件物料清单标准（SPDX/CycloneDX）自动生成 SBOM 文件，支持多种格式导出。', features: ['SPDX 标准', 'CycloneDX', '多格式导出'], tags: ['标准合规', '一键生成'] },
-  { id: 'ai', icon: '💬', name: 'AI 智能选型助手 API', tier: '内测', tierType: 'beta', desc: '集成大语言模型能力，提供代码审查、安全缺陷修复建议及自动化注释生成。', features: ['代码审查', '缺陷修复', '注释生成'], tags: ['大模型驱动', '智能提效'] },
-  { id: 'license', icon: '⚖️', name: '开源合规 API', tier: '免费', tierType: 'free', desc: '提供开源许可证法律文本解析、合规条款匹配及风险等级评估服务。', features: ['条款解析', '风险评级', '合规报告'], tags: ['法律级保障', '专家支持'] },
-  { id: 'malware', icon: '🤖', name: '恶意代码检测 API', tier: '热门', tierType: 'hot', desc: '基于静态分析与行为沙箱技术，检测软件包中潜在的恶意代码和后门程序。', features: ['静态分析', '沙箱检测', '风险标记'], tags: ['深度检测', '零误报优化'] },
-  { id: 'search', icon: '🔍', name: '组件搜索 API', tier: '免费', tierType: 'free', desc: '提供高性能开源组件索引服务，支持按名称、版本、语言等多维度检索。', features: ['多维检索', '版本追踪', '依赖查询'], tags: ['海量索引', '毫秒响应'] },
-  { id: 'report', icon: '📄', name: '报告生成 API', tier: '免费', tierType: 'free', desc: '自动生成 PDF/HTML 格式的安全检测报告，支持自定义模板和批量导出。', features: ['PDF 导出', 'HTML 导出', '自定义模板'], tags: ['多格式支持', '模板定制'] },
+  { id: 'sca', icon: 'sca', name: 'SCA 扫描 API', tier: '免费', tierType: 'free', desc: '提供软件组成分析扫描接口，支持上传软件包自动识别组件清单、许可证信息及依赖关系。', features: ['自动识别组件清单', '多语言支持', '依赖树分析'], tags: ['7×24 技术支持', 'SLA 99.9%'] },
+  { id: 'vuln', icon: 'vuln', name: '漏洞预警 API', tier: '热门', tierType: 'hot', desc: '基于 CVE/NVD 数据库实时检测软件漏洞，支持 CVSS 评分、影响范围分析及修复建议。', features: ['实时 CVE 匹配', 'CVSS 评分', '修复建议'], tags: ['实时更新', '专业维护'] },
+  { id: 'sbom', icon: 'sbom', name: 'SBOM 生成 API', tier: '免费', tierType: 'free', desc: '根据软件物料清单标准（SPDX/CycloneDX）自动生成 SBOM 文件，支持多种格式导出。', features: ['SPDX 标准', 'CycloneDX', '多格式导出'], tags: ['标准合规', '一键生成'] },
+  { id: 'ai', icon: 'ai', name: 'AI 智能选型助手 API', tier: '内测', tierType: 'beta', desc: '集成大语言模型能力，提供代码审查、安全缺陷修复建议及自动化注释生成。', features: ['代码审查', '缺陷修复', '注释生成'], tags: ['大模型驱动', '智能提效'] },
+  { id: 'license', icon: 'license', name: '开源合规 API', tier: '免费', tierType: 'free', desc: '提供开源许可证法律文本解析、合规条款匹配及风险等级评估服务。', features: ['条款解析', '风险评级', '合规报告'], tags: ['法律级保障', '专家支持'] },
+  { id: 'malware', icon: 'malware', name: '恶意代码检测 API', tier: '热门', tierType: 'hot', desc: '基于静态分析与行为沙箱技术，检测软件包中潜在的恶意代码和后门程序。', features: ['静态分析', '沙箱检测', '风险标记'], tags: ['深度检测', '零误报优化'] },
+  { id: 'search', icon: 'search', name: '组件搜索 API', tier: '免费', tierType: 'free', desc: '提供高性能开源组件索引服务，支持按名称、版本、语言等多维度检索。', features: ['多维检索', '版本追踪', '依赖查询'], tags: ['海量索引', '毫秒响应'] },
+  { id: 'report', icon: 'report', name: '报告生成 API', tier: '免费', tierType: 'free', desc: '自动生成 PDF/HTML 格式的安全检测报告，支持自定义模板和批量导出。', features: ['PDF 导出', 'HTML 导出', '自定义模板'], tags: ['多格式支持', '模板定制'] },
 ]
 
 const footerFeatures = [
@@ -203,13 +213,13 @@ const footerFeatures = [
    全局
    ============================================================ */
 .api-landing {
-  --brand: #da203e;
-  --brand-soft: rgba(218, 32, 62, 0.06);
-  --brand-mid: rgba(218, 32, 62, 0.12);
+  --brand: #075bd8;
+  --brand-soft: rgba(7, 91, 216, 0.06);
+  --brand-mid: rgba(7, 91, 216, 0.12);
 
   margin: -24px;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background: linear-gradient(180deg, #fce8eb 0%, #fef2f3 15%, #f9f9f9 30%, #f4f3f0 60%, #efeeea 100%);
+  background: linear-gradient(180deg, #e8f2ff 0%, #f2f7fd 24%, #f4f6f9 60%, #f4f6f9 100%);
   min-height: calc(100vh + 48px);
 }
 
@@ -293,7 +303,7 @@ const footerFeatures = [
   font-weight: 500;
   color: var(--brand);
   background: var(--brand-soft);
-  border: 1px solid rgba(218, 32, 62, 0.15);
+  border: 1px solid rgba(7, 91, 216, 0.15);
   margin-bottom: 14px;
 }
 .badge-dot {
@@ -362,14 +372,14 @@ const footerFeatures = [
 .halo--lt {
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(218, 32, 62, 0.06), transparent 70%);
+  background: radial-gradient(circle, rgba(7, 91, 216, 0.06), transparent 70%);
   top: -200px;
   left: -150px;
 }
 .halo--rb {
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, rgba(218, 32, 62, 0.04), transparent 70%);
+  background: radial-gradient(circle, rgba(7, 91, 216, 0.04), transparent 70%);
   bottom: -150px;
   right: -100px;
 }
@@ -401,14 +411,14 @@ const footerFeatures = [
   font-size: 2.5rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #da203e;
+  color: #075bd8;
   margin: 0 0 12px;
   line-height: 1.15;
 }
 .section-divider {
   width: 60px;
   height: 2px;
-  background: #da203e;
+  background: #075bd8;
   margin: 0 auto 16px;
   opacity: 0.5;
 }
@@ -449,7 +459,7 @@ const footerFeatures = [
 .api-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 32px rgba(0,0,0,0.08);
-  border-color: rgba(218, 32, 62, 0.18);
+  border-color: rgba(7, 91, 216, 0.18);
 }
 .api-card:active {
   transform: translateY(-2px) scale(0.985);
@@ -457,7 +467,7 @@ const footerFeatures = [
 }
 .api-card.clicking {
   transform: scale(0.96);
-  box-shadow: 0 2px 10px rgba(218, 32, 62, 0.12);
+  box-shadow: 0 2px 10px rgba(7, 91, 216, 0.12);
   border-color: var(--brand);
 }
 
@@ -466,7 +476,7 @@ const footerFeatures = [
   position: absolute;
   inset: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(218, 32, 62, 0.92), rgba(192, 30, 54, 0.88));
+  background: linear-gradient(135deg, rgba(7, 91, 216, 0.92), rgba(192, 30, 54, 0.88));
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -485,7 +495,7 @@ const footerFeatures = [
   padding: 10px 32px;
   border-radius: 999px;
   background: #fff;
-  color: #da203e;
+  color: #075bd8;
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -499,7 +509,7 @@ const footerFeatures = [
 }
 .card-overlay-btn:hover {
   box-shadow: 0 6px 24px rgba(0,0,0,0.2);
-  background: #fef2f3;
+  background: #edf4ff;
 }
 
 /* 图标 */
@@ -508,6 +518,8 @@ const footerFeatures = [
   line-height: 1;
   margin-bottom: 1.2rem;
 }
+.api-icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.card-icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 标题行 — 名称 + 等级标签 */
 .card-top-row {
@@ -557,12 +569,12 @@ const footerFeatures = [
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: #da203e;
+  background: #075bd8;
   opacity: 0.2;
 }
 .ct-free {
-  background: #fef2f3;
-  color: #da203e;
+  background: #edf4ff;
+  color: #075bd8;
 }
 .ct-hot {
   background: #fff3e0;
@@ -613,7 +625,7 @@ const footerFeatures = [
    ============================================================ */
 .api-footer {
   padding: 32px 48px 36px;
-  border-top: 2px solid rgba(218, 32, 62, 0.08);
+  border-top: 2px solid rgba(7, 91, 216, 0.08);
 }
 .footer-inner {
   max-width: 1200px;

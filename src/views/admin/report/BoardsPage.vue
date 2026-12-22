@@ -78,9 +78,9 @@ const tabs = [
   color: #374151;
 }
 .boards-tab.is-active {
-  color: #da203e;
+  color: #075bd8;
   font-weight: 600;
-  border-bottom-color: #da203e;
+  border-bottom-color: #075bd8;
 }
 .boards-tab-ico {
   display: inline-flex;

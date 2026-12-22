@@ -18,7 +18,7 @@
                 fill="none"
               >
                 <path
-                  fill="#DA203E"
+                  fill="#075bd8"
                   d="M16 0c8.837 0 16 7.163 16 16s-7.163 16-16 16c-3.567 0-6.86-1.168-9.52-3.14L9 13.643H4.775L2.96 25.273A15.93 15.93 0 0 1 0 16c0-1.381.175-2.722.504-4h11.56l-.476 3h4.05l.477-3h6.465l-.9 9h-6.994l.635-4h-4.05l-.72 4.53A3 3 0 0 0 13.514 25h9.071a3 3 0 0 0 2.943-2.418l.042-.283 1.1-11A3 3 0 0 0 23.685 8H2.142C4.908 3.218 10.078 0 16 0"
                 />
               </svg>
@@ -269,9 +269,9 @@ watch(
 
 <style scoped>
 .manual-page {
-  --manual-primary: #da203e;
-  --manual-primary-soft: rgba(218, 32, 62, 0.1);
-  --manual-primary-ring: rgba(218, 32, 62, 0.22);
+  --manual-primary: #075bd8;
+  --manual-primary-soft: rgba(7, 91, 216, 0.1);
+  --manual-primary-ring: rgba(7, 91, 216, 0.22);
   --manual-aside-w: 300px;
   --manual-border: #e8eaed;
 
@@ -449,13 +449,13 @@ watch(
 }
 
 .toc-l1-btn.is-active {
-  background: rgba(218, 32, 62, 0.08);
+  background: rgba(7, 91, 216, 0.08);
   color: var(--manual-primary);
   font-weight: 600;
 }
 
 .toc-l2-btn.is-active {
-  background: rgba(218, 32, 62, 0.08);
+  background: rgba(7, 91, 216, 0.08);
   color: var(--manual-primary);
   font-weight: 500;
 }
@@ -488,7 +488,7 @@ watch(
 }
 
 .toc-l3-btn.is-active {
-  background: rgba(218, 32, 62, 0.08);
+  background: rgba(7, 91, 216, 0.08);
   color: var(--manual-primary);
   font-weight: 500;
 }

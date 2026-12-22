@@ -269,7 +269,7 @@ function scrollTo(id) {
 .toolset-page { margin: -24px; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #fafafa; min-height: calc(100vh + 48px); color: #1a1a1a; -webkit-font-smoothing: antialiased; }
 
 /* Hero */
-.ts-hero { position: relative; padding: 60px 64px 48px; background: linear-gradient(160deg, #da203e 0%, #b0152e 100%); overflow: hidden; }
+.ts-hero { position: relative; padding: 60px 64px 48px; background: linear-gradient(160deg, #075bd8 0%, #b0152e 100%); overflow: hidden; }
 .ts-hero-bg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 700px 400px at 75% 20%, rgba(255,255,255,0.08) 0%, transparent 60%), radial-gradient(ellipse 400px 250px at 25% 80%, rgba(255,255,255,0.05) 0%, transparent 50%); }
 .ts-hero-body { position: relative; z-index: 1; }
 .ts-title { font-size: 38px; font-weight: 800; margin: 0 0 14px; color: #fff; letter-spacing: -.02em; line-height: 1.15; }
@@ -292,25 +292,25 @@ function scrollTo(id) {
 .ts-section--white { background: #fff; }
 .ts-inner { max-width: 1080px; margin: 0 auto; padding: 0 64px; }
 .ts-sec-header { margin-bottom: 28px; }
-.ts-sec-index { font-size: 12px; font-weight: 700; color: #da203e; letter-spacing: .12em; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.ts-sec-index { font-size: 12px; font-weight: 700; color: #075bd8; letter-spacing: .12em; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
 .ts-section-title { font-size: 22px; font-weight: 700; color: #0f0f0f; margin: 0 0 8px; letter-spacing: -.01em; }
 .ts-section-desc { font-size: 14px; line-height: 1.7; color: #888; margin: 0; max-width: 640px; font-weight: 400; }
-.ts-section-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; color: #da203e; background: rgba(218,32,62,0.06); margin-bottom: 10px; letter-spacing: .04em; }
+.ts-section-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; color: #075bd8; background: rgba(7, 91, 216,0.06); margin-bottom: 10px; letter-spacing: .04em; }
 .ts-tag { padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 500; color: #888; background: #f0f0f0; letter-spacing: .03em; }
 .ts-tag--sm { font-size: 10px; padding: 2px 8px; }
 
 /* 工具下载大卡片 */
 .ts-dl-list { display: flex; flex-direction: column; gap: 14px; }
 .ts-dl-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; padding: 24px 28px; background: #fff; border: 1px solid #eee; border-radius: 10px; transition: border-color .2s, box-shadow .2s; }
-.ts-dl-card:hover { border-color: rgba(218,32,62,0.3); box-shadow: 0 4px 18px rgba(0,0,0,0.05); }
+.ts-dl-card:hover { border-color: rgba(7, 91, 216,0.3); box-shadow: 0 4px 18px rgba(0,0,0,0.05); }
 .ts-dl-main { display: flex; gap: 16px; flex: 1; min-width: 0; }
-.ts-si-icon { width: 36px; height: 36px; border-radius: 8px; background: rgba(218,32,62,0.06); color: #da203e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ts-si-icon { width: 36px; height: 36px; border-radius: 8px; background: rgba(7, 91, 216,0.06); color: #075bd8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .ts-si-icon--lg { width: 46px; height: 46px; border-radius: 10px; }
 .ts-dl-info { min-width: 0; }
 .ts-dl-name { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; color: #0f0f0f; margin: 0 0 4px; letter-spacing: -.01em; }
 .ts-si-sub { font-size: 11px; color: #b5b5b5; margin: 0 0 8px !important; letter-spacing: .02em; }
 .ts-dl-desc { font-size: 12.5px; line-height: 1.7; color: #999; margin: 0; max-width: 620px; }
-.ts-new-badge { padding: 1px 6px; border-radius: 3px; font-size: 9px; font-weight: 700; color: #fff; background: #da203e; letter-spacing: .06em; }
+.ts-new-badge { padding: 1px 6px; border-radius: 3px; font-size: 9px; font-weight: 700; color: #fff; background: #075bd8; letter-spacing: .06em; }
 
 /* 带在线版/离线版的工具卡片：内容在上，两个版本并排在下 */
 .ts-dl-card--editions { flex-direction: column; align-items: stretch; gap: 0; }
@@ -328,8 +328,8 @@ function scrollTo(id) {
 /* Download buttons */
 .ts-dl-btns { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
 .ts-dl-btn { display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px; border-radius: 6px; background: #fafafa; border: 1px solid #ececec; text-decoration: none; transition: border-color .2s, box-shadow .2s, background .2s; min-width: 178px; box-sizing: border-box; }
-.ts-dl-btn:hover { border-color: #da203e; background: #fff; box-shadow: 0 2px 10px rgba(218,32,62,0.08); }
-.ts-dl-btn svg { color: #da203e; flex-shrink: 0; }
+.ts-dl-btn:hover { border-color: #075bd8; background: #fff; box-shadow: 0 2px 10px rgba(7, 91, 216,0.08); }
+.ts-dl-btn svg { color: #075bd8; flex-shrink: 0; }
 .ts-dl-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .ts-dl-text small { font-size: 10px; color: #aaa; font-weight: 500; letter-spacing: .03em; }
 .ts-dl-text strong { font-size: 11.5px; color: #1a1a1a; font-weight: 600; white-space: nowrap; }
@@ -337,10 +337,10 @@ function scrollTo(id) {
 /* 在线工具卡片 */
 .ts-online-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .ts-online-card { display: flex; flex-direction: column; padding: 22px; border-radius: 10px; background: #fff; border: 1px solid #eee; cursor: pointer; outline: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
-.ts-online-card:hover, .ts-online-card:focus-visible { border-color: rgba(218,32,62,0.4); box-shadow: 0 6px 24px rgba(0,0,0,0.07); transform: translateY(-2px); }
-.ts-online-card:hover .ts-online-enter { color: #da203e; }
+.ts-online-card:hover, .ts-online-card:focus-visible { border-color: rgba(7, 91, 216,0.4); box-shadow: 0 6px 24px rgba(0,0,0,0.07); transform: translateY(-2px); }
+.ts-online-card:hover .ts-online-enter { color: #075bd8; }
 .ts-online-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.ts-tool-icon--online { width: 38px; height: 38px; border-radius: 10px; background: rgba(218,32,62,0.07); color: #da203e; display: flex; align-items: center; justify-content: center; }
+.ts-tool-icon--online { width: 38px; height: 38px; border-radius: 10px; background: rgba(7, 91, 216,0.07); color: #075bd8; display: flex; align-items: center; justify-content: center; }
 .ts-online-flag { padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; color: #2f9e57; background: rgba(47,158,87,0.08); letter-spacing: .04em; }
 .ts-online-title { font-size: 15px; font-weight: 700; color: #0f0f0f; margin: 0 0 8px; letter-spacing: -.01em; }
 .ts-online-desc { font-size: 12px; line-height: 1.7; color: #999; margin: 0 0 auto; }

@@ -476,7 +476,7 @@ function save() {
 .score-summary-total-num {
   font-size: 30px;
   font-weight: 800;
-  color: #da203e;
+  color: #075bd8;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -522,18 +522,18 @@ function save() {
   flex-shrink: 0;
   height: 30px;
   padding: 0 14px;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   border-radius: 6px;
   background: #fff;
   font-size: 12px;
   font-weight: 600;
   font-family: inherit;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 .score-auto-btn:hover {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 
@@ -578,9 +578,9 @@ function save() {
   color: #374151;
 }
 .score-tab.is-active {
-  color: #da203e;
+  color: #075bd8;
   font-weight: 600;
-  border-bottom-color: #da203e;
+  border-bottom-color: #075bd8;
 }
 .score-tab-count {
   font-size: 11px;
@@ -592,7 +592,7 @@ function save() {
 }
 .score-tab.is-active .score-tab-count {
   background: #fde2e2;
-  color: #da203e;
+  color: #075bd8;
 }
 .score-filter {
   display: inline-flex;
@@ -606,7 +606,7 @@ function save() {
 }
 .score-filter input[type="checkbox"] {
   margin: 0;
-  accent-color: #da203e;
+  accent-color: #075bd8;
 }
 .score-filter-count {
   font-size: 11px;
@@ -745,7 +745,7 @@ function save() {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #da203e;
+  background: #075bd8;
   opacity: 0.75;
   flex-shrink: 0;
 }
@@ -774,7 +774,7 @@ function save() {
   transition: border-color 0.15s;
 }
 .score-input:focus {
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .score-input--sm {
   width: 72px;
@@ -849,8 +849,8 @@ function save() {
   transition: all 0.15s;
 }
 .score-pass-btn:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .score-pass-btn.is-on {
   background: #16a34a;
@@ -904,17 +904,17 @@ function save() {
   font-family: inherit;
 }
 .gov-btn:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .gov-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .gov-btn--primary:hover {
-  background: #b81830;
-  border-color: #b81830;
+  background: #064fba;
+  border-color: #064fba;
   color: #fff;
 }
 

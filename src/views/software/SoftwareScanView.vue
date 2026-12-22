@@ -648,13 +648,13 @@ function refreshList() {
 }
 
 .manage-add-btn:hover:not(:disabled) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .manage-add-btn--primary {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 
@@ -774,10 +774,10 @@ function refreshList() {
   border-radius: 50%;
   flex-shrink: 0;
 }
-.scan-status--scanning { background: #fef2f2; color: #da203e; }
-.scan-status--scanning::before { background: #da203e; animation: pulse-dot 1.2s ease-in-out infinite; }
-.scan-status--success { background: #fef2f2; color: #da203e; }
-.scan-status--success::before { background: #da203e; }
+.scan-status--scanning { background: #fef2f2; color: #075bd8; }
+.scan-status--scanning::before { background: #075bd8; animation: pulse-dot 1.2s ease-in-out infinite; }
+.scan-status--success { background: #fef2f2; color: #075bd8; }
+.scan-status--success::before { background: #075bd8; }
 .scan-status--failed { background: #fef2f2; color: #dc2626; }
 .scan-status--failed::before { background: #dc2626; }
 .scan-status--pending { background: #f3f4f6; color: #6b7280; }
@@ -788,7 +788,7 @@ function refreshList() {
   cursor: default;
 }
 .software-name-cell.is-clickable {
-  color: var(--admin-primary, #da203e);
+  color: var(--admin-primary, #075bd8);
   cursor: pointer;
   font-weight: 500;
 }
@@ -822,21 +822,21 @@ function refreshList() {
   gap: 6px;
   height: 30px;
   padding: 0 14px;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   border-radius: 6px;
-  background: #da203e;
+  background: #075bd8;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
   color: #fff;
   font-family: inherit;
-  box-shadow: 0 1px 3px rgba(218, 32, 62, 0.25);
+  box-shadow: 0 1px 3px rgba(7, 91, 216, 0.25);
 }
 .scan-btn:hover {
-  background: #b81830;
-  border-color: #b81830;
-  box-shadow: 0 2px 6px rgba(218, 32, 62, 0.35);
+  background: #064fba;
+  border-color: #064fba;
+  box-shadow: 0 2px 6px rgba(7, 91, 216, 0.35);
 }
 .scan-btn:active {
   transform: translateY(1px);
@@ -896,8 +896,8 @@ function refreshList() {
 }
 
 .detail-tab.is-active {
-  color: #da203e;
-  border-bottom-color: #da203e;
+  color: #075bd8;
+  border-bottom-color: #075bd8;
 }
 
 .detail-tab-count {
@@ -1081,8 +1081,8 @@ function refreshList() {
 }
 
 .manage-page-btn:hover:not(:disabled) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .manage-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -1098,7 +1098,7 @@ function refreshList() {
   font-size: 14px;
   font-weight: 600;
   color: #fff;
-  background: #da203e;
+  background: #075bd8;
 }
 
 .manage-page-size { margin-left: 4px; }
@@ -1119,7 +1119,7 @@ function refreshList() {
   background: none;
   font: inherit;
   font-size: 13px;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   text-decoration: none;
 }
@@ -1231,8 +1231,8 @@ function refreshList() {
 
 .form-input:focus {
   outline: none;
-  border-color: #da203e;
-  box-shadow: 0 0 0 3px rgba(218, 32, 62, 0.1);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 3px rgba(7, 91, 216, 0.1);
 }
 
 .form-input::placeholder {
@@ -1272,7 +1272,7 @@ function refreshList() {
 }
 
 .scan-mode-tab:first-child { border-right: 1px solid #e5e7eb; }
-.scan-mode-tab.is-active { background: #da203e; color: #fff; }
+.scan-mode-tab.is-active { background: #075bd8; color: #fff; }
 
 /* 软件卡片列表 */
 .software-card-list {
@@ -1291,11 +1291,11 @@ function refreshList() {
   flex-direction: column;
 }
 .software-card:hover {
-  border-color: #da203e;
-  box-shadow: 0 2px 8px rgba(218, 32, 62, 0.08);
+  border-color: #075bd8;
+  box-shadow: 0 2px 8px rgba(7, 91, 216, 0.08);
 }
 .software-card.is-selected {
-  border-color: #da203e;
+  border-color: #075bd8;
   background: #fff8f8;
 }
 
@@ -1321,8 +1321,8 @@ function refreshList() {
   transition: all 0.12s;
 }
 .software-card.is-selected .software-card-check {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
 }
 
 .software-card-info {
@@ -1339,7 +1339,7 @@ function refreshList() {
   color: #111827;
   flex-shrink: 0;
 }
-.software-card.is-selected .software-card-name { color: #da203e; }
+.software-card.is-selected .software-card-name { color: #075bd8; }
 
 .software-card-lang {
   font-size: 12px;
@@ -1398,12 +1398,12 @@ function refreshList() {
   transition: all 0.12s;
 }
 .version-tag:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .version-tag.is-selected {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 .version-tag input[type="checkbox"] {
@@ -1452,7 +1452,7 @@ function refreshList() {
 
 .component-item.is-selected {
   background: #fef2f2;
-  border-left: 3px solid #da203e;
+  border-left: 3px solid #075bd8;
 }
 
 .component-main {
@@ -1500,7 +1500,7 @@ function refreshList() {
 
 .upload-dropzone:hover,
 .upload-dropzone.is-dragover {
-  border-color: #da203e;
+  border-color: #075bd8;
   background: #fef2f2;
 }
 
@@ -1518,7 +1518,7 @@ function refreshList() {
   color: #374151;
 }
 
-.upload-link { color: #da203e; font-weight: 500; }
+.upload-link { color: #075bd8; font-weight: 500; }
 
 .upload-formats {
   margin: 0;
@@ -1575,7 +1575,7 @@ function refreshList() {
 }
 
 .fetch-tab:first-child { border-right: 1px solid #e5e7eb; }
-.fetch-tab.is-active { background: #da203e; color: #fff; }
+.fetch-tab.is-active { background: #075bd8; color: #fff; }
 
 .fetch-search { margin-bottom: 12px; }
 
@@ -1592,8 +1592,8 @@ function refreshList() {
 
 .fetch-input:focus {
   outline: none;
-  border-color: #da203e;
-  box-shadow: 0 0 0 3px rgba(218, 32, 62, 0.1);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 3px rgba(7, 91, 216, 0.1);
 }
 
 .fetch-list {

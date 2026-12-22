@@ -805,8 +805,8 @@ onUnmounted(() => {
 <style scoped>
 .sig-page {
   /* 主色沿用后台主题红（--admin-primary 同值），保证与平台其它页一致 */
-  --sig-primary: #da203e;
-  --sig-primary-soft: rgba(218, 32, 62, 0.1);
+  --sig-primary: #075bd8;
+  --sig-primary-soft: rgba(7, 91, 216, 0.1);
   --sig-primary-hover: #c11a35;
   --sig-text: #111827;
   --sig-text-sub: #374151;
@@ -1323,12 +1323,12 @@ onUnmounted(() => {
 .sig-btn--primary {
   background: var(--sig-primary);
   color: #fff;
-  box-shadow: 0 2px 8px rgba(218, 32, 62, 0.28);
+  box-shadow: 0 2px 8px rgba(7, 91, 216, 0.28);
 }
 
 .sig-btn--primary:hover:not(:disabled) {
   background: var(--sig-primary-hover);
-  box-shadow: 0 4px 12px rgba(218, 32, 62, 0.32);
+  box-shadow: 0 4px 12px rgba(7, 91, 216, 0.32);
 }
 
 .sig-card--progress {

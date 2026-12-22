@@ -53,14 +53,14 @@ const sendHistory = [
 .sah-page { padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
 .sah-hd { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .sah-back { padding: 4px 12px; border: 1px solid #d1d5db; background: #fff; font-size: 13px; color: #374151; cursor: pointer; border-radius: 6px; font-family: inherit; }
-.sah-back:hover { border-color: #da203e; color: #da203e; }
+.sah-back:hover { border-color: #075bd8; color: #075bd8; }
 .sah-title { font-size: 18px; font-weight: 600; color: #111827; margin: 0; }
 .sah-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
 .va-table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
 .va-table thead th { padding: 12px 16px; text-align: center; font-weight: 600; font-size: 13px; color: #303133; background: #f5f7fa; border-bottom: 1px solid #ebeef5; white-space: nowrap; }
 .va-table tbody td { padding: 12px 16px; border-bottom: 1px solid #ebeef5; color: #606266; text-align: center; line-height: 22px; }
 .va-table tbody tr:hover { background: #f5f7fa; }
-.va-cve-link { color: #da203e; cursor: pointer; font-weight: 500; }
+.va-cve-link { color: #075bd8; cursor: pointer; font-weight: 500; }
 .va-muted { color: #909399; font-size: 13px; }
 .va-level { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; line-height: 20px; }
 .va-level--critical { background: #fef0f0; color: #f56c6c; }

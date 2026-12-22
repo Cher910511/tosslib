@@ -910,7 +910,7 @@ function showToast(msg, type = 'info') {
 }
 
 .shelf-tab.is-active {
-  color: #da203e;
+  color: #075bd8;
 }
 
 .shelf-tab.is-active::after {
@@ -924,13 +924,14 @@ function showToast(msg, type = 'info') {
   left: 12px;
   right: 12px;
   height: 2px;
-  background: #da203e;
+  background: #075bd8;
 }
 
 .shelf-card {
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e0e6ef;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(25, 45, 75, 0.05);
   margin-bottom: 16px;
 }
 
@@ -1045,8 +1046,8 @@ function showToast(msg, type = 'info') {
 
 .shelf-input:focus,
 .shelf-select:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 .shelf-select {
@@ -1070,14 +1071,14 @@ function showToast(msg, type = 'info') {
 }
 
 .shelf-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 
 .shelf-btn--primary:hover {
-  background: #c41c37;
-  border-color: #c41c37;
+  background: #064fba;
+  border-color: #064fba;
 }
 
 .shelf-btn--outline {
@@ -1087,18 +1088,18 @@ function showToast(msg, type = 'info') {
 }
 
 .shelf-btn--outline:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .shelf-btn--ghost {
   background: #fff;
-  color: #da203e;
-  border-color: #da203e;
+  color: #075bd8;
+  border-color: #075bd8;
 }
 
 .shelf-btn--ghost:hover:not(:disabled) {
-  background: #fef2f2;
+  background: #eff6ff;
 }
 
 .shelf-btn:disabled {
@@ -1128,12 +1129,12 @@ function showToast(msg, type = 'info') {
 .shelf-table th {
   font-weight: 500;
   color: #6b7280;
-  background: #fafafa;
+  background: #f3f5f8;
   white-space: nowrap;
 }
 
 .shelf-table tbody tr:hover {
-  background: #fafafa;
+  background: #f5f8fd;
 }
 
 .shelf-th-chk,
@@ -1146,7 +1147,7 @@ function showToast(msg, type = 'info') {
 .shelf-td-chk input {
   width: 16px;
   height: 16px;
-  accent-color: #da203e;
+  accent-color: #075bd8;
   cursor: pointer;
 }
 
@@ -1183,7 +1184,7 @@ function showToast(msg, type = 'info') {
   transition: color 0.12s;
 }
 .shelf-name-cell:hover {
-  color: #da203e;
+  color: #075bd8;
   text-decoration: underline;
 }
 
@@ -1205,7 +1206,7 @@ function showToast(msg, type = 'info') {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid #da203e;
+  border: 2px solid #075bd8;
   box-shadow: inset 0 0 0 2px #fff;
   flex-shrink: 0;
 }
@@ -1252,9 +1253,9 @@ function showToast(msg, type = 'info') {
   display: inline-block;
   margin-left: 6px;
   padding: 0 6px;
-  border: 1px solid rgba(218, 32, 62, 0.45);
+  border: 1px solid rgba(7, 91, 216, 0.45);
   border-radius: 4px;
-  color: #da203e;
+  color: #075bd8;
   background: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -1306,7 +1307,7 @@ function showToast(msg, type = 'info') {
   font: inherit;
   font-size: 12px;
   font-weight: 500;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -1360,13 +1361,13 @@ function showToast(msg, type = 'info') {
 }
 
 .shelf-page-btn:hover:not(:disabled):not(.is-active) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .shelf-page-btn.is-active {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 

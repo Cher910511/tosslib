@@ -20,25 +20,12 @@
         </p>
       </div>
 
-      <!-- 注册成功 -->
+      <!-- 注册申请提交成功 -->
       <div v-else-if="done" class="inv-success">
         <span class="inv-success-ico" aria-hidden="true">✓</span>
-        <h2 class="inv-success-title">注册成功</h2>
-        <p class="inv-success-desc">
-          账号 <strong>{{ createdUser.name }}</strong>（{{ createdUser.email }}）已创建，
-          并已加入 <strong>{{ invite.orgName }}</strong>。
-        </p>
-        <dl class="inv-summary">
-          <div class="inv-summary-row">
-            <dt>平台角色</dt>
-            <dd>{{ roleName }}</dd>
-          </div>
-          <div v-if="postsText" class="inv-summary-row">
-            <dt>覆盖岗位</dt>
-            <dd>{{ postsText }}</dd>
-          </div>
-        </dl>
-        <p class="inv-success-hint">后续可由组织管理员在组织管理中调整你在组织内的权限。</p>
+        <h2 class="inv-success-title">申请已提交</h2>
+        <p class="inv-success-desc">已注册成功，等待组织管理员审核后方可登录！</p>
+        <p class="inv-success-hint">正在返回平台入口…</p>
       </div>
 
       <!-- 正常注册表单 -->
@@ -72,23 +59,14 @@
 
         <!-- 填写资料 -->
         <form class="inv-form" @submit.prevent="submit">
-          <div class="inv-field">
-            <label class="inv-label" for="inv-name">姓名 <span class="inv-req">*</span></label>
-            <input id="inv-name" v-model.trim="form.name" type="text" class="inv-input" placeholder="请输入真实姓名" />
-          </div>
-          <div class="inv-field">
-            <label class="inv-label" for="inv-email">邮箱 <span class="inv-req">*</span></label>
-            <input id="inv-email" v-model.trim="form.email" type="email" class="inv-input" placeholder="用于登录与接收通知" />
-          </div>
-          <div class="inv-field">
-            <label class="inv-label" for="inv-phone">手机号</label>
-            <input id="inv-phone" v-model.trim="form.phone" type="tel" class="inv-input" placeholder="选填" />
-          </div>
+          <div class="inv-field"><label class="inv-label" for="inv-name">用户名 <span class="inv-req">*</span></label><input id="inv-name" v-model.trim="form.username" type="text" class="inv-input" placeholder="请输入用户名" autocomplete="username" /></div>
+          <div class="inv-field"><label class="inv-label" for="inv-password">密码 <span class="inv-req">*</span></label><input id="inv-password" v-model="form.password" type="password" class="inv-input" placeholder="请输入密码" autocomplete="new-password" /></div>
+          <div class="inv-field"><label class="inv-label" for="inv-confirm">再次确认密码 <span class="inv-req">*</span></label><input id="inv-confirm" v-model="form.confirmPassword" type="password" class="inv-input" placeholder="请再次确认密码" autocomplete="new-password" /></div>
 
           <p v-if="error" class="inv-error">{{ error }}</p>
 
           <button type="submit" class="inv-submit" :disabled="submitting">
-            {{ submitting ? '提交中…' : '完成注册' }}
+            {{ submitting ? '提交中…' : '立即注册' }}
           </button>
           <p class="inv-form-hint">提交即表示同意平台服务条款与隐私政策。</p>
         </form>
@@ -99,14 +77,15 @@
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   validateInvite,
-  acceptInvite,
+  submitInviteRegistration,
 } from '../../data/inviteData.js'
 import { PLATFORM_ROLES } from '../../data/permissionData.js'
 
 const route = useRoute()
+const router = useRouter()
 const token = computed(() => {
   const t = route.params.token
   return Array.isArray(t) ? t[0] : (t || '')
@@ -117,11 +96,10 @@ const valid = ref(check.ok)
 const invalidReason = ref(check.reason || '')
 const invite = ref(check.invite)
 
-const form = reactive({ name: '', email: '', phone: '' })
+const form = reactive({ username: '', password: '', confirmPassword: '' })
 const error = ref('')
 const submitting = ref(false)
 const done = ref(false)
-const createdUser = ref({})
 
 /** 邀请预设的平台角色（多选），展示为「角色A、角色B」 */
 const roleName = computed(() => {
@@ -138,12 +116,12 @@ const postsText = computed(() => {
 
 function submit() {
   error.value = ''
-  if (!form.name) { error.value = '请填写姓名'; return }
-  if (!form.email) { error.value = '请填写邮箱'; return }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { error.value = '邮箱格式不正确'; return }
+  if (!form.username) { error.value = '请输入用户名'; return }
+  if (!form.password) { error.value = '请输入密码'; return }
+  if (form.password !== form.confirmPassword) { error.value = '两次输入的密码不一致'; return }
 
   submitting.value = true
-  const res = acceptInvite(token.value, { ...form })
+  const res = submitInviteRegistration(token.value, { ...form })
   submitting.value = false
 
   if (!res.ok) {
@@ -157,9 +135,8 @@ function submit() {
     error.value = res.reason
     return
   }
-  createdUser.value = res.user
-  invite.value = res.invite
   done.value = true
+  window.setTimeout(() => router.push('/software/workbench'), 1800)
 }
 </script>
 
@@ -201,7 +178,7 @@ function submit() {
   font-size: 13px;
   font-weight: 700;
   color: #fff;
-  background: #da203e;
+  background: #075bd8;
   border-radius: 9px;
   flex-shrink: 0;
 }
@@ -226,7 +203,7 @@ function submit() {
 .inv-form { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
 .inv-field { display: flex; flex-direction: column; gap: 6px; }
 .inv-label { font-size: 13px; font-weight: 500; color: #374151; }
-.inv-req { color: #da203e; }
+.inv-req { color: #075bd8; }
 .inv-input {
   height: 38px;
   padding: 0 12px;
@@ -239,7 +216,7 @@ function submit() {
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.inv-input:focus { border-color: #da203e; box-shadow: 0 0 0 3px rgba(218, 32, 62, 0.08); }
+.inv-input:focus { border-color: #075bd8; box-shadow: 0 0 0 3px rgba(7, 91, 216, 0.08); }
 .inv-input::placeholder { color: #9ca3af; }
 .inv-error {
   margin: 0;
@@ -256,7 +233,7 @@ function submit() {
   font-weight: 600;
   font-family: inherit;
   color: #fff;
-  background: #da203e;
+  background: #075bd8;
   border: none;
   border-radius: 8px;
   cursor: pointer;

@@ -2285,9 +2285,9 @@ function doCreateAccount() {
 }
 .perm-tab:hover { background: #e5e7eb; }
 .perm-tab.is-active {
-  color: #da203e;
+  color: #075bd8;
   background: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
   font-weight: 600;
 }
 .perm-bar-actions {
@@ -2317,7 +2317,7 @@ function doCreateAccount() {
   outline: none;
   transition: border-color 0.15s;
 }
-.perm-input:focus { border-color: #da203e; }
+.perm-input:focus { border-color: #075bd8; }
 .perm-input::placeholder { color: #9ca3af; }
 .perm-btn {
   height: 32px;
@@ -2335,8 +2335,8 @@ function doCreateAccount() {
 .perm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .perm-btn--primary {
   color: #fff;
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
 }
 .perm-btn--primary:hover:not(:disabled) { background: #c11b36; border-color: #c11b36; }
 /* 危险操作（删除确认） */
@@ -2499,7 +2499,7 @@ function doCreateAccount() {
   transition: border-color 0.15s;
 }
 .perm-ms-trigger:hover { border-color: #9ca3af; }
-.perm-ms-trigger.is-open { border-color: #da203e; }
+.perm-ms-trigger.is-open { border-color: #075bd8; }
 .perm-ms-tags {
   display: flex;
   flex-wrap: wrap;
@@ -2616,7 +2616,7 @@ function doCreateAccount() {
   cursor: pointer;
   transition: border-color 0.15s;
 }
-.perm-select:focus { border-color: #da203e; }
+.perm-select:focus { border-color: #075bd8; }
 
 /* ===== 权限矩阵 ===== */
 .perm-table--matrix th,
@@ -2645,7 +2645,7 @@ function doCreateAccount() {
 .perm-check {
   width: 15px;
   height: 15px;
-  accent-color: #da203e;
+  accent-color: #075bd8;
   cursor: pointer;
 }
 .perm-check:disabled { cursor: not-allowed; opacity: 0.6; }
@@ -2690,16 +2690,16 @@ function doCreateAccount() {
 
 /* ===== 新建账号弹窗 ===== */
 /* 必填星号 */
-.perm-req { color: #da203e; }
+.perm-req { color: #075bd8; }
 /* 校验失败：输入框描红 + 字段级错误提示 */
 .perm-input.is-invalid {
-  border-color: #da203e;
+  border-color: #075bd8;
   background: #fff5f6;
 }
 .perm-field-error {
   font-size: 12px;
   line-height: 1.6;
-  color: #da203e;
+  color: #075bd8;
 }
 /* 表单分组标题：基本信息 / 权限分配 */
 .perm-form-group {
@@ -2765,7 +2765,7 @@ function doCreateAccount() {
   background: none;
   font-family: inherit;
   font-size: 12px;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
 }
 .perm-pwd-eye:hover { text-decoration: underline; }
@@ -2803,7 +2803,7 @@ function doCreateAccount() {
   margin-right: 10px;
   font-size: 13px;
   font-family: inherit;
-  color: #da203e;
+  color: #075bd8;
   background: none;
   border: none;
   cursor: pointer;
@@ -2876,13 +2876,13 @@ function doCreateAccount() {
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .perm-page-btn:hover:not(:disabled):not(.is-active) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .perm-page-btn.is-active {
   color: #fff;
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
 }
 .perm-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .perm-page-ellipsis {
@@ -2901,7 +2901,7 @@ function doCreateAccount() {
   border: 1px solid #e5e7eb;
   border-radius: 4px;
 }
-.perm-page-ss.is-open { border-color: #da203e; }
+.perm-page-ss.is-open { border-color: #075bd8; }
 .visually-hidden {
   position: absolute;
   width: 1px;

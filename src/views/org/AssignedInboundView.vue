@@ -295,7 +295,7 @@ function goGovernance(r) {
   outline: none;
 }
 .ai-view-select:focus {
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 
 /* 卡片 */
@@ -415,7 +415,7 @@ function goGovernance(r) {
   font: inherit;
   font-size: 12px;
   font-weight: 500;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -424,7 +424,7 @@ function goGovernance(r) {
   border-color: #fecaca;
 }
 .ai-op--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 .ai-op--primary:hover {
@@ -448,9 +448,9 @@ function goGovernance(r) {
   border: 1px solid transparent;
 }
 .ai-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 .ai-btn--primary:hover {
   background: #c41c37;
@@ -462,8 +462,8 @@ function goGovernance(r) {
   border-color: #d1d5db;
 }
 .ai-btn--outline:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 /* 分页 */
@@ -490,12 +490,12 @@ function goGovernance(r) {
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .ai-page-btn:hover:not(:disabled):not(.is-active) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 .ai-page-btn.is-active {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 .ai-page-btn:disabled {

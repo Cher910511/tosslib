@@ -282,7 +282,7 @@ function submitSearch() {
   height: 120px;
   left: 8%;
   top: 12%;
-  background: linear-gradient(135deg, rgba(218, 32, 62, 0.25), rgba(255, 180, 160, 0.4));
+  background: linear-gradient(135deg, rgba(7, 91, 216, 0.25), rgba(255, 180, 160, 0.4));
   transform: rotate(-18deg) perspective(400px) rotateX(12deg);
   box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.5);
 }
@@ -358,7 +358,7 @@ function submitSearch() {
   border-radius: 999px;
   box-shadow:
     0 2px 8px rgba(17, 24, 39, 0.06),
-    0 12px 40px rgba(218, 32, 62, 0.08);
+    0 12px 40px rgba(7, 91, 216, 0.08);
 }
 
 .soft-home-search-type {
@@ -433,7 +433,7 @@ function submitSearch() {
 }
 
 .soft-home-search-adv:hover {
-  color: #da203e;
+  color: #075bd8;
 }
 
 .soft-home-caret {
@@ -608,7 +608,7 @@ function submitSearch() {
 
 .soft-home-card:hover {
   border-color: #fecdd3;
-  box-shadow: 0 8px 28px rgba(218, 32, 62, 0.1);
+  box-shadow: 0 8px 28px rgba(7, 91, 216, 0.1);
   transform: translateY(-2px);
 }
 

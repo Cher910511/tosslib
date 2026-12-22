@@ -8,11 +8,25 @@
       </button>
     </div>
 
-    <!-- 邀请成员：生成邀请链接，被邀请人自助注册后自动加入本组织 -->
+    <section class="org-registration-requests">
+      <h3>请求注册用户 <span>{{ pendingRegistrations.length }}</span></h3>
+      <div v-if="pendingRegistrations.length" class="org-registration-list">
+        <div v-for="request in pendingRegistrations" :key="request.id" class="org-registration-row">
+          <span class="org-registration-avatar" aria-hidden="true">{{ request.username.slice(0, 1) }}</span>
+          <strong>{{ request.username }}</strong>
+          <span class="org-registration-spacer"></span>
+          <button type="button" class="org-registration-approve" @click="reviewRequest(request, true)">通过</button>
+          <button type="button" class="org-registration-reject" @click="reviewRequest(request, false)">拒绝</button>
+        </div>
+      </div>
+      <p v-else class="org-registration-empty">暂无待审核的注册申请</p>
+    </section>
+
+    <!-- 邀请成员：生成邀请链接，被邀请人提交注册后等待组织管理员审核 -->
     <section v-if="inviteOpen" class="org-invite-panel">
       <p class="org-invite-tip">
-        生成邀请链接后发给被邀请人，对方点开填写资料即可自助注册，并自动加入
-        <strong>{{ org.name }}</strong>，无需平台内部人员代建账号。
+        生成邀请链接后发给被邀请人，对方提交用户名和密码后进入待审核列表；审核通过后即可登录并加入
+        <strong>{{ org.name }}</strong>。
       </p>
       <div class="org-invite-form">
         <div class="org-invite-field">
@@ -90,6 +104,8 @@ import {
   USE_OPTIONS,
   createInvite,
   buildInviteUrl,
+  getPendingRegistrations,
+  reviewRegistration,
 } from '../../../data/inviteData.js'
 import { avatarUrl } from '../../../utils/avatar.js'
 import SearchSelect from '../../../components/common/SearchSelect.vue'
@@ -99,6 +115,13 @@ const searchQuery = ref('')
 
 /** 身份变更触发器：getOrgMemberships 读的是 localStorage（非响应式），需手动触发重算 */
 const version = ref(0)
+const pendingRegistrations = computed(() => { void version.value; return getPendingRegistrations(props.org.id) })
+function reviewRequest(request, approved) {
+  const result = reviewRegistration(request.id, approved)
+  if (!result.ok) { showTip(result.reason, true); return }
+  refresh()
+  showTip(approved ? `已通过 ${request.username} 的注册申请` : `已拒绝 ${request.username} 的注册申请`)
+}
 
 /**
  * 组织成员列表：以 (用户, 组织) 的组织身份为准（见 orgMembershipData）。
@@ -212,11 +235,24 @@ function copyInviteLink(token) {
 .org-tab-count {
   font-size: 13px;
   font-weight: 600;
-  color: #da203e;
-  background: #fef2f2;
+  color: #075bd8;
+  background: #eff6ff;
   padding: 2px 10px;
   border-radius: 10px;
 }
+
+.org-registration-requests { margin: 0 0 18px; padding: 18px 20px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+.org-registration-requests h3 { margin: 0 0 14px; font-size: 16px; color: #111827; }
+.org-registration-requests h3 span { margin-left: 6px; color: #6b7280; font-weight: 500; }
+.org-registration-list { display: flex; flex-direction: column; }
+.org-registration-row { min-height: 62px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef0f3; color: #111827; }
+.org-registration-row:last-child { border-bottom: 0; }
+.org-registration-avatar { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #eef2f6; color: #64748b; font-size: 16px; }
+.org-registration-spacer { flex: 1; }
+.org-registration-row button { padding: 6px 10px; border: 0; background: transparent; font: inherit; cursor: pointer; }
+.org-registration-approve { color: #111827; }
+.org-registration-reject { color: #ef4444; }
+.org-registration-empty { margin: 0; color: #9ca3af; font-size: 13px; }
 
 .org-member-search {
   display: flex;
@@ -231,8 +267,8 @@ function copyInviteLink(token) {
 }
 
 .org-member-search:focus-within {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218,32,62,0.1);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216,0.1);
 }
 
 .org-member-input {
@@ -298,7 +334,7 @@ function copyInviteLink(token) {
 }
 
 /* 组织身份配色：管理员=红、普通成员=蓝 */
-.org-member-role--admin { color: #da203e; }
+.org-member-role--admin { color: #075bd8; }
 .org-member-role--member { color: #2563eb; }
 
 /* 唯一管理员标记：取消其身份会被规则拦截，故显式提示 */
@@ -348,7 +384,7 @@ function copyInviteLink(token) {
   cursor: pointer;
   transition: border-color 0.15s;
 }
-.org-member-select:focus { border-color: #da203e; }
+.org-member-select:focus { border-color: #075bd8; }
 
 .org-member-btn {
   width: 30px;
@@ -366,8 +402,8 @@ function copyInviteLink(token) {
 }
 
 .org-member-btn:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .org-member-btn--danger:hover {
@@ -394,13 +430,13 @@ function copyInviteLink(token) {
   font-size: 13px;
   font-family: inherit;
   color: #fff;
-  background: #da203e;
+  background: #075bd8;
   border: none;
   border-radius: 6px;
   cursor: pointer;
   transition: background 0.15s;
 }
-.org-invite-btn:hover { background: #c11b36; }
+.org-invite-btn:hover { background: #064db5; }
 
 .org-invite-panel {
   margin-bottom: 18px;
@@ -436,20 +472,20 @@ function copyInviteLink(token) {
   outline: none;
   cursor: pointer;
 }
-.org-invite-select:focus { border-color: #da203e; }
+.org-invite-select:focus { border-color: #075bd8; }
 .org-invite-generate {
   height: 32px;
   padding: 0 14px;
   font-size: 13px;
   font-family: inherit;
-  color: #da203e;
+  color: #075bd8;
   background: #fff;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s;
 }
-.org-invite-generate:hover { background: #fef2f2; }
+.org-invite-generate:hover { background: #eff6ff; }
 
 .org-invite-result {
   display: flex;

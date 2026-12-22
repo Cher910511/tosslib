@@ -127,8 +127,8 @@ onMounted(() => {
 }
 
 .scan-bar-back:hover {
-  color: #da203e;
-  border-color: #da203e;
+  color: #075bd8;
+  border-color: #075bd8;
   background: #fef2f2;
 }
 </style>

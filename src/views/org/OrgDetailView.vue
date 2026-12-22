@@ -168,7 +168,7 @@ function avatarLetter(name) {
 }
 
 const AVATAR_COLORS = [
-  { bg: 'linear-gradient(135deg, #fef2f2, #fce4e4)', text: '#da203e' },
+  { bg: 'linear-gradient(135deg, #fef2f2, #fce4e4)', text: '#075bd8' },
   { bg: 'linear-gradient(135deg, #eff6ff, #dbeafe)', text: '#2563eb' },
   { bg: 'linear-gradient(135deg, #f0fdf4, #dcfce7)', text: '#16a34a' },
   { bg: 'linear-gradient(135deg, #fefce8, #fef9c3)', text: '#ca8a04' },
@@ -232,7 +232,7 @@ function avatarBg(name) {
   transition: border-color 0.15s, color 0.15s;
 }
 .org-denied-btn:hover {
-  color: #da203e;
+  color: #075bd8;
   border-color: #fca5a5;
 }
 
@@ -278,7 +278,7 @@ function avatarBg(name) {
 .org-hero-industry {
   margin: 0 0 10px;
   font-size: 13px;
-  color: #da203e;
+  color: #075bd8;
   font-weight: 500;
 }
 
@@ -330,8 +330,8 @@ function avatarBg(name) {
 }
 
 .org-hero-back:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
   background: #fef2f2;
 }
 
@@ -368,8 +368,8 @@ function avatarBg(name) {
 }
 
 .org-tab.is-active {
-  color: #da203e;
-  border-bottom-color: #da203e;
+  color: #075bd8;
+  border-bottom-color: #075bd8;
   font-weight: 600;
 }
 

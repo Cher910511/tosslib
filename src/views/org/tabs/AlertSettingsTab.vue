@@ -136,7 +136,7 @@ defineProps({ org: { type: Object, required: true } })
 .alert-form-row input[type="radio"] {
   width: 16px;
   height: 16px;
-  accent-color: #da203e;
+  accent-color: #075bd8;
 }
 
 .alert-level-dot {
@@ -159,7 +159,7 @@ defineProps({ org: { type: Object, required: true } })
   padding: 8px 28px;
   border: none;
   border-radius: 8px;
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
   font-family: inherit;
   font-size: 14px;

@@ -72,19 +72,19 @@ const subscriptions = [
 
 .org-tab-action {
   padding: 6px 16px;
-  border: 1px solid #da203e;
+  border: 1px solid #075bd8;
   border-radius: 6px;
   background: #fff;
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
-  color: #da203e;
+  color: #075bd8;
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .org-tab-action:hover {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
 }
 
@@ -138,7 +138,7 @@ const subscriptions = [
 .sub-linkish {
   padding: 0; border: none; background: none;
   font-family: inherit; font-size: 13px;
-  color: #da203e; cursor: pointer;
+  color: #075bd8; cursor: pointer;
 }
 
 .sub-linkish:hover { text-decoration: underline; }

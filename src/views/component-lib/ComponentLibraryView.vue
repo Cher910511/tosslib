@@ -531,8 +531,8 @@ function onVersionClick(row) {
 
 .comp-input:focus,
 .comp-select:focus {
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218, 32, 62, 0.12);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216, 0.12);
 }
 
 .comp-select {
@@ -557,9 +557,9 @@ function onVersionClick(row) {
 }
 
 .comp-btn--primary {
-  background: #da203e;
+  background: #075bd8;
   color: #fff;
-  border-color: #da203e;
+  border-color: #075bd8;
 }
 
 .comp-btn--primary:hover {
@@ -574,8 +574,8 @@ function onVersionClick(row) {
 }
 
 .comp-btn--outline:hover {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 /* ========== 表格 ========== */
@@ -621,7 +621,7 @@ function onVersionClick(row) {
 }
 
 .comp-name-cell:hover {
-  color: #da203e;
+  color: #075bd8;
   text-decoration: underline;
 }
 
@@ -729,13 +729,13 @@ function onVersionClick(row) {
 }
 
 .comp-page-btn:hover:not(:disabled):not(.is-active) {
-  border-color: #da203e;
-  color: #da203e;
+  border-color: #075bd8;
+  color: #075bd8;
 }
 
 .comp-page-btn.is-active {
-  background: #da203e;
-  border-color: #da203e;
+  background: #075bd8;
+  border-color: #075bd8;
   color: #fff;
 }
 

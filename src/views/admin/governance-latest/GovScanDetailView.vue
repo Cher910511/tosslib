@@ -387,7 +387,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .gsd-check-btn:hover { background: #f9fafb; }
-.gsd-check-btn.is-on { border-color: #da203e; color: #da203e; background: #fff5f7; }
+.gsd-check-btn.is-on { border-color: #075bd8; color: #075bd8; background: #fff5f7; }
 
 .gsd-meta {
   display: flex;
@@ -414,7 +414,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .gsd-tab:hover { color: #111827; }
-.gsd-tab.is-active { color: #111827; font-weight: 600; border-bottom-color: #da203e; }
+.gsd-tab.is-active { color: #111827; font-weight: 600; border-bottom-color: #075bd8; }
 
 .gsd-panel { padding: 14px 18px; border: 1px solid #eef0f3; border-radius: 12px; background: #fff; }
 .gsd-panel-title { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: #374151; }
@@ -424,7 +424,7 @@ onBeforeUnmount(() => {
 .gsd-flow li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #6b7280; }
 .gsd-flow-dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; }
 .gsd-flow li.is-ok .gsd-flow-dot { background: #10b981; }
-.gsd-flow li.is-run .gsd-flow-dot { background: #da203e; }
+.gsd-flow li.is-run .gsd-flow-dot { background: #075bd8; }
 .gsd-flow-name { width: 96px; flex-shrink: 0; color: #374151; }
 .gsd-flow-data { color: #9ca3af; font-size: 11.5px; }
 

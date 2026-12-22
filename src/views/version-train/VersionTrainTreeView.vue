@@ -19,10 +19,10 @@
 
     <!-- 调试：验证数据过滤是否正确 -->
     <div style="background:#fffbe6;border:2px solid #f59e0b;border-radius:6px;padding:10px 16px;margin-bottom:12px;font-size:13px;line-height:1.6">
-      <strong style="color:#92400e">🔍 数据校验</strong>
+      <strong style="color:#92400e"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> 数据校验</strong>
       <div v-for="train in versionTrains.slice(0,2)" :key="train.id" style="margin-top:4px">
         <span style="color:#78350f">{{ train.id }}</span>:
-        software items = <strong style="color:#da203e">{{ train.softwareList.filter(sw => sw.type === 'software').length }}</strong>
+        software items = <strong style="color:#075bd8">{{ train.softwareList.filter(sw => sw.type === 'software').length }}</strong>
         (IDs: {{ train.softwareList.filter(sw => sw.type === 'software').map(sw => sw.id).join(',') }})
         |
         component items = <strong style="color:#2563eb">{{ train.softwareList.filter(comp => comp.type === 'component').length }}</strong>
@@ -293,7 +293,7 @@ function isTrainOpen(id) {
   font-family: inherit; font-size: 14px;
   outline: none; transition: border-color 0.2s;
 }
-.vt-input:focus { border-color: #da203e; box-shadow: 0 0 0 2px rgba(218,32,62,0.1); }
+.vt-input:focus { border-color: #075bd8; box-shadow: 0 0 0 2px rgba(7, 91, 216,0.1); }
 .vt-input::placeholder { color: #9ca3af; }
 
 .vt-btn {
@@ -303,8 +303,8 @@ function isTrainOpen(id) {
   cursor: pointer; transition: all 0.15s;
   background: #fff; color: #374151;
 }
-.vt-btn:hover { border-color: #da203e; color: #da203e; }
-.vt-btn-outline { background: transparent; color: #da203e; border-color: #da203e; }
+.vt-btn:hover { border-color: #075bd8; color: #075bd8; }
+.vt-btn-outline { background: transparent; color: #075bd8; border-color: #075bd8; }
 .vt-btn-outline:hover { background: #fef2f2; color: #b91c1c; }
 
 /* Summary row */
@@ -322,7 +322,7 @@ function isTrainOpen(id) {
   transition: box-shadow 0.2s, transform 0.15s;
 }
 .vt-summary-item:hover {
-  box-shadow: 0 2px 8px rgba(218,32,62,0.12);
+  box-shadow: 0 2px 8px rgba(7, 91, 216,0.12);
   transform: translateY(-1px);
 }
 .vt-summary-label {
@@ -330,7 +330,7 @@ function isTrainOpen(id) {
 }
 .vt-summary-value {
   font-size: 32px; font-weight: 700;
-  color: #da203e; line-height: 1.1;
+  color: #075bd8; line-height: 1.1;
 }
 
 /* Badge */
@@ -371,7 +371,7 @@ function isTrainOpen(id) {
 .vt-card-title {
   font-size: 15px; font-weight: 600;
   color: #111827;
-  padding-left: 10px; border-left: 3px solid #da203e;
+  padding-left: 10px; border-left: 3px solid #075bd8;
   margin: 0;
 }
 
@@ -414,7 +414,7 @@ function isTrainOpen(id) {
 .vt-tree-children {
   display: flex; flex-direction: column;
   padding: 4px 0 10px 48px;
-  border-left: 2px solid #da203e;
+  border-left: 2px solid #075bd8;
   margin-left: 20px;
 }
 
@@ -424,17 +424,17 @@ function isTrainOpen(id) {
   border-radius: 6px;
   background: #fef8f8;
   border: 1px solid #fce4e4;
-  border-left: 3px solid #da203e;
+  border-left: 3px solid #075bd8;
   transition: box-shadow 0.12s, background 0.12s;
 }
 .vt-tree-software:hover {
   background: #fef0f0;
-  box-shadow: 0 1px 4px rgba(218,32,62,0.08);
+  box-shadow: 0 1px 4px rgba(7, 91, 216,0.08);
 }
 .vt-tree-software.is-highlighted {
   background: #fee8e8;
-  border-color: #da203e;
-  box-shadow: 0 0 0 2px rgba(218,32,62,0.1);
+  border-color: #075bd8;
+  box-shadow: 0 0 0 2px rgba(7, 91, 216,0.1);
 }
 
 /* 软件行内容 */
@@ -445,10 +445,10 @@ function isTrainOpen(id) {
   border-radius: 5px;
   transition: background 0.12s;
 }
-.vt-tree-software-header:hover { background: rgba(218,32,62,0.04); }
+.vt-tree-software-header:hover { background: rgba(7, 91, 216,0.04); }
 
 .vt-tree-connector {
-  font-size: 14px; color: #da203e; font-weight: 700;
+  font-size: 14px; color: #075bd8; font-weight: 700;
   flex-shrink: 0; width: 14px; text-align: center;
   font-family: monospace;
 }
@@ -527,7 +527,7 @@ function isTrainOpen(id) {
   align-items: center; justify-content: center; transition: all 0.15s;
   line-height: 1;
 }
-.vt-page-btn--xs:hover:not(:disabled) { border-color: #da203e; color: #da203e; }
+.vt-page-btn--xs:hover:not(:disabled) { border-color: #075bd8; color: #075bd8; }
 .vt-page-btn--xs:disabled { opacity: 0.35; cursor: default; }
 .vt-tree-page-info {
   font-size: 12px; color: #9ca3af; min-width: 36px; text-align: center;
@@ -549,7 +549,7 @@ function isTrainOpen(id) {
   transition: box-shadow 0.2s, transform 0.15s;
 }
 .vt-dag-node:hover {
-  box-shadow: 0 4px 12px rgba(218,32,62,0.12);
+  box-shadow: 0 4px 12px rgba(7, 91, 216,0.12);
   transform: translateY(-2px);
 }
 .vt-dag-node-header {
@@ -559,7 +559,7 @@ function isTrainOpen(id) {
   border-bottom: 1px solid #e5e7eb;
 }
 .vt-dag-node-id {
-  font-size: 13px; font-weight: 600; color: #da203e;
+  font-size: 13px; font-weight: 600; color: #075bd8;
 }
 .vt-dag-node-status { font-size: 11px; color: #9ca3af; }
 .vt-dag-node-body { padding: 10px 14px; }
@@ -568,10 +568,10 @@ function isTrainOpen(id) {
   padding: 4px 0;
   font-size: 13px;
 }
-.vt-dag-software:hover { color: #da203e; }
+.vt-dag-software:hover { color: #075bd8; }
 .vt-dag-sw-dot {
   width: 6px; height: 6px; border-radius: 50%;
-  background: #da203e; flex-shrink: 0;
+  background: #075bd8; flex-shrink: 0;
 }
 .vt-dag-sw-name { color: #374151; }
 .vt-dag-sw-ver { color: #9ca3af; font-size: 11px; }
