@@ -549,6 +549,7 @@ import BaselineCheckDialog from '../governance-latest/components/BaselineCheckDi
 import { INDICATORS, calcNationalScore, autoScoreRecord } from '../governance-latest/data/govIndicators.js'
 import { getInboundRequests, updateInboundStatus } from '../governance-latest/data/inboundRequests.js'
 import { SCAN_NODES, groupOfNode, enginesOf, engineDisplayName, normalizeScanConfig } from '../governance-latest/data/scanEngines.js'
+import { flowSections, scanSections, scanTools, scanTaskState, toolsForSelection, flowStepsOf as sharedFlowStepsOf } from '../governance-latest/data/scanFlow.js'
 import {
   componentDemands,
   DEMAND_STATUS,
@@ -1195,13 +1196,7 @@ function startBackup() {
  * 整体进度取三类引擎进度的均值；各节点状态按对应引擎完成情况判定。
  */
 /** 流程条步进：基础画像 → 软件成分分析 → 代码技术安全 → 合法合规 → 供应韧性 */
-const FLOW_STEPS = [
-  { key: 'profile', label: '基础画像', data: 'README、开发商、版本描述', icon: 'doc', nodes: ['profile'] },
-  { key: 'composition', label: '软件成分分析', data: 'SBOM、SCA、依赖关系', icon: 'deps', nodes: ['sbom'] },
-  { key: 'tech', label: '代码技术安全', data: '漏洞、恶意代码、敏感信息', icon: 'shield', nodes: ['vuln', 'malware', 'sensitive'] },
-  { key: 'compliance', label: '合法合规', data: '版权、许可证、规则、内容安全', icon: 'rule', nodes: ['copyright', 'license', 'rules', 'content'] },
-  { key: 'resilience', label: '供应韧性', data: '代码量、EOL、贡献者', icon: 'clock', nodes: ['codesize', 'eol', 'contributors'] },
-]
+const FLOW_STEPS = flowSections.map(section=>({...section,nodes:section.rows.map(row=>row.key)}))
 
 /** 取某个扫描节点的进度（0-100） */
 function nodeProgressOf(item, key) {
@@ -1211,18 +1206,7 @@ function nodeProgressOf(item, key) {
 }
 
 /** 流程条五步状态：组内全部完成→ok，有进行或部分完成→run，全部未开始→idle */
-function flowStepsOf(item) {
-  return FLOW_STEPS.map((step) => {
-    const states = step.nodes.map((k) => {
-      const p = nodeProgressOf(item, k)
-      return p >= 100 ? 'ok' : p > 0 ? 'run' : 'idle'
-    })
-    let status = 'idle'
-    if (states.every((s) => s === 'ok')) status = 'ok'
-    else if (states.some((s) => s === 'run' || s === 'ok')) status = 'run'
-    return { key: step.key, label: step.label, data: step.data, icon: step.icon, status }
-  })
-}
+function flowStepsOf(item) { return sharedFlowStepsOf(item) }
 
 function flowPercentOf(item) {
   const steps = flowStepsOf(item)
@@ -1269,24 +1253,9 @@ function scanFlowNodesOf(item) {
 }
 
 /** 表格状态列：四大类汇总 12 个节点的完成情况（校验：全绿才绿，有进行中即蓝，全未开始为灰） */
-const CATEGORY_NODE_KEYS = {
-  profile: ['profile'],
-  composition: ['sbom'],
-  tech: ['vuln', 'malware', 'sensitive'],
-  compliance: ['copyright', 'license', 'rules', 'content'],
-  resilience: ['codesize', 'eol', 'contributors'],
-}
+const CATEGORY_NODE_KEYS = Object.fromEntries(FLOW_STEPS.map(step=>[step.key,step.nodes]))
 
-function scanCategoryColsOf(item) {
-  const byKey = new Map(scanFlowNodesOf(item).map((n) => [n.key, n.status]))
-  return Object.entries(CATEGORY_NODE_KEYS).map(([key, keys]) => {
-    const states = keys.map((k) => byKey.get(k) || 'idle')
-    let status = 'idle'
-    if (states.every((s) => s === 'ok')) status = 'ok'
-    else if (states.some((s) => s === 'run' || s === 'ok')) status = 'run'
-    return { key, status }
-  })
-}
+function scanCategoryColsOf(item) { return sharedFlowStepsOf(item).map(step=>({key:step.key,status:step.status})) }
 
 /* ===== 扫描引擎选择：批量统一 + 单条覆盖 ===== */
 const scanConfigDialog = ref(null)

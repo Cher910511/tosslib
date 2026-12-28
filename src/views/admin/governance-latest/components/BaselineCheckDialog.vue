@@ -191,6 +191,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { BASELINE_SPEC } from '../data/baselineSpec.js'
 import { BASELINE_JUMP } from '../data/baselineJump.js'
 import { BASELINE_IDS, INDICATOR_CAPABILITY, engineOfConfig, nodeForCapabilityType } from '../data/scanEngines.js'
+import { autoBaselineResult,TOOL_UNSUPPORTED_IDS,LOCKED_PASS_IDS } from '../data/baselineEvaluation.js'
 import PassToggle from './PassToggle.vue'
 import { baselineLogsOf } from '../data/governanceStore.js'
 
@@ -198,8 +199,12 @@ const props = defineProps({
   visible: { type: Boolean, default: false },
   item: { type: Object, default: null },
   readonly: { type: Boolean, default: false },
+  inspectLocally: { type: Boolean, default: false },
+  requireScan: { type: Boolean, default: false },
+  preserveSavedResults: { type: Boolean, default: false },
+  scanReady: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:visible', 'save'])
+const emit = defineEmits(['update:visible', 'save', 'inspect'])
 
 /** 当前软件对应的扫描明细链接（按软件名过滤，新窗口打开不打断判定） */
 const scanDetailUrl = computed(() => {
@@ -273,48 +278,13 @@ function scanHintOf(id, item) {
  * 与 scanHintOf 的口径保持一致，只是把结论落到「合格 / 不合格」上。
  */
 /** 扫描工具暂不支持的项：保持未判定，等人工判定，界面标灰并提示（供应链投毒防护） */
-const TOOL_UNSUPPORTED_IDS = ['bs-06']
+
 /** 默认合格的项：初始结论自动合格，用户仍可手动改判（与自动判定项一致） */
-const LOCKED_PASS_IDS = ['bs-07', 'bs-08', 'bs-12', 'bs-13', 'bs-14']
+
 /** 需要展示「判定依据引擎名」的指标：漏洞控制 / 漏洞率 / 恶意软件防护 / 许可证 */
 const ENGINE_LABEL_IDS = ['bs-01', 'bs-02', 'bs-04', 'bs-09']
 
-function autoResultOf(id, item) {
-  if (!item) return 'pending'
-  // 工具不支持项不给结论，等人工判定；默认合格项才直接给合格
-  if (TOOL_UNSUPPORTED_IDS.includes(id)) return 'pending'
-  if (LOCKED_PASS_IDS.includes(id)) return 'pass'
-  const done = (v) => Math.min(v || 0, 100) >= 100
-  switch (id) {
-    case 'bs-01':
-      // 高危及以上漏洞：存在即不合格，没有则合格
-      return (item.vulnCount || 0) > 0 ? 'fail' : 'pass'
-    case 'bs-02': {
-      // 代码漏洞率 = 漏洞数 / 代码量(KL)，阈值 0.7 个/KLOC；无代码量时退回按漏洞数判断
-      const rate = vulnRateOf(item)
-      if (rate !== null) return rate <= 0.7 ? 'pass' : 'fail'
-      return (item.vulnCount || 0) > 0 ? 'fail' : 'pass'
-    }
-    case 'bs-04':
-    case 'bs-06':
-    case 'bs-07':
-      return done(item.malwareProgress) ? 'pass' : 'pending'
-    case 'bs-05':
-      return item.repoUrl ? 'pass' : 'fail'
-    case 'bs-08':
-      return /^https:/i.test(item.repoUrl || '') ? 'pass' : 'fail'
-    case 'bs-09':
-      return item.license && item.license !== '—' ? 'pass' : 'fail'
-    case 'bs-10':
-      return done(item.copyrightProgress) ? 'pass' : 'pending'
-    case 'bs-11':
-      return /(alpha|beta|rc)/i.test(item.version || '') ? 'fail' : 'pass'
-    case 'bs-12':
-      return item.repoUrl ? 'pass' : 'fail'
-    default:
-      return 'pending'
-  }
-}
+function autoResultOf(id,item){return autoBaselineResult(id,item,{requireScan:props.requireScan,scanReady:props.scanReady})}
 
 const rows = computed(() => {
   const byId = new Map(BASELINE_SPEC.map((i) => [i.id, i]))
@@ -365,6 +335,10 @@ const orgText = (orgs) => {
 
 /** 另开页面打开该指标的跳转位置（软件详情页对应页签） */
 function openJump(row) {
+  if (props.inspectLocally) {
+    emit('inspect', row.jump)
+    return
+  }
   if (!row.jump) return
   const id = props.item?.id
   if (!id) return
@@ -475,7 +449,7 @@ watch(
       const defaultPass = LOCKED_PASS_IDS.includes(id)
       records[id] = {
         // 工具不支持项保持未判定等人工；默认合格项初始给合格；其余沿用已有判定
-        result: toolUnsupported ? 'pending' : (c.result && c.result !== 'pending' ? c.result : (defaultPass ? 'pass' : autoResult)),
+        result: props.requireScan && !props.scanReady ? 'pending' : props.preserveSavedResults && c.result ? c.result : toolUnsupported ? 'pending' : (c.result && c.result !== 'pending' ? c.result : (defaultPass ? 'pass' : autoResult)),
         source: toolUnsupported || defaultPass ? 'default' : (cap.auto ? 'auto' : 'manual'),
         engine: cap.auto ? engine?.id || '' : '',
         edited: c.source === 'auto' && !!c.edited,

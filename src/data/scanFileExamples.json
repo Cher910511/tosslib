@@ -1,0 +1,102 @@
+[
+  {
+    "id": "sample-Dubbo",
+    "type": "软件",
+    "name": "Dubbo-扫描结果示例.xlsx",
+    "size": 9650,
+    "rows": 2,
+    "time": "2026-12-20T10:30:00+08:00",
+    "remark": "复核两个版本的主许可证。",
+    "author": "张建国"
+  },
+  {
+    "id": "sample-netty-common",
+    "type": "组件",
+    "name": "netty-common-扫描结果示例.xlsx",
+    "size": 10785,
+    "rows": 2,
+    "time": "2026-12-19T10:30:00+08:00",
+    "remark": "补充 Maven 坐标，核对所属软件。",
+    "author": "王明远"
+  },
+  {
+    "id": "sample-Fastjson2",
+    "type": "软件",
+    "name": "Fastjson2-扫描结果示例.xlsx",
+    "size": 9716,
+    "rows": 3,
+    "time": "2026-12-18T10:30:00+08:00",
+    "remark": "按版本整理 SCA 结果，供比对。",
+    "author": "陈晓峰"
+  },
+  {
+    "id": "sample-jackson-core",
+    "type": "组件",
+    "name": "jackson-core-扫描结果示例.xlsx",
+    "size": 10862,
+    "rows": 3,
+    "time": "2026-12-17T10:30:00+08:00",
+    "remark": "补录三个补丁版本的源码仓地址。",
+    "author": "李思远"
+  },
+  {
+    "id": "sample-Kafka",
+    "type": "软件",
+    "name": "Kafka-扫描结果示例.xlsx",
+    "size": 9586,
+    "rows": 1,
+    "time": "2026-12-16T10:30:00+08:00",
+    "remark": "本次仅复核恶意代码扫描结果。",
+    "author": "刘洋"
+  },
+  {
+    "id": "sample-commons-lang3",
+    "type": "组件",
+    "name": "commons-lang3-扫描结果示例.xlsx",
+    "size": 10784,
+    "rows": 2,
+    "time": "2026-12-15T10:30:00+08:00",
+    "remark": "已核对许可证名称。",
+    "author": "张建国"
+  },
+  {
+    "id": "sample-Shiro",
+    "type": "软件",
+    "name": "Shiro-扫描结果示例.xlsx",
+    "size": 9696,
+    "rows": 2,
+    "time": "2026-12-14T10:30:00+08:00",
+    "remark": "补充版权声明，请按版本核对。",
+    "author": "王明远"
+  },
+  {
+    "id": "sample-slf4j-api",
+    "type": "组件",
+    "name": "slf4j-api-扫描结果示例.xlsx",
+    "size": 10772,
+    "rows": 2,
+    "time": "2026-12-13T10:30:00+08:00",
+    "remark": "",
+    "author": "陈晓峰"
+  },
+  {
+    "id": "sample-Airflow",
+    "type": "软件",
+    "name": "Airflow-扫描结果示例.xlsx",
+    "size": 9768,
+    "rows": 4,
+    "time": "2026-12-12T10:30:00+08:00",
+    "remark": "对比四个版本的依赖清单。",
+    "author": "李思远"
+  },
+  {
+    "id": "sample-log4j-core",
+    "type": "组件",
+    "name": "log4j-core-扫描结果示例.xlsx",
+    "size": 10796,
+    "rows": 2,
+    "time": "2026-12-11T10:30:00+08:00",
+    "remark": "更新组件版本和所属软件信息。",
+    "author": "刘洋"
+  }
+]

@@ -3,7 +3,7 @@
     <!-- 侧边栏 -->
     <aside class="doc-aside">
       <div class="doc-aside-top">
-        <RouterLink class="doc-back-link" to="/software/openapi-tools" title="返回 OpenAPI">
+        <RouterLink class="doc-back-link" to="/software/openapi-tools" title="返回治理工具">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </RouterLink>
         <span class="doc-aside-title">OpenAPI 文档</span>
@@ -27,7 +27,7 @@
       <article class="doc-article">
         <header class="doc-article-head">
           <nav class="doc-breadcrumb" aria-label="面包屑">
-            <RouterLink to="/software/openapi-tools">OpenAPI</RouterLink>
+            <RouterLink to="/software/openapi-tools">治理工具</RouterLink>
             <span class="doc-crumb-sep" aria-hidden="true">/</span>
             <span class="doc-crumb-current">{{ currentTitle }}</span>
           </nav>

@@ -232,6 +232,7 @@
               <option value="待扫描">待扫描</option>
               <option value="扫描中">扫描中</option>
               <option value="成功">成功</option>
+              <option value="失败">失败</option>
             </select>
           </span>
         </div>
@@ -243,6 +244,7 @@
               <option value="待扫描">待扫描</option>
               <option value="扫描中">扫描中</option>
               <option value="成功">成功</option>
+              <option value="失败">失败</option>
             </select>
           </span>
         </div>
@@ -254,6 +256,7 @@
               <option value="待扫描">待扫描</option>
               <option value="扫描中">扫描中</option>
               <option value="成功">成功</option>
+              <option value="失败">失败</option>
             </select>
           </span>
         </div>
@@ -470,7 +473,7 @@
               <th v-if="activeStep === 1">备份状态</th>
               <th v-if="activeStep === 2">基础画像</th>
               <th v-if="activeStep === 2">软件成分分析</th>
-              <th v-if="activeStep === 2">代码技术安全</th>
+              <th v-if="activeStep === 2">恶意软件</th>
               <th v-if="activeStep === 2">合法合规</th>
               <th v-if="activeStep === 2">供应链韧性</th>
               <th v-if="activeStep === 3">审核状态</th>
@@ -481,7 +484,19 @@
           </thead>
           <tbody>
             <template v-for="item in paginatedList" :key="item.id">
-              <tr>
+              <GovernanceResultRow v-if="activeStep === 2" :item="item" :selected="!!item.selected"
+                :time="item.createdAt" :baseline-label="baselineStatusText(item)" :baseline-tone="scoreToneClass(item)"
+                :baseline-hint="baselineBlockReason(item)"
+                @select="item.selected=$event" @version="goDetail(item)" @baseline="openScoreDialog(item)">
+                <template #actions>
+                  <button class="gov-link-sub" :disabled="isScanConfigLocked(item)" @click="openScanConfig(item)">扫描</button>
+                  <span class="gov-sep">|</span><button class="gov-link-sub" @click="openDetailDrawer(item)">详情</button>
+                  <span class="gov-sep">|</span><button class="gov-link-sub" @click="viewLog(item)">日志</button>
+                  <span class="gov-sep">|</span><button class="gov-link-sub gov-link-sub--danger" @click="openRemoveConfirm(item)">作废</button>
+                  <span class="gov-sep">|</span><button class="gov-link-sub" @click="toggleScan(item)">{{ item._scanOpen ? '▾' : '▸' }}</button>
+                </template>
+              </GovernanceResultRow>
+              <tr v-else>
                 <td class="col-chk">
                   <input type="checkbox" v-model="item.selected" />
                 </td>
@@ -501,27 +516,12 @@
                 <td v-if="activeStep !== 0 && activeStep !== 3 && activeStep !== 4 && activeStep !== 2">
                   <button type="button" class="gov-link" @click="goDetail(item)">{{ item.version }}</button>
                 </td>
-                <td v-if="activeStep === 2">{{ item.name }}</td>
-                <td v-if="activeStep === 2">
-                  <button type="button" class="gov-link" @click="goDetail(item)">{{ item.version }}</button>
-                </td>
                 <td v-if="activeStep === 3 || activeStep === 4">{{ item.name }}</td>
                 <td v-if="activeStep === 3 || activeStep === 4">
                   <button type="button" class="gov-link" @click="goDetail(item)">{{ item.version }}</button>
                 </td>
                 <td v-if="activeStep !== 0">{{ item.lang || '—' }}</td>
                 <td v-if="activeStep !== 0">{{ item.license || '—' }}</td>
-                <td v-if="activeStep === 2">
-                  <button
-                    type="button"
-                    class="gov-baseline-cell"
-                    :class="scoreToneClass(item)"
-                    :title="baselineBlockReason(item) || '基线指标全部合格'"
-                    @click="openScoreDialog(item)"
-                  >
-                    <span class="gov-baseline-state">{{ baselineStatusText(item) }}</span>
-                  </button>
-                </td>
                 <td v-if="activeStep === 4">
                   <span class="gov-vuln-badge" :class="(item.vulnCount || 0) > 0 ? 'vuln--has' : 'vuln--none'">{{ item.vulnCount ?? 0 }}</span>
                 </td>
@@ -557,11 +557,6 @@
                 <td v-if="activeStep === 1">
                   <span class="gov-badge" :class="badgeClass(item.backupStatus)">{{ item.backupStatus }}</span>
                 </td>
-                <template v-if="activeStep === 2">
-                  <td v-for="c in scanCategoryColsOf(item)" :key="'st-' + c.key">
-                    <span class="gov-scan-sub" :class="scanBadgeByState(c.status)">{{ statusTextOfState(c.status) }}</span>
-                  </td>
-                </template>
               <td v-if="activeStep === 3">
                 <span class="gov-badge" :class="badgeClass(item.reviewStatus)">{{ item.reviewStatus }}</span>
               </td>
@@ -573,25 +568,6 @@
                 <span class="gov-badge" :class="badgeClass(item.warehouseStatus)">{{ item.warehouseStatus }}</span>
               </td>
               <td class="col-op">
-                <!-- 第三步（软件技术评估）：扫描 / 详情 / 日志 / 作废 -->
-                <template v-if="activeStep === 2">
-                  <button
-                    type="button"
-                    class="gov-link-sub"
-                    :disabled="isScanConfigLocked(item)"
-                    :title="isScanConfigLocked(item) ? '扫描中不可修改扫描设置，请等待扫描完成' : ''"
-                    @click="openScanConfig(item)"
-                  >扫描</button>
-                  <span class="gov-sep">|</span>
-                  <button type="button" class="gov-link-sub" @click="openDetailDrawer(item)">详情</button>
-                  <span class="gov-sep">|</span>
-                  <button type="button" class="gov-link-sub" @click="viewLog(item)">日志</button>
-                  <span class="gov-sep">|</span>
-                  <button type="button" class="gov-link-sub gov-link-sub--danger" @click="openRemoveConfirm(item)">作废</button>
-                  <span class="gov-sep">|</span>
-                  <button type="button" class="gov-link-sub" @click="toggleScan(item)">{{ item._scanOpen ? '▾' : '▸' }}</button>
-                </template>
-                <template v-else>
                   <button type="button" class="gov-link-sub" @click="viewLog(item)">日志</button>
                   <template v-if="activeStep === 0 || activeStep === 1">
                     <span class="gov-sep">|</span>
@@ -605,68 +581,13 @@
                     <span class="gov-sep">|</span>
                     <button type="button" class="gov-link-sub" @click="openReviewModal(item)">审核</button>
                   </template>
-                </template>
               </td>
             </tr>
             <!-- 扫描进度展开行 -->
             <tr v-if="item._scanOpen && activeStep === 2" class="gov-scan-detail-row">
               <td :colspan="colSpan" style="padding: 12px 40px;">
                 <!-- 扫描节点：整行进度条 + 五个环节 -->
-                <div class="gov-scan-flow">
-                  <div class="gov-flow-inner">
-                  <div class="gov-flow-bar">
-                    <div
-                      class="gov-flow-fill"
-                      :class="'is-' + flowStateOf(item)"
-                      :style="{ width: flowPercentOf(item) + '%' }"
-                    />
-                  </div>
-                  <div class="gov-flow-nodes">
-                    <div
-                      v-for="n in flowStepsOf(item)"
-                      :key="n.key"
-                      class="gov-flow-item"
-                      :class="'is-' + n.status"
-                      :title="n.label + '：' + n.data"
-                    >
-                      <span class="gov-flow-name" :title="n.label">{{ n.label }}</span>
-                      <span class="gov-flow-icon">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <template v-if="n.icon === 'doc'">
-                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-                            <path d="M14 3v5h5M9 13h6M9 17h4" />
-                          </template>
-                          <template v-else-if="n.icon === 'code'">
-                            <path d="M9 8l-4 4 4 4M15 8l4 4-4 4" />
-                          </template>
-                          <template v-else-if="n.icon === 'clock'">
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M12 7v5l3 2" />
-                          </template>
-                          <template v-else-if="n.icon === 'rule'">
-                            <path d="M12 4v16M6 8h12" />
-                            <path d="M6 8l-3 6h6zM18 8l-3 6h6z" />
-                          </template>
-                          <template v-else-if="n.icon === 'shield'">
-                            <path d="M12 3l7 4v5c0 4-3 6.5-7 9-4-2.5-7-5-7-9V7z" />
-                            <path d="M12 9v4M12 16h.01" />
-                          </template>
-                          <template v-else-if="n.icon === 'deps'">
-                            <rect x="3" y="4" width="7" height="6" rx="1.5" />
-                            <rect x="14" y="14" width="7" height="6" rx="1.5" />
-                            <path d="M6.5 10v4a2 2 0 0 0 2 2H14" />
-                          </template>
-                          <template v-else>
-                            <circle cx="9" cy="9" r="3" />
-                            <path d="M3 20a6 6 0 0 1 12 0M16 6a3 3 0 0 1 0 6M18 20a6 6 0 0 0-3-5.2" />
-                          </template>
-                        </svg>
-                      </span>
-                      <span class="gov-flow-desc" :title="n.data">{{ n.data }}</span>
-                    </div>
-                  </div>
-                  </div>
-                </div>
+                <GovernanceScanFlow :item="item" />
               </td>
             </tr>
           </template>
@@ -1100,54 +1021,9 @@ Commit：{{ detailItem.commitId || '--' }}
       </div>
     </Teleport>
 
-    <!-- ===== 扫描引擎选择弹窗（三类扫描各自选择引擎） ===== -->
-    <Teleport to="body">
-      <div v-if="scanConfigDialog" class="gov-overlay" @click.self="scanConfigDialog = null">
-        <div class="review-modal" style="width:640px;">
-          <div class="review-modal-hd">
-            <h3 class="review-modal-title">扫描配置</h3>
-            <button type="button" class="review-modal-close" @click="scanConfigDialog = null">&times;</button>
-          </div>
-          <div class="review-modal-body">
-            <p class="scan-cfg-intro">按扫描流程节点选择本次范围并配置对应工具。未勾选节点不会重新扫描，已有结果保持不变。</p>
-            <div class="scan-cfg-run-head">
-              <strong>本次扫描范围</strong>
-              <div>
-                <button type="button" class="scan-cfg-text-btn" @click="cfgSelectedNodes = scanCfgNodeList.map(node => node.key)">全选节点</button>
-                <button type="button" class="scan-cfg-text-btn" @click="cfgSelectedNodes = []">清空选择</button>
-              </div>
-            </div>
-            <div class="scan-cfg-selection-count">已选择 {{ cfgSelectedNodes.length }} 个扫描节点</div>
-            <div class="scan-cfg-sections">
-              <section v-for="section in scanCfgSections" :key="section.key" class="scan-cfg-section">
-                <button type="button" class="scan-cfg-section-hd" :class="{ 'is-selected': isCfgSectionSelected(section), 'is-partial': selectedNodeCount(section) > 0 && !isCfgSectionSelected(section) }" :aria-pressed="isCfgSectionSelected(section)" @click="toggleCfgSection(section, !isCfgSectionSelected(section))">
-                  <span class="scan-cfg-selection-mark" aria-hidden="true"></span>
-                  <span class="scan-cfg-section-title">{{ section.label }}</span>
-                  <span class="scan-cfg-section-data">{{ section.data }}</span>
-                  <span class="scan-cfg-section-count">{{ selectedNodeCount(section) }}/{{ section.nodes.length }}</span>
-                </button>
-                <div class="scan-cfg-section-nodes">
-                  <div v-for="node in section.nodes" :key="node.key" class="scan-cfg-node" :class="{ 'is-selected': cfgSelectedNodes.includes(node.key) }">
-                    <button type="button" class="scan-cfg-node-main" :aria-pressed="cfgSelectedNodes.includes(node.key)" @click="toggleCfgNode(node.key)">
-                      <span class="scan-cfg-selection-mark" aria-hidden="true"></span>
-                      <span><strong>{{ node.label }}</strong><small>{{ node.desc }}</small></span>
-                    </button>
-                    <select v-model="cfgDraft[node.key]" class="gov-native-select scan-cfg-select" :aria-label="`${node.label}扫描引擎`" @change="syncCfgGroup(node.key)">
-                      <option v-for="opt in node.options" :key="opt.id" :value="opt.id">{{ opt.label }}</option>
-                    </select>
-                  </div>
-                </div>
-              </section>
-            </div>
-          </div>
-          <div class="review-modal-ft">
-            <button type="button" class="gov-btn" @click="scanConfigDialog = null">取消</button>
-            <button type="button" class="gov-btn" @click="confirmScanConfig(false)">仅保存配置</button>
-            <button type="button" class="gov-btn gov-btn--danger-fill" :disabled="cfgSelectedNodes.length === 0" @click="confirmScanConfig(true)">保存并扫描选中节点<span v-if="cfgSelectedNodes.length">（{{ cfgSelectedNodes.length }}）</span></button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <ScanConfigDialog :visible="!!scanConfigDialog" :config="cfgDraft"
+      @close="scanConfigDialog = null" @confirm="applyScanConfigDialog" />
+
 
     <!-- ===== 基线指标核查弹窗（替代原国标评分） ===== -->
     <BaselineCheckDialog
@@ -1165,9 +1041,14 @@ import { ref, reactive, computed, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as XLSX from 'xlsx'
 import BaselineCheckDialog from './components/BaselineCheckDialog.vue'
+import GovernanceResultRow from '../../../components/gov/GovernanceResultRow.vue'
+import GovernanceScanFlow from '../../../components/gov/GovernanceScanFlow.vue'
+import ScanConfigDialog from '../../../components/gov/ScanConfigDialog.vue'
+import '../../../styles/inspection.css'
 import { INDICATORS, calcNationalScore, autoScoreRecord } from './data/govIndicators.js'
 import { getInboundRequests, updateInboundStatus } from './data/inboundRequests.js'
-import { SCAN_NODES, groupOfNode, enginesOf, engineDisplayName, normalizeScanConfig } from './data/scanEngines.js'
+import { flowSections, scanSections, scanTools, scanTaskState, flowStepsOf, toolsForSelection } from './data/scanFlow.js'
+import { engineDisplayName, normalizeScanConfig } from './data/scanEngines.js'
 import {
   componentDemands,
   DEMAND_STATUS,
@@ -1327,13 +1208,6 @@ watch(
 // ===== 数据模型：使用共享 store（审批入库页复用同一份软件列表） =====
 import { softwareList, genId, voidSoftware } from './data/governanceStore.js'
 
-// 当前步骤的列表
-function scanStage(progress, threshold) {
-  if (progress === undefined || progress === null) return '待扫描'
-  if (progress < threshold) return '扫描中'
-  return '成功'
-}
-
 /**
  * 五步模型下的步骤号（仅用于本页展示，不改动共享 store 数据）。
  * 当前 store 为四步模型（currentStep 1..4），这里把「已入库」归到第 5 步「软件入库」，
@@ -1386,9 +1260,9 @@ const stepList = computed(() => {
     if (name) list = list.filter(i => i.name.toLowerCase().includes(name))
     if (version) list = list.filter(i => i.version.toLowerCase().includes(version))
     if (date) list = list.filter(i => i.createdAt && i.createdAt.startsWith(date))
-    if (sca) list = list.filter(i => scanStage(i.scanProgress, 33) === sca)
-    if (copyright) list = list.filter(i => scanStage(i.scanProgress, 66) === copyright)
-    if (malware) list = list.filter(i => scanStage(i.scanProgress, 100) === malware)
+    if (sca) list = list.filter(i => statusTextOfState(scanTaskState(i, 'sca')) === sca)
+    if (copyright) list = list.filter(i => statusTextOfState(scanTaskState(i, 'copyright')) === copyright)
+    if (malware) list = list.filter(i => statusTextOfState(scanTaskState(i, 'malware')) === malware)
     if (baseline) list = list.filter(i => baselineStatusText(i) === baseline)
   }
 
@@ -1514,7 +1388,7 @@ const selectedApprovedCount = computed(() =>
 // 表格列数（步骤3 技术评估、步骤5 入库均含「国标评分」列）
 const colSpan = computed(() => {
   // 各步骤实际列数（步骤 3 多出「软件成分分析」，共 15 列）
-  const counts = [10, 10, 15, 10, 11]
+  const counts = [10, 10, 8+flowSections.length, 10, 11]
   return counts[activeStep.value] || 10
 })
 
@@ -1674,178 +1548,18 @@ function startBackup() {
   })
 }
 
-// 步骤3：启动扫描（带进度条动画）
-/**
- * 扫描节点：一条进度条上排四个节点（替换原来的三大引擎条与四块卡片）。
- * 整体进度取三类引擎进度的均值；各节点状态按对应引擎完成情况判定。
- */
-/** 流程条步进：基础画像 → 软件成分分析 → 代码技术安全 → 合法合规 → 供应韧性 */
-const FLOW_STEPS = [
-  { key: 'profile', label: '基础画像', data: 'README、开发商、版本描述', icon: 'doc', nodes: ['profile'] },
-  { key: 'composition', label: '软件成分分析', data: 'SBOM、SCA、依赖关系', icon: 'deps', nodes: ['sbom'] },
-  { key: 'tech', label: '代码技术安全', data: '漏洞、恶意代码、敏感信息', icon: 'shield', nodes: ['vuln', 'malware', 'sensitive'] },
-  { key: 'compliance', label: '合法合规', data: '版权、许可证、规则、内容安全', icon: 'rule', nodes: ['copyright', 'license', 'rules', 'content'] },
-  { key: 'resilience', label: '供应韧性', data: '代码量、EOL、贡献者', icon: 'clock', nodes: ['codesize', 'eol', 'contributors'] },
-]
-
-/** 取某个扫描节点的进度（0-100） */
-function nodeProgressOf(item, key) {
-  if (item?.scanNodeProgress && Object.prototype.hasOwnProperty.call(item.scanNodeProgress, key)) {
-    return Math.min(item.scanNodeProgress[key] || 0, 100)
-  }
-  const node = SCAN_NODES.find((n) => n.key === key)
-  if (!node) return 0
-  return Math.min(item[`${node.progress}Progress`] || 0, 100)
-}
-
-/** 流程条五步状态：组内全部完成→ok，有进行或部分完成→run，全部未开始→idle */
-function flowStepsOf(item) {
-  return FLOW_STEPS.map((step) => {
-    const states = step.nodes.map((k) => {
-      const p = nodeProgressOf(item, k)
-      return p >= 100 ? 'ok' : p > 0 ? 'run' : 'idle'
-    })
-    let status = 'idle'
-    if (states.every((s) => s === 'ok')) status = 'ok'
-    else if (states.some((s) => s === 'run' || s === 'ok')) status = 'run'
-    return { key: step.key, label: step.label, data: step.data, icon: step.icon, status }
-  })
-}
-
-function flowPercentOf(item) {
-  const steps = flowStepsOf(item)
-  const done = steps.filter((s) => s.status === 'ok').length
-  return Math.max(0, Math.min(100, Math.round((done / steps.length) * 100)))
-}
-
-/** 进度条配色：检测全部通过→绿，未开始检测→灰，进行中→品牌红 */
-function flowStateOf(item) {
-  const p = flowPercentOf(item)
-  if (p >= 100) return 'ok'
-  if (p <= 0) return 'idle'
-  return 'run'
-}
-
-/** 节点图标归属：同一类产出共用一组图标，避免为 12 个节点各画一套 */
-const FLOW_ICONS = {
-  profile: 'doc',
-  copyright: 'doc',
-  sbom: 'doc',
-  codesize: 'code',
-  eol: 'clock',
-  rules: 'rule',
-  license: 'rule',
-  content: 'rule',
-  vuln: 'shield',
-  malware: 'shield',
-  sensitive: 'shield',
-  contributors: 'people',
-}
-
-/** 12 个扫描节点：上方节点名，下方该节点包含的数据项（工具只在扫描配置弹窗里选） */
-function scanFlowNodesOf(item) {
-  return SCAN_NODES.map((node) => {
-    const p = nodeProgressOf(item, node.key)
-    return {
-      key: node.key,
-      label: node.label,
-      data: node.data,
-      icon: FLOW_ICONS[node.key] || 'doc',
-      status: p >= 100 ? 'ok' : p > 0 ? 'run' : 'idle',
-    }
-  })
-}
-
-/** 表格状态列：四大类汇总 12 个节点的完成情况（校验：全绿才绿，有进行中即蓝，全未开始为灰） */
-const CATEGORY_NODE_KEYS = {
-  profile: ['profile'],
-  composition: ['sbom'],
-  tech: ['vuln', 'malware', 'sensitive'],
-  compliance: ['copyright', 'license', 'rules', 'content'],
-  resilience: ['codesize', 'eol', 'contributors'],
-}
-
-function scanCategoryColsOf(item) {
-  const byKey = new Map(scanFlowNodesOf(item).map((n) => [n.key, n.status]))
-  return Object.entries(CATEGORY_NODE_KEYS).map(([key, keys]) => {
-    const states = keys.map((k) => byKey.get(k) || 'idle')
-    let status = 'idle'
-    if (states.every((s) => s === 'ok')) status = 'ok'
-    else if (states.some((s) => s === 'run' || s === 'ok')) status = 'run'
-    return { key, status }
-  })
-}
-
 /* ===== 扫描引擎选择：批量统一 + 单条覆盖 ===== */
 const scanConfigDialog = ref(null)
 
-/* ===== 扫描配置：选项预计算 + 普通草稿对象（模板里不调用动态函数、不用代理） ===== */
-/** 暂不在扫描配置弹窗里开放的节点（敏感信息、内容安全后续再上线） */
-const SCAN_CFG_HIDDEN_KEYS = ['sensitive', 'content']
-const scanCfgNodeList = SCAN_NODES.filter((node) => !SCAN_CFG_HIDDEN_KEYS.includes(node.key))
-
-/** 每个节点的可选项一次性算好，模板只做 v-for 渲染 */
-const scanCfgNodes = computed(() =>
-  scanCfgNodeList.map((node) => ({
-    key: node.key,
-    label: node.label,
-    desc: node.desc,
-    progress: node.progress,
-    options: enginesOf(node.key).map((e) => ({ id: e.id, label: engineDisplayName(e.id) })),
-  })),
-)
-const scanCfgSections = computed(() => FLOW_STEPS
-  .map((step) => ({ ...step, nodes: scanCfgNodes.value.filter((node) => step.nodes.includes(node.key)) }))
-  .filter((step) => step.nodes.length > 0))
-
-/** 弹窗里的配置草稿：节点键 → 工具 id */
 const cfgDraft = reactive({})
-const cfgSelectedNodes = ref(scanCfgNodeList.map((node) => node.key))
+const selectedSections = ref([])
+const chosenTools = computed(() => toolsForSelection(selectedSections.value))
 
-function selectedNodeCount(section) {
-  return section.nodes.filter((node) => cfgSelectedNodes.value.includes(node.key)).length
-}
-function isCfgSectionSelected(section) {
-  return selectedNodeCount(section) === section.nodes.length
-}
-function toggleCfgSection(section, checked) {
-  const keys = new Set(cfgSelectedNodes.value)
-  section.nodes.forEach((node) => checked ? keys.add(node.key) : keys.delete(node.key))
-  cfgSelectedNodes.value = [...keys]
-}
-function toggleCfgNode(nodeKey) {
-  const keys = new Set(cfgSelectedNodes.value)
-  if (keys.has(nodeKey)) keys.delete(nodeKey)
-  else keys.add(nodeKey)
-  cfgSelectedNodes.value = [...keys]
-}
-
-/** 联动节点改动后，把同组其余节点一起改成同一个工具 */
-function syncCfgGroup(nodeKey) {
-  const group = groupOfNode(nodeKey)
-  if (!group) return
-  const value = cfgDraft[nodeKey]
-  group.nodes.forEach((key) => { cfgDraft[key] = value })
-}
-
-
-
-/**
- * 扫描中不允许修改扫描设置。
- * 注意：扫描过程只更新 sca/copyright/malwareProgress，不会写 scanProgress，
- * 因此这里按「评估中状态 + 三项子进度是否处于进行中」判断。
- */
 function isScanConfigLocked(item) {
-  if (!item) return false
-  if (item.assessStatus === '评估中') return true
-  return [item.scaProgress, item.copyrightProgress, item.malwareProgress]
-    .some((p) => typeof p === 'number' && p > 0 && p < 100)
+  return item?.assessStatus === '评估中' || scanTools.some(tool => scanTaskState(item, tool.task) === 'run')
 }
-
-/** 选中项里存在扫描中的条目时，禁用批量扫描 / 批量设置扫描配置 */
 const selectedScanLocked = computed(() => stepList.value.some(i => i.selected && isScanConfigLocked(i)))
 
-/** 打开扫描配置弹窗：只负责保存配置，发起扫描由「开始扫描」按钮触发 */
 function openScanConfig(item) {
   const items = item ? [item] : stepList.value.filter(i => i.selected)
   if (!items.length) return
@@ -1853,30 +1567,38 @@ function openScanConfig(item) {
   const normalized = normalizeScanConfig(items[0].scanConfig)
   Object.keys(cfgDraft).forEach((key) => { delete cfgDraft[key] })
   Object.assign(cfgDraft, normalized)
-  // 默认完整扫描；用户可按五个流程节点及节点内的工具选择本次范围。
-  cfgSelectedNodes.value = scanCfgNodeList.map((node) => node.key)
+  selectedSections.value = []
   scanConfigDialog.value = { items }
 }
 
+function applyScanConfigDialog({ config, sections }) {
+  Object.assign(cfgDraft, config)
+  selectedSections.value = sections
+  confirmScanConfig()
+}
+
 /** 保存引擎配置，并按勾选范围选择是否启动扫描 */
-function confirmScanConfig(scanNow = true) {
+function confirmScanConfig() {
   const dlg = scanConfigDialog.value
   if (!dlg) return
+  const tools = chosenTools.value
+  if (!tools.length) return
   const config = normalizeScanConfig({ ...cfgDraft })
+  for (const tool of scanTools) {
+    for (const key of tool.outputs) config[key] = config[tool.key]
+  }
   const now = fmtNow()
   dlg.items.forEach((i) => {
     i.scanConfig = { ...config }
     i.logs = i.logs || []
     const prefix = dlg.items.length > 1 ? '批量配置扫描' : '配置扫描引擎'
-    const scope = scanNow ? cfgSelectedNodes.value.map((key) => scanCfgNodeList.find((node) => node.key === key)?.label).filter(Boolean).join('、') : '仅保存配置'
+    const scope = tools.map(t => t.label).join('、')
     i.logs.push({ time: now, level: 'info', msg: `${prefix}：${engineSummary(config)}；本次范围：${scope}` })
   })
   const items = dlg.items.slice()
-  const nodes = cfgSelectedNodes.value.slice()
   scanConfigDialog.value = null
-  if (!scanNow || !nodes.length) return
   const scannable = items.filter((i) => !isScanConfigLocked(i))
-  if (scannable.length) runScan(scannable, nodes)
+  if (scannable.length) runScan(scannable, tools)
 }
 
 /** 先选择本次扫描范围和引擎，再发起扫描 */
@@ -1887,12 +1609,8 @@ function startScanSelected() {
   openScanConfig()
 }
 
-/** 工具说明文案：按节点拼接，例如「漏洞：华科 SCA，依赖：华科 SCA…」 */
-function engineSummary(config) {
-  return scanCfgNodeList.map((node) => {
-    const id = config?.[node.key] || defaultScanConfig()[node.key]
-    return `${node.short}：${engineDisplayName(id)}`
-  }).join('，')
+function engineSummary(config, tools = scanTools) {
+  return tools.map(t => `${t.label}：${engineDisplayName(config?.[t.key] || defaultScanConfig()[t.key])}`).join('，')
 }
 
 /** 扫描定时器登记：item -> 定时器集合，便于重复扫描或离开页面时统一清理 */
@@ -1910,10 +1628,8 @@ onUnmounted(() => {
   scanTimers.clear()
 })
 
-function runScan(items, nodeKeys = scanCfgNodeList.map((node) => node.key)) {
-  const selected = items
-  const selectedNodes = nodeKeys.slice()
-  const selectedProgress = [...new Set(scanCfgNodeList.filter((node) => selectedNodes.includes(node.key)).map((node) => node.progress))]
+function runScan(selected, tools) {
+  const selectedProgress = tools.map(t => t.task)
   const now = fmtNow()
 
   // 先关闭所有展开行
@@ -1925,22 +1641,32 @@ function runScan(items, nodeKeys = scanCfgNodeList.map((node) => node.key)) {
     clearScanTimers(item)
     item.selected = false
     item.assessStatus = '评估中'
-    if (!item.scanNodeProgress) {
-      item.scanNodeProgress = Object.fromEntries(SCAN_NODES.map((node) => [node.key, nodeProgressOf(item, node.key)]))
+    // 先保存旧记录的独立工具状态，避免单独重扫 SCA 或版权时连带清空其他结果。
+    for (const { task } of scanTools) {
+      if (item[`${task}Progress`] == null && !['sca','copyright','malware'].includes(task)) {
+        item[`${task}Progress`] = scanTaskState(item, task) === 'ok' ? 100 : 0
+      }
     }
-    selectedProgress.forEach((progress) => { item[`${progress}Progress`] = 0 })
-    selectedNodes.forEach((nodeKey) => { item.scanNodeProgress[nodeKey] = 0 })
+    item.scanNodeProgress ||= {}
+    selectedProgress.forEach((progress) => {
+      item[`${progress}Status`] = '扫描中'
+      item[`${progress}Progress`] = 0
+    })
+    tools.flatMap(t => t.outputs).forEach((nodeKey) => { item.scanNodeProgress[nodeKey] = 0 })
     if (idx === 0) item._scanOpen = true
-    item.logs.push({ time: now, level: 'info', msg: `启动扫描节点（${selectedNodes.map((key) => scanCfgNodeList.find((node) => node.key === key)?.label).filter(Boolean).join('、')}；${engineSummary(item.scanConfig)}）` })
-
-    // 仅启动本次勾选的扫描类型；其余进度与历史结果不动。
+    item.logs.push({ time: now, level: 'info', msg: `启动扫描：${engineSummary(item.scanConfig, tools)}` })
     const intervals = []
-    selectedProgress.forEach((progress, progressIndex) => {
-      const progressNodes = selectedNodes.filter((nodeKey) => scanCfgNodeList.find((node) => node.key === nodeKey)?.progress === progress)
+    tools.forEach(({task: progress, outputs: progressNodes}, progressIndex) => {
       const timer = setInterval(() => {
         const key = `${progress}Progress`
+        if (scanTaskState(item, progress) === 'fail') {
+          item[`${progress}Status`] = '失败'
+          clearInterval(timer)
+          return
+        }
         if (item[key] < 100) {
           item[key] = Math.min(100, (item[key] || 0) + Math.floor(Math.random() * (progressIndex === 0 ? 12 : 9)) + 4)
+          if (item[key] >= 100) item[`${progress}Status`] = '成功'
           progressNodes.forEach((nodeKey) => { item.scanNodeProgress[nodeKey] = item[key] })
         } else clearInterval(timer)
       }, 300 + Math.random() * 200)
@@ -1949,16 +1675,20 @@ function runScan(items, nodeKeys = scanCfgNodeList.map((node) => node.key)) {
 
     // 监听全部完成后更新状态
     const checkDone = setInterval(() => {
-      if (selectedProgress.every((progress) => (item[`${progress}Progress`] || 0) >= 100)) {
+      if (selectedProgress.every(key => ['ok', 'fail'].includes(scanTaskState(item, key)))) {
         clearScanTimers(item)
-        setTimeout(() => {
-          const allDone = ['sca', 'copyright', 'malware'].every((progress) => (item[`${progress}Progress`] || 0) >= 100)
-          item.assessStatus = allDone ? '评估完成' : '待评估'
-          // 只记录本次实际执行的工具，并只更新对应扫描类型的自动判定。
-          selectedNodes.forEach((nodeKey) => recordScan(item, nodeKey))
-          applyAutoScores(item, selectedNodes)
-          item.logs.push({ time: fmtNow(), level: 'ok', msg: allDone ? '评估完成，生成治理报告' : '本次选中扫描节点已完成，其他节点结果保持不变' })
-        }, 500)
+        const states = flowStepsOf(item)
+        const failed = states.filter(step => step.status === 'fail')
+        const allDone = states.every(step => step.status === 'ok')
+        item.assessStatus = failed.length ? '评估失败' : allDone ? '评估完成' : '待评估'
+        const completedNodes = tools.filter(t => scanTaskState(item, t.task) === 'ok').flatMap(t => t.outputs)
+        completedNodes.forEach(key => recordScan(item, key))
+        if (completedNodes.length) applyAutoScores(item, completedNodes)
+        item.logs.push({
+          time: fmtNow(), level: failed.length ? 'warn' : 'ok',
+          msg: failed.length ? `扫描失败：${failed.map(step => step.label).join('、')}`
+            : allDone ? '评估完成，生成治理报告' : '本次选中扫描节点已完成，其他节点结果保持不变',
+        })
       }
     }, 200)
 
@@ -2254,15 +1984,9 @@ const detailTabs = [
 
 const assessCards = computed(() => {
   if (!detailItem.value) return []
-  const p = detailItem.value.scanProgress || 0
-  return [
-    { key: 'sca', name: 'SCA 检测', ok: p >= 33 },
-    { key: 'copyright', name: '版权检测', ok: p >= 66 },
-    { key: 'malware', name: '恶意代码检测', ok: p >= 100 },
-    { key: 'sbom', name: '软件物料清单分析', ok: p >= 33 },
-    { key: 'vuln', name: '漏洞分析', ok: p >= 66 },
-    { key: 'license', name: '许可证分析', ok: p >= 66 },
-  ]
+  return flowSections.map(step => ({
+    key: step.key, name: step.label, ok: step.tools.filter(t => !t.disabled).every(t => scanTaskState(detailItem.value, t.task) === 'ok'),
+  }))
 })
 
 function copyRepo(url) {
@@ -2324,1574 +2048,13 @@ function scanBadge(progress) {
   return 'badge--run'
 }
 
-/** 四类节点状态（ok / run / idle）→ 徽标样式与文案 */
-function scanBadgeByState(state) {
-  if (state === 'ok') return 'badge--ok'
-  if (state === 'run') return 'badge--run'
-  return 'badge--warn'
-}
-
 function statusTextOfState(state) {
+  if (state === 'partial') return '部分完成'
+  if (state === 'fail') return '失败'
   if (state === 'ok') return '成功'
   if (state === 'run') return '扫描中'
   return '待扫描'
 }
 </script>
 
-<style scoped>
-/* ===== 页面 ===== */
-.gov-page {
-  padding: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-}
-
-/* ===== KPI 指标条 ===== */
-.gov-kpi {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.gov-kpi-item {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  min-height: 48px;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.gov-kpi-item:hover {
-  border-color: #e5e7eb;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-}
-.gov-kpi-num {
-  font-size: 32px;
-  font-weight: 700;
-  color: #1f2937;
-  font-variant-numeric: tabular-nums;
-  min-width: 26px;
-  line-height: 1;
-}
-.gov-kpi-label {
-  font-size: 14px;
-  color: #6b7280;
-  white-space: nowrap;
-}
-.gov-kpi-item--warn .gov-kpi-num { color: #d97706; }
-.gov-kpi-item--blue .gov-kpi-num { color: #2563eb; }
-.gov-kpi-item--purple .gov-kpi-num { color: #7c3aed; }
-.gov-kpi-item--orange .gov-kpi-num { color: #ea580c; }
-.gov-kpi-item--green .gov-kpi-num { color: #16a34a; }
-.gov-kpi-item--ok .gov-kpi-num { color: #075bd8; }
-
-/* ===== 步骤卡片 ===== */
-.gov-step-cards {
-  display: flex;
-  gap: 0;
-  margin-bottom: 16px;
-}
-.gov-step-card {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 18px 24px;
-  border: 1px solid #e5e7eb;
-  background: #fff;
-  cursor: pointer;
-  font-family: inherit;
-  text-align: left;
-  position: relative;
-  transition: all 0.15s;
-}
-.gov-step-card:first-child {
-  border-radius: 8px 0 0 8px;
-}
-.gov-step-card:last-child {
-  border-radius: 0 8px 8px 0;
-}
-.gov-step-card + .gov-step-card {
-  margin-left: -1px;
-}
-.gov-step-card:hover {
-  border-color: #075bd8;
-  z-index: 1;
-}
-.gov-step-card.is-active {
-  border-color: #075bd8;
-  z-index: 2;
-}
-.gov-step-card-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 700;
-  background: #e5e7eb;
-  color: #9ca3af;
-  flex-shrink: 0;
-  transition: all 0.2s;
-}
-.gov-step-card.is-active .gov-step-card-num {
-  background: #075bd8;
-  color: #fff;
-}
-.gov-step-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.gov-step-card-label {
-  font-size: 15px;
-  font-weight: 600;
-  color: #374151;
-  white-space: nowrap;
-  transition: color 0.2s;
-}
-
-/* ===== 内容区域 ===== */
-.gov-content { }
-
-.gov-content-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.gov-content-info {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.gov-content-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2937;
-}
-.gov-content-desc {
-  font-size: 13px;
-  color: #9ca3af;
-}
-.gov-content-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* 上传按钮（label 包裹隐藏 input） */
-.gov-upload-wrap {
-  display: inline-flex;
-  cursor: pointer;
-}
-.gov-upload-wrap input[type="file"] {
-  display: none;
-}
-.gov-upload-msg {
-  font-size: 12px;
-  color: #16a34a;
-  white-space: nowrap;
-}
-.gov-upload-msg--bar {
-  display: block;
-  margin: 0 0 10px;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  white-space: normal;
-}
-/* 行内上传（操作列） */
-.gov-row-upload {
-  display: inline-flex;
-  cursor: pointer;
-}
-.gov-row-upload input[type="file"] {
-  display: none;
-}
-.gov-row-upload .gov-link-sub {
-  padding: 0;
-}
-
-/* ===== 筛选栏 ===== */
-.gov-filter-bar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 16px;
-}
-.gov-filter-field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.gov-filter-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: #374151;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.gov-filter-wrap {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.gov-filter-input {
-  width: 100%;
-  height: 32px;
-  padding: 0 28px 0 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 13px;
-  font-family: inherit;
-  color: #374151;
-  outline: none;
-  background: #fff;
-  transition: border-color 0.15s;
-  box-sizing: border-box;
-}
-select.gov-filter-input {
-  padding-right: 10px;
-  cursor: pointer;
-  appearance: auto;
-}
-.gov-filter-input:focus {
-  border-color: #075bd8;
-}
-.gov-filter-input::placeholder {
-  color: #9ca3af;
-}
-.gov-filter-clear {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: #9ca3af;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  transition: color 0.15s, background 0.15s;
-}
-.gov-filter-clear:hover {
-  background: #e5e7eb;
-  color: #374151;
-}
-
-/* ===== 审核意见列 ===== */
-.gov-opinion-link {
-  display: inline-block;
-  max-width: 180px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #2563eb;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-underline-offset: 2px;
-  font-size: 12px;
-}
-.gov-opinion-link:hover { color: #1d4ed8; }
-.gov-opinion-empty {
-  color: #d1d5db;
-  cursor: pointer;
-  font-size: 12px;
-}
-
-/* ===== 审核意见历史 ===== */
-.opinion-history-wrap {
-  max-height: 300px;
-  overflow-y: auto;
-  margin: 0 -4px;
-  padding: 0 4px;
-}
-.opinion-history-opinion {
-  max-width: 200px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.gov-op-tag {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 500;
-}
-.gov-op-tag--pass { background: #dcfce7; color: #16a34a; }
-.gov-op-tag--fail { background: #fee2e2; color: #dc2626; }
-
-.review-modal-desc {
-  margin: 0 0 14px;
-  font-size: 13px;
-  color: #6b7280;
-  line-height: 1.5;
-}
-
-/* ===== 按钮 ===== */
-.gov-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 13px;
-  font-weight: 500;
-  color: #374151;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
-  white-space: nowrap;
-  font-family: inherit;
-}
-.gov-btn:hover { border-color: #075bd8; color: #075bd8; }
-.gov-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.gov-btn:disabled:hover { border-color: #e5e7eb; color: #374151; }
-
-.gov-btn--primary {
-  background: #075bd8;
-  color: #fff;
-  border-color: #075bd8;
-}
-.gov-btn--primary:hover { background: #064fba; border-color: #064fba; color: #fff; }
-.gov-btn--primary:disabled { background: #075bd8; border-color: #075bd8; color: #fff; opacity: 0.4; cursor: not-allowed; }
-.gov-btn--primary:disabled:hover { background: #075bd8; border-color: #075bd8; color: #fff; }
-.gov-btn--advance {
-  background: #075bd8;
-  color: #fff;
-  border-color: #075bd8;
-}
-.gov-btn--advance:hover { background: #064fba; border-color: #064fba; color: #fff; }
-
-.gov-btn--danger {
-  background: #fff;
-  color: #dc2626;
-  border-color: #fecaca;
-}
-.gov-btn--danger:hover { background: #fef2f2; border-color: #dc2626; }
-
-/* ===== 卡片 ===== */
-.gov-card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-/* ===== 表格 ===== */
-/* 窄屏或展开进度节点条时表格会比卡片宽，这里提供横向滚动，避免右侧操作列被裁掉 */
-.gov-table-wrap {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-}
-.gov-table-wrap::-webkit-scrollbar { height: 8px; }
-.gov-table-wrap::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
-.gov-table-wrap::-webkit-scrollbar-track { background: #f3f4f6; }
-.gov-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.gov-table th {
-  padding: 10px 14px;
-  text-align: left;
-  font-weight: 600;
-  color: #374151;
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
-  white-space: nowrap;
-}
-/* ===== 审核编辑控件 ===== */
-.gov-select {
-  padding: 4px 8px;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  font-size: 12px;
-  font-family: inherit;
-  color: #374151;
-  background: #fff;
-  outline: none;
-  cursor: pointer;
-  min-width: 80px;
-}
-.gov-select:focus { border-color: #075bd8; }
-.gov-textarea {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 13px;
-  font-family: inherit;
-  resize: vertical;
-  outline: none;
-  box-sizing: border-box;
-  color: #374151;
-}
-.gov-textarea:focus { border-color: #075bd8; }
-.gov-textarea::placeholder { color: #9ca3af; }
-.gov-field { margin-bottom: 4px; }
-.gov-field-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 4px;
-}
-.gov-review-opinion {
-  max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #6b7280;
-  font-size: 12px;
-}
-
-.gov-table td {
-  padding: 10px 14px;
-  border-bottom: 1px solid #f3f4f6;
-  color: #374151;
-}
-.gov-table tbody tr:hover { background: #fafafa; }
-.gov-table tbody tr:last-child td { border-bottom: none; }
-
-.col-chk { width: 36px; text-align: center; }
-.col-repo { max-width: 160px; }
-/* 操作列固定在右侧：横向滚动时始终可见 */
-.col-op {
-  text-align: right;
-  white-space: nowrap;
-  position: sticky;
-  right: 0;
-  background: #fff;
-  box-shadow: -6px 0 8px -6px rgba(0, 0, 0, 0.12);
-}
-.gov-table th.col-op { background: #f9fafb; }
-.gov-table tbody tr:hover td.col-op { background: #fafafa; }
-
-.gov-code {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  font-family: inherit;
-  color: #6b7280;
-  background: #f9fafb;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-.gov-link {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  color: #075bd8;
-  cursor: pointer;
-}
-.gov-link:hover { text-decoration: underline; }
-.gov-link.is-empty { color: #d1d5db; font-weight: 400; }
-.gov-link.is-empty:hover { color: #075bd8; }
-
-.gov-link-sub {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: 12px;
-  color: #6b7280;
-  cursor: pointer;
-}
-.gov-link-sub:disabled {
-  color: #c3c8cf;
-  cursor: not-allowed;
-}
-.gov-link-sub:hover { color: #075bd8; }
-.gov-link-sub--danger { color: #dc2626; }
-.gov-link-sub--danger:hover { color: #b91c1c; }
-
-.gov-sep { margin: 0 5px; color: #d1d5db; font-size: 11px; user-select: none; }
-.gov-muted { color: #9ca3af; }
-
-.gov-empty {
-  text-align: center;
-  color: #9ca3af;
-  padding: 56px 16px !important;
-  font-size: 13px;
-}
-
-/* ===== 扫描子状态徽标 ===== */
-.gov-scan-sub {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-.gov-scan-sub.badge--ok { background: #dcfce7; color: #16a34a; }
-.gov-scan-sub.badge--run { background: #dbeafe; color: #2563eb; }
-.gov-scan-sub.badge--pending { background: #f3f4f6; color: #9ca3af; }
-
-/* ===== 扫描进度展开行 ===== */
-.gov-scan-detail-row td {
-  background: #fafbfc;
-  border-bottom: 1px solid #e5e7eb;
-  padding: 16px 40px !important;
-}
-/* ===== 扫描节点：12 个节点横排，名称在上、数据项在下；空间不够时出现横向滑块 ===== */
-.gov-scan-flow {
-  position: relative;
-  padding: 2px 0 6px;
-  /* 用视口约束容器宽度，避免被表格单元格撑开，从而在窄屏出现自己的横向滑块 */
-  max-width: min(100%, calc(100vw - 360px));
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-}
-.gov-flow-inner {
-  position: relative;
-  /* 流程条为五个大步骤（基础画像 / 软件成分分析 / 代码技术安全 / 合法合规 / 供应韧性） */
-  min-width: 860px;
-}
-.gov-flow-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 24px;
-  height: 8px;
-  background: #eef0f3;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.gov-flow-fill {
-  height: 100%;
-  background: #075bd8;
-  border-radius: 4px;
-  transition: width 0.3s, background 0.3s;
-}
-/* 检测全部通过 → 绿；未开始检测 → 灰；进行中保持品牌红 */
-.gov-flow-fill.is-ok { background: #16a34a; }
-.gov-flow-fill.is-idle { background: #d1d5db; }
-.gov-flow-nodes {
-  position: relative;
-  display: flex;
-  width: 100%;
-}
-.gov-flow-item {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 0 3px;
-}
-.gov-flow-name {
-  max-width: 100%;
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 14px;
-  color: #374151;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.gov-flow-item.is-idle .gov-flow-name { color: #9ca3af; }
-.gov-flow-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 20px;
-  color: #c3c8cf;
-  position: relative;
-  z-index: 1;
-}
-.gov-flow-icon svg {
-  display: block;
-  padding: 3px;
-  box-sizing: content-box;
-  background: #fafbfc;
-  border-radius: 50%;
-}
-.gov-flow-item.is-run .gov-flow-icon { color: #2563eb; }
-.gov-flow-item.is-ok .gov-flow-icon { color: #16a34a; }
-.gov-flow-desc {
-  max-width: 100%;
-  font-size: 10px;
-  line-height: 1.3;
-  color: #9ca3af;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* 窄屏：节点名与数据项收起，只留图标，12 个节点依然一屏看全（悬停仍可看到名称） */
-@media (max-width: 1400px) {
-  /* 窄屏不隐藏文字：保持节点完整可读，由下方 .gov-scan-flow 的横向滑块查看全部节点 */
-  .gov-flow-name,
-  .gov-flow-desc { font-size: 10px; }
-}
-
-/* ===== 徽标 ===== */
-
-/* ===== 徽标 ===== */
-.gov-badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.badge--ok { background: #dcfce7; color: #16a34a; }
-.badge--warn { background: #fef3c7; color: #d97706; }
-.badge--fail { background: #fee2e2; color: #dc2626; }
-.badge--run { background: #dbeafe; color: #2563eb; }
-.badge--pending { background: #f3f4f6; color: #6b7280; }
-
-/* 软件入库：审核状态（拒绝原因记录在日志中） */
-
-.gov-risk {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-.risk--高 { background: #fee2e2; color: #dc2626; }
-.risk--中 { background: #fef3c7; color: #d97706; }
-.risk--低 { background: #dcfce7; color: #16a34a; }
-
-/* ===== 分页 ===== */
-.gov-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  border-top: 1px solid #e5e7eb;
-  background: #fafafa;
-}
-.gov-page-info {
-  font-size: 12px;
-  color: #6b7280;
-}
-.gov-page-selected {
-  font-size: 12px;
-  color: #075bd8;
-  font-weight: 500;
-  margin-left: 8px;
-}
-.gov-page-select-all {
-  display: inline-block;
-  padding: 2px 10px;
-  border: 1px solid #075bd8;
-  background: #fff;
-  font: inherit;
-  font-size: 12px;
-  color: #075bd8;
-  cursor: pointer;
-  border-radius: 4px;
-  line-height: 20px;
-}
-.gov-page-select-all:hover {
-  background: #075bd8;
-  color: #fff;
-}
-
-/* 全选行 */
-.gov-select-all-hint {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  margin-bottom: 8px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-}
-.gov-select-all-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #374151;
-  cursor: pointer;
-  user-select: none;
-}
-.gov-select-all-label input[type="checkbox"] {
-  margin: 0;
-  accent-color: #075bd8;
-}
-.gov-select-all-count {
-  font-size: 12px;
-  color: #075bd8;
-  font-weight: 500;
-}
-
-.gov-page-controls {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.gov-page-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 6px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  font-size: 12px;
-  color: #6b7280;
-  cursor: pointer;
-  transition: all 0.15s;
-  font-family: inherit;
-}
-.gov-page-btn:hover:not(:disabled) {
-  border-color: #075bd8;
-  color: #075bd8;
-}
-.gov-page-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-.gov-page-btn.is-active {
-  background: #075bd8;
-  color: #fff;
-  border-color: #075bd8;
-  font-weight: 600;
-}
-
-/* ===== 日志侧栏 ===== */
-.gov-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.3);
-  z-index: 1000;
-  display: flex;
-  justify-content: flex-end;
-}
-.gov-drawer {
-  width: 480px;
-  max-width: 90vw;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  animation: govDrawerIn 0.2s ease;
-}
-.gov-drawer--wide {
-  width: 640px;
-}
-.gov-drawer-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid #e5e7eb;
-}
-.gov-drawer-title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: #1f2937;
-}
-.gov-drawer-close {
-  padding: 4px 8px;
-  border: none;
-  background: none;
-  font-size: 18px;
-  color: #9ca3af;
-  cursor: pointer;
-  border-radius: 4px;
-  line-height: 1;
-}
-.gov-drawer-close:hover { background: #f3f4f6; color: #374151; }
-.gov-drawer-back {
-  padding: 6px 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 13px;
-  color: #374151;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-  font-family: inherit;
-  white-space: nowrap;
-}
-.gov-drawer-back:hover { border-color: #075bd8; color: #075bd8; }
-.gov-drawer-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px 20px;
-}
-
-.gov-log-row {
-  display: flex;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid #f9fafb;
-  font-size: 13px;
-  align-items: flex-start;
-}
-.gov-log-time {
-  color: #9ca3af;
-  white-space: nowrap;
-  font-family: inherit;
-  font-size: 12px;
-  min-width: 90px;
-}
-.gov-log-level {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 3px;
-  min-width: 36px;
-  text-align: center;
-}
-.level--info { background: #f3f4f6; color: #6b7280; }
-.level--ok { background: #dcfce7; color: #16a34a; }
-.level--warn { background: #fef3c7; color: #d97706; }
-.level--fail { background: #fee2e2; color: #dc2626; }
-.gov-log-msg { color: #374151; flex: 1;margin-left: 10px; }
-
-.gov-empty-sm {
-  color: #9ca3af;
-  font-size: 13px;
-  text-align: center;
-  padding: 32px 0;
-  margin: 0;
-}
-
-@keyframes govDrawerIn {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-
-/* ===== 软件详情页 ===== */
-.gov-detail-page { margin: 0 auto; }
-.gd-topbar { margin-bottom: 16px; }
-.gd-back {
-  display: inline-flex;
-  padding: 6px 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 13px;
-  color: #374151;
-  cursor: pointer;
-  font-family: inherit;
-}
-.gd-back:hover { border-color: #075bd8; color: #075bd8; }
-
-/* Hero 卡片 */
-.gd-hero {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 12px 16px; padding: 20px 24px;
-  background: #fff; border-radius: 10px; border: 1px solid #e5e7eb;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.04); margin-bottom: 16px;
-}
-.gd-hero-lead { flex: 1 1 220px; min-width: 0; }
-.gd-hero-title {
-  margin: 0 0 8px; font-size: 24px; font-weight: 700; color: #111827; line-height: 1.3;
-}
-.gd-hero-meta-strip { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 0; }
-.gd-hero-meta-cell {
-  display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 18px; min-width: 0;
-}
-.gd-hero-meta-cell:first-of-type { padding-left: 0; }
-.gd-hero-meta-cell--grow { flex: 1 1 180px; }
-.gd-hero-meta-k {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9ca3af; line-height: 1.2;
-}
-.gd-hero-meta-v { font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; color: #374151; }
-.gd-hero-meta-v--ver { color: #4571cf; }
-.gd-hero-meta-divider {
-  width: 1px; flex-shrink: 0; align-self: stretch; min-height: 2.75rem; margin: 2px 0;
-  background: linear-gradient(180deg, transparent, #d1d5db 12%, #d1d5db 88%, transparent);
-}
-.gd-hero-actions { flex: 0 0 auto; }
-.gd-hero-time { font-size: 13px; color: #9ca3af; }
-
-/* Tabs */
-.gd-tabs {
-  display: flex; gap: 4px; margin-bottom: 20px;
-  border-bottom: 1px solid #e5e7eb; padding: 0 2px 2px; overflow-x: auto;
-}
-.gd-tab {
-  position: relative; flex-shrink: 0;
-  padding: 10px 14px 12px; border: none; background: none;
-  font-size: 13px; color: #6b7280; cursor: pointer;
-  margin-bottom: -1px; white-space: nowrap; font-family: inherit;
-}
-.gd-tab:hover { color: #111827; }
-.gd-tab.is-active { color: #075bd8; font-weight: 600; }
-.gd-tab.is-active::after {
-  content: ''; position: absolute; left: 12px; right: 12px; bottom: 0;
-  height: 3px; background: #075bd8; border-radius: 2px 2px 0 0;
-}
-
-.gd-tab-panel { margin-top: 20px; }
-.gd-tab-panel--pad { padding: 20px 22px 24px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
-
-/* 软件介绍 左右分栏 */
-.gd-intro-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
-  gap: 24px; align-items: start;
-}
-@media (max-width: 960px) { .gd-intro-split { grid-template-columns: 1fr; } }
-
-.gd-readme-col { min-width: 0; }
-.gd-readme-block { margin-bottom: 0; }
-.gd-readme-title {
-  margin: 0 0 16px; font-size: 18px; font-weight: 700; color: #111827; line-height: 1.35;
-}
-.gd-readme-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.gd-badge-sm {
-  display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px;
-  color: #374151; background: #f3f4f6; border: 1px solid #e5e7eb;
-}
-.gd-badge-sm--accent { background: rgba(7, 91, 216,0.08); border-color: rgba(7, 91, 216,0.25); color: #075bd8; font-weight: 600; }
-.gd-badge-sm--ok { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
-.gd-readme-p { margin: 0 0 12px; font-size: 14px; color: #4b5563; line-height: 1.65; }
-.gd-readme-h3 { margin: 20px 0 10px; font-size: 15px; font-weight: 700; color: #111827; }
-.gd-readme-h3:first-of-type { margin-top: 8px; }
-.gd-readme-pre {
-  margin: 0; padding: 14px 16px; background: #fafafa; border: 1px solid #e5e7eb;
-  border-radius: 8px; overflow-x: auto; font-size: 12px; line-height: 1.5; color: #374151;
-}
-.gd-readme-pre code { font-family: ui-monospace, monospace; }
-.gd-readme-note { font-size: 13px; color: #9ca3af; margin-top: 8px; }
-
-.gd-install-box {
-  display: flex; align-items: stretch; gap: 8px;
-  padding: 12px 14px; background: #fafafa; border: 1px solid #e5e7eb;
-  border-radius: 8px; margin-bottom: 8px;
-}
-.gd-install-cmd { flex: 1; font-family: ui-monospace, monospace; font-size: 13px; color: #111827; word-break: break-all; }
-.gd-install-copy {
-  flex-shrink: 0; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 6px;
-  background: #fff; font-size: 13px; color: #374151; cursor: pointer; font-family: inherit;
-}
-.gd-install-copy:hover { background: #f9fafb; }
-
-/* 右侧栏 */
-.gd-meta-col { min-width: 0; }
-.gd-meta-col-flat { display: flex; flex-direction: column; gap: 0; padding: 4px 0 8px; }
-.gd-link-stack { display: flex; flex-direction: column; }
-.gd-link-entry { padding: 12px 0 14px; }
-.gd-link-label {
-  font-size: 14px; font-weight: 500; color: #9ca3af; letter-spacing: 0.02em; margin-bottom: 8px;
-}
-.gd-link-row {
-  display: flex; align-items: flex-start; gap: 8px; text-decoration: none;
-  color: #111827; font-size: 13px; line-height: 1.45;
-}
-.gd-link-row:hover .gd-link-url { text-decoration: underline; color: #075bd8; }
-.gd-link-url { word-break: break-all; min-width: 0; }
-.gd-link-divider { border: none; border-top: 1px solid #f3f4f6; margin: 0; }
-.gd-meta-sep { border: none; border-top: 1px solid #e5e7eb; margin: 8px 0 4px; }
-.gd-meta-section { padding: 12px 0 8px; }
-.gd-meta-section-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: #111827; }
-.gd-meta-dl { margin: 0; }
-.gd-meta-row {
-  display: grid; grid-template-columns: 88px 1fr; gap: 10px;
-  padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-size: 14px;
-}
-.gd-meta-row:last-child { border-bottom: none; }
-.gd-meta-row dt { color: #9ca3af; font-weight: 500; }
-.gd-meta-row dd { margin: 0; color: #111827; }
-.gd-meta-row-license dd { min-width: 0; }
-.gd-meta-dd-license { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
-.gd-license-pill {
-  display: inline-block; padding: 3px 9px; font-size: 13px;
-  color: #374151; background: #f9fafb; border: 1px solid #e8eaed; border-radius: 6px;
-}
-.gd-meta-row-full { grid-template-columns: 88px 1fr; }
-.mono { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; }
-
-.gd-block { padding: 20px 0; }
-.gd-section-title { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: #111827; }
-
-/* 评估结果 */
-.gd-assess-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-}
-@media (max-width: 700px) { .gd-assess-grid { grid-template-columns: repeat(2, 1fr); } }
-.gd-assess-card { border: 1px solid #e5e7eb; border-radius: 8px; transition: border-color 0.15s; }
-.gd-assess-card:hover { border-color: #075bd8; }
-.gd-assess-card-hd {
-  display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
-}
-.gd-assess-card-name { font-size: 13px; font-weight: 600; color: #374151; }
-.gd-assess-card-status { font-size: 12px; padding: 2px 10px; border-radius: 10px; font-weight: 500; }
-.gd-assess-card-status.is-ok { background: #dcfce7; color: #16a34a; }
-.gd-assess-card-status.is-pending { background: #f3f4f6; color: #9ca3af; }
-
-.gd-report-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-.gd-report-item {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px;
-}
-
-/* 时间线 */
-.gd-timeline { position: relative; padding-left: 20px; }
-.gd-timeline::before {
-  content: ''; position: absolute; left: 6px; top: 4px; bottom: 4px;
-  width: 2px; background: #e5e7eb; border-radius: 1px;
-}
-.gd-timeline-item { position: relative; padding: 0 0 16px 16px; }
-.gd-timeline-item:last-child { padding-bottom: 0; }
-.gd-timeline-dot {
-  position: absolute; left: -16px; top: 4px;
-  width: 12px; height: 12px; border-radius: 50%;
-  background: #e5e7eb; border: 2px solid #fff; z-index: 1;
-}
-.gd-timeline-body { }
-.gd-timeline-action { font-size: 13px; font-weight: 500; color: #374151; }
-.gd-timeline-time { font-size: 11px; color: #9ca3af; margin-left: 8px; }
-
-/* 日志 */
-.gd-log-list { }
-.gd-log-row { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f9fafb; font-size: 13px; }
-.gd-log-time { color: #9ca3af; white-space: nowrap; font-size: 12px; min-width: 100px; }
-.gd-log-level { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 3px; min-width: 36px; text-align: center; }
-.gd-log-msg { color: #374151; flex: 1; }
-.gd-empty { color: #9ca3af; font-size: 13px; text-align: center; padding: 24px; margin: 0; }
-
-/* 占位 */
-.gd-placeholder { padding: 48px 24px; text-align: center; background: #fff; border: 1px dashed #e5e7eb; border-radius: 12px; }
-.gd-placeholder-text { margin: 0; color: #9ca3af; font-size: 14px; }
-
-/* 侧栏详情 */
-.detail-section-title {
-  margin: 0 0 10px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #1f2937;
-}
-.detail-section-title:not(:first-child) { margin-top: 24px; }
-.detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.detail-table--pairs tr { border-bottom: 1px solid #f3f4f6; }
-.detail-table--pairs td { padding: 8px 10px; text-align: left; }
-.dt-label { font-weight: 600; color: #374151; width: 120px; white-space: nowrap; vertical-align: top; }
-.dt-value { color: #1f2937; word-break: break-all; }
-.detail-desc-block {
-  margin-top: 10px;
-  padding: 12px 14px;
-  background: #f9fafb;
-  border-radius: 6px;
-  font-size: 13px;
-  color: #4b5563;
-  line-height: 1.6;
-}
-.gov-drawer-back {
-  padding: 6px 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 13px;
-  color: #374151;
-  cursor: pointer;
-  font-family: inherit;
-}
-.gov-drawer-back:hover { border-color: #075bd8; color: #075bd8; }
-
-/* ===== 审核弹窗 ===== */
-.review-modal {
-  margin: auto;
-  background: #fff;
-  border-radius: 12px;
-  width: 460px;
-  max-width: 90vw;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
-  animation: reviewModalIn 0.2s ease;
-}
-.review-modal-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 24px;
-  border-bottom: 1px solid #f3f4f6;
-}
-.review-modal-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2937;
-}
-.review-modal-close {
-  padding: 4px 8px;
-  border: none;
-  background: none;
-  font-size: 18px;
-  color: #9ca3af;
-  cursor: pointer;
-  border-radius: 4px;
-  line-height: 1;
-}
-.review-modal-close:hover { background: #f3f4f6; color: #374151; }
-.review-modal-body {
-  padding: 20px 24px;
-}
-.review-modal-ft {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 16px 24px;
-  border-top: 1px solid #f3f4f6;
-}
-
-.review-software-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-  padding: 10px 14px;
-  background: #f9fafb;
-  border-radius: 8px;
-}
-.review-software-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1f2937;
-}
-.review-software-ver {
-  font-size: 13px;
-  color: #6b7280;
-}
-.review-software-lang {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: #e5e7eb;
-  color: #4b5563;
-}
-
-/* 审核弹窗：国标评分展示 */
-.review-score {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-  padding: 10px 14px;
-  background: #f9fafb;
-  border: 1px solid #eceef2;
-  border-left: 3px solid #075bd8;
-  border-radius: 8px;
-}
-.review-score-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
-}
-.review-score-val {
-  font-size: 18px;
-  font-weight: 800;
-  color: #16a34a;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.review-score-val.is-empty {
-  color: #d1d5db;
-}
-.review-score-hint {
-  margin-left: auto;
-  font-size: 11px;
-  color: #d97706;
-}
-
-.review-field {
-  margin-bottom: 16px;
-}
-.review-field:last-child {
-  margin-bottom: 0;
-}
-.review-field-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 8px;
-}
-
-.review-radio-group {
-  display: flex;
-  gap: 12px;
-}
-.review-radio {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.15s;
-  flex: 1;
-  user-select: none;
-}
-.review-radio input {
-  display: none;
-}
-.review-radio:hover {
-  border-color: #d1d5db;
-}
-.review-radio.is-pass {
-  border-color: #16a34a;
-  background: #f0fdf4;
-}
-.review-radio.is-fail {
-  border-color: #dc2626;
-  background: #fef2f2;
-}
-.review-radio-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid #d1d5db;
-  flex-shrink: 0;
-  position: relative;
-  transition: border-color 0.15s;
-}
-.review-radio.is-pass .review-radio-dot {
-  border-color: #16a34a;
-}
-.review-radio.is-pass .review-radio-dot::after {
-  content: '';
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #16a34a;
-}
-.review-radio.is-fail .review-radio-dot {
-  border-color: #dc2626;
-}
-.review-radio.is-fail .review-radio-dot::after {
-  content: '';
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #dc2626;
-}
-.review-radio-text {
-  font-size: 14px;
-  font-weight: 500;
-  color: #374151;
-}
-.review-radio.is-pass .review-radio-text { color: #16a34a; }
-.review-radio.is-fail .review-radio-text { color: #dc2626; }
-
-.review-textarea {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  font-size: 13px;
-  font-family: inherit;
-  resize: vertical;
-  outline: none;
-  box-sizing: border-box;
-  color: #374151;
-  transition: border-color 0.15s;
-}
-.review-textarea:focus { border-color: #075bd8; }
-.review-textarea::placeholder { color: #9ca3af; }
-
-/* 扫描配置下拉框 */
-.gov-native-select {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #fff;
-  font-size: 13px;
-  font-family: inherit;
-  color: #374151;
-  outline: none;
-  box-sizing: border-box;
-}
-.gov-native-select:focus { border-color: #075bd8; }
-
-/* 扫描配置：12 个节点单列逐项列出，名称与说明完整展示不截断 */
-.scan-cfg-intro {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #f3f7fd;
-  color: #52657f;
-  font-size: 12px;
-  line-height: 1.6;
-}
-.review-modal-body:has(.scan-cfg-sections) { max-height: 68vh; overflow-y: auto; }
-.scan-cfg-run-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  color: #374151;
-  font-size: 13px;
-}
-.scan-cfg-selection-count { margin: -3px 0 10px; color: #8792a2; font-size: 11px; }
-.scan-cfg-text-btn {
-  padding: 3px 6px;
-  border: 0;
-  color: #075bd8;
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-}
-.scan-cfg-sections { display: flex; flex-direction: column; gap: 8px; }
-.scan-cfg-section { overflow: hidden; border: 1px solid #e6eaf0; border-radius: 8px; background: #fff; }
-.scan-cfg-section-hd {
-  width: 100%;
-  min-height: 38px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 11px;
-  border: 0;
-  background: #f7f9fc;
-  color: inherit;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.scan-cfg-section-hd.is-selected { background: #f1f6fd; }
-.scan-cfg-selection-mark {
-  position: relative;
-  flex: 0 0 15px;
-  width: 15px;
-  height: 15px;
-  border: 1px solid #c7ced8;
-  border-radius: 4px;
-  background: #fff;
-  box-sizing: border-box;
-}
-.scan-cfg-section-hd.is-selected .scan-cfg-selection-mark,
-.scan-cfg-node-main[aria-pressed="true"] .scan-cfg-selection-mark { border-color: #075bd8; background: #075bd8; }
-.scan-cfg-section-hd.is-partial .scan-cfg-selection-mark { border-color: #075bd8; background: #e5efff; }
-.scan-cfg-section-hd.is-selected .scan-cfg-selection-mark::after,
-.scan-cfg-node-main[aria-pressed="true"] .scan-cfg-selection-mark::after {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 2px;
-  width: 4px;
-  height: 7px;
-  border-right: 1.5px solid #fff;
-  border-bottom: 1.5px solid #fff;
-  transform: rotate(45deg);
-}
-.scan-cfg-section-hd.is-partial .scan-cfg-selection-mark::after { content: ''; position: absolute; left: 3px; right: 3px; top: 6px; height: 1.5px; background: #075bd8; }
-.scan-cfg-section-title { flex: 0 0 auto; color: #344054; font-size: 12px; font-weight: 600; }
-.scan-cfg-section-data { min-width: 0; overflow: hidden; color: #8792a2; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.scan-cfg-section-count { margin-left: auto; color: #8792a2; font-size: 11px; white-space: nowrap; }
-.scan-cfg-section-nodes { padding: 0 10px; }
-.scan-cfg-node {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 2px;
-  border-top: 1px solid #f0f2f5;
-}
-.scan-cfg-node.is-selected { background: #fbfdff; }
-.scan-cfg-node-main {
-  flex: 1;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.scan-cfg-node-main .scan-cfg-selection-mark { margin-top: 2px; }
-.scan-cfg-node-main span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.scan-cfg-node-main strong { color: #374151; font-size: 12px; font-weight: 500; }
-.scan-cfg-node-main small { color: #9ca3af; font-size: 10.5px; line-height: 1.35; }
-.scan-cfg-cell-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.scan-cfg-select {
-  flex: 0 0 200px;
-  width: 200px;
-  padding: 5px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-}
-@media (max-width: 680px) {
-  .scan-cfg-node { align-items: flex-start; flex-direction: column; }
-  .scan-cfg-node .scan-cfg-select { width: 100%; flex-basis: auto; }
-  .scan-cfg-section-data { display: none; }
-}
-
-/* 不通过填充按钮 */
-.gov-btn--danger-fill {
-  background: #fff;
-  color: #dc2626;
-  border-color: #fecaca;
-}
-.gov-btn--danger-fill:hover { background: #fef2f2; border-color: #dc2626; }
-.gov-btn--danger-fill:disabled { opacity: 0.4; cursor: not-allowed; }
-.gov-btn--danger-fill:disabled:hover { background: #fff; border-color: #fecaca; color: #dc2626; }
-
-@keyframes reviewModalIn {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-/* 漏洞数徽标 */
-.gov-vuln-badge {
-  display: inline-block;
-  min-width: 24px;
-  padding: 2px 10px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  line-height: 20px;
-}
-.gov-vuln-badge.vuln--none {
-  background: #dcfce7;
-  color: #166534;
-}
-.gov-vuln-badge.vuln--has {
-  background: #fee2e2;
-  color: #991b1b;
-}
-/* 国标评分只读展示（入库阶段不允许修改评分） */
-.gov-score-readonly {
-  font-size: 13px;
-  font-weight: 600;
-  color: #16a34a;
-  font-variant-numeric: tabular-nums;
-  cursor: default;
-}
-.gov-score-readonly.is-empty {
-  color: #d1d5db;
-  font-weight: 500;
-}
-/* 国标评分列色调：达标绿 / 不达标红 / 未评分置灰 */
-.gov-link.gov-score-ok,
-.gov-score-readonly.gov-score-ok {
-  color: #16a34a;
-}
-.gov-link.gov-score-bad,
-.gov-score-readonly.gov-score-bad {
-  color: #dc2626;
-}
-.gov-link.gov-score-empty,
-.gov-score-readonly.gov-score-empty {
-  color: #d1d5db;
-  font-weight: 500;
-}
-/* 基线指标列：状态文字带下划线，点击进入基线核查 */
-.gov-baseline-cell {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.gov-baseline-state {
-  font-weight: 500;
-  text-decoration: underline dotted;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-.gov-baseline-cell.gov-score-ok .gov-baseline-state { color: #15803d; }
-.gov-baseline-cell.gov-score-bad .gov-baseline-state { color: #b91c1c; }
-.gov-baseline-cell.gov-score-empty .gov-baseline-state { color: #b45309; }
-.gov-baseline-cell:hover .gov-baseline-state { text-decoration-style: solid; }
-/* ===== 软件入库步骤：Tab 与组件入库需求反馈 ===== */
-.gov-inbound-tabs {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #e5e7eb;
-}
-.gov-inbound-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 0;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  font-family: inherit;
-  font-size: 13px;
-  color: #6b7280;
-  cursor: pointer;
-}
-.gov-inbound-tab:hover { color: #374151; }
-.gov-inbound-tab.is-active { color: #075bd8; border-bottom-color: #075bd8; font-weight: 600; }
-.gov-inbound-badge {
-  padding: 0 6px;
-  border-radius: 8px;
-  background: #075bd8;
-  color: #fff;
-  font-size: 11px;
-  line-height: 16px;
-}
-
-.gov-demand-panel { display: flex; flex-direction: column; gap: 12px; }
-.gov-demand-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.gov-demand-stats { font-size: 13px; color: #6b7280; }
-.gov-demand-hd .gov-btn { cursor: pointer; }
-.gov-demand-hint { margin: 0; font-size: 12px; line-height: 1.7; color: #9ca3af; }
-.gov-demand-purpose { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gov-demand-reason { margin-left: 6px; font-size: 11.5px; color: #dc2626; cursor: help; }
-</style>
+<style scoped src="../../../styles/governance.css"></style>

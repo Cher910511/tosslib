@@ -158,11 +158,12 @@
 </template>
 
 <script setup>
+import { displayFlowStepsOf as flowStepsOf } from './data/scanFlow.js'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BaselineCheckSidebar from './components/BaselineCheckSidebar.vue'
 import { softwareList, isBaselinePassed } from './data/governanceStore.js'
-import { SCAN_NODES } from './data/scanEngines.js'
+
 
 const route = useRoute()
 const router = useRouter()
@@ -229,37 +230,11 @@ const baselinePassText = computed(() => {
   return `${pass} / 14`
 })
 
-/** 五环节（与治理页流程条口径一致） */
-const FLOW_STEPS = [
-  { key: 'profile', label: '基础画像', data: 'README、开发商、版本描述', nodes: ['profile'] },
-  { key: 'composition', label: '软件成分分析', data: 'SBOM、SCA、依赖关系', nodes: ['sbom'] },
-  { key: 'tech', label: '代码技术安全', data: '漏洞、恶意代码、敏感信息', nodes: ['vuln', 'malware', 'sensitive'] },
-  { key: 'compliance', label: '合法合规', data: '版权、许可证、规则、内容安全', nodes: ['copyright', 'license', 'rules', 'content'] },
-  { key: 'resilience', label: '供应韧性', data: '代码量、EOL、贡献者', nodes: ['codesize', 'eol', 'contributors'] },
-]
-
-function nodeProgress(key) {
-  const node = SCAN_NODES.find((n) => n.key === key)
-  if (!node || !item.value) return 0
-  return Math.min(item.value[`${node.progress}Progress`] || 0, 100)
-}
-
-const flowSteps = computed(() =>
-  FLOW_STEPS.map((step) => {
-    const states = step.nodes.map((k) => {
-      const p = nodeProgress(k)
-      return p >= 100 ? 'ok' : p > 0 ? 'run' : 'idle'
-    })
-    let status = 'idle'
-    if (states.every((s) => s === 'ok')) status = 'ok'
-    else if (states.some((s) => s === 'run' || s === 'ok')) status = 'run'
-    return { ...step, status }
-  }),
-)
+const flowSteps = computed(() => flowStepsOf(item.value))
 
 const scanTasks = computed(() => [
-  { key: 'sca', label: 'SCA 成分与漏洞', progress: scaProgress.value },
-  { key: 'copyright', label: '版权与许可证', progress: copyrightProgress.value },
+  { key: 'sca', label: 'SCA 成分、漏洞与许可证', progress: scaProgress.value },
+  { key: 'copyright', label: '版权报告', progress: copyrightProgress.value },
   { key: 'malware', label: '恶意代码', progress: malwareProgress.value },
 ])
 

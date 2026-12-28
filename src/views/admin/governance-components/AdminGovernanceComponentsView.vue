@@ -480,7 +480,7 @@
               <th v-if="activeStep === 1">备份状态</th>
               <th v-if="activeStep === 2">基础画像</th>
               <th v-if="activeStep === 2">软件成分分析</th>
-              <th v-if="activeStep === 2">代码技术安全</th>
+              <th v-if="activeStep === 2">恶意软件</th>
               <th v-if="activeStep === 2">合法合规</th>
               <th v-if="activeStep === 2">供应链韧性</th>
               <th v-if="activeStep === 3">审核状态</th>
@@ -629,7 +629,7 @@
                   </div>
                   <div class="gov-flow-nodes">
                     <div
-                      v-for="n in flowStepsOf(item)"
+                      v-for="n in displayFlowStepsOf(item)"
                       :key="n.key"
                       class="gov-flow-item"
                       :class="'is-' + n.status"
@@ -1106,38 +1106,8 @@ Commit：{{ detailItem.commitId || '--' }}
       </div>
     </Teleport>
 
-    <!-- ===== 扫描引擎选择弹窗（三类扫描各自选择引擎） ===== -->
-    <Teleport to="body">
-      <div v-if="scanConfigDialog" class="gov-overlay" @click.self="scanConfigDialog = null">
-        <div class="review-modal" style="width:640px;">
-          <div class="review-modal-hd">
-            <h3 class="review-modal-title">扫描配置</h3>
-            <button type="button" class="review-modal-close" @click="scanConfigDialog = null">&times;</button>
-          </div>
-          <div class="review-modal-body">
-            <div class="scan-cfg-grid">
-              <div v-for="node in scanCfgNodes" :key="node.key" class="scan-cfg-cell">
-                <div class="scan-cfg-cell-hd">
-                  <span class="scan-cfg-label">{{ node.label }}</span>
-                  <select
-                    v-model="cfgDraft[node.key]"
-                    class="gov-native-select scan-cfg-select"
-                    @change="syncCfgGroup(node.key)"
-                  >
-                    <option v-for="opt in node.options" :key="opt.id" :value="opt.id">{{ opt.label }}</option>
-                  </select>
-                </div>
-                <p class="scan-cfg-desc">{{ node.desc }}</p>
-              </div>
-            </div>
-          </div>
-          <div class="review-modal-ft">
-            <button type="button" class="gov-btn" @click="scanConfigDialog = null">取消</button>
-            <button type="button" class="gov-btn gov-btn--danger-fill" @click="confirmScanConfig">保存并扫描</button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <ScanConfigDialog :visible="!!scanConfigDialog" :config="cfgDraft"
+      @close="scanConfigDialog=null" @confirm="applyScanConfigDialog" />
 
     <!-- ===== 基线指标核查弹窗（替代原国标评分） ===== -->
     <BaselineCheckDialog
@@ -1160,10 +1130,12 @@ Commit：{{ detailItem.commitId || '--' }}
 import { ref, reactive, computed, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as XLSX from 'xlsx'
+import ScanConfigDialog from '../../../components/gov/ScanConfigDialog.vue'
 import BaselineCheckDialog from '../governance-latest/components/BaselineCheckDialog.vue'
 import { INDICATORS, calcNationalScore, autoScoreRecord } from '../governance-latest/data/govIndicators.js'
 import { getInboundRequests, updateInboundStatus } from '../governance-latest/data/inboundRequests.js'
 import { SCAN_NODES, groupOfNode, enginesOf, engineDisplayName, normalizeScanConfig } from '../governance-latest/data/scanEngines.js'
+import { displayFlowStepsOf, flowSections, scanSections, scanTools, scanTaskState, toolsForSelection, flowStepsOf as sharedFlowStepsOf } from '../governance-latest/data/scanFlow.js'
 import { sbomOf, withGlobalState, dedupeByPurl } from './data/componentSbom.js'
 import {
   componentDemands,
@@ -1533,7 +1505,7 @@ const selectedApprovedCount = computed(() =>
 // 表格列数（步骤3 技术评估、步骤5 入库均含「国标评分」列）
 const colSpan = computed(() => {
   // 各步骤实际列数（步骤3 软件技术评估含「软件成分分析」与「组件数」，共 16 列）
-  const counts = [10, 10, 16, 10, 11]
+  const counts = [10, 10, 9+flowSections.length, 10, 11]
   return counts[activeStep.value] || 10
 })
 
@@ -1699,13 +1671,7 @@ function startBackup() {
  * 整体进度取三类引擎进度的均值；各节点状态按对应引擎完成情况判定。
  */
 /** 流程条步进：基础画像 → 软件成分分析 → 代码技术安全 → 合法合规 → 供应韧性 */
-const FLOW_STEPS = [
-  { key: 'profile', label: '基础画像', data: 'README、开发商、版本描述', icon: 'doc', nodes: ['profile'] },
-  { key: 'composition', label: '软件成分分析', data: 'SBOM、SCA、依赖关系', icon: 'deps', nodes: ['sbom'] },
-  { key: 'tech', label: '代码技术安全', data: '漏洞、恶意代码、敏感信息', icon: 'shield', nodes: ['vuln', 'malware', 'sensitive'] },
-  { key: 'compliance', label: '合法合规', data: '版权、许可证、规则、内容安全', icon: 'rule', nodes: ['copyright', 'license', 'rules', 'content'] },
-  { key: 'resilience', label: '供应韧性', data: '代码量、EOL、贡献者', icon: 'clock', nodes: ['codesize', 'eol', 'contributors'] },
-]
+const FLOW_STEPS = flowSections.map(section=>({...section,nodes:section.rows.map(row=>row.key)}))
 
 /** 取某个扫描节点的进度（0-100） */
 function nodeProgressOf(item, key) {
@@ -1715,18 +1681,7 @@ function nodeProgressOf(item, key) {
 }
 
 /** 流程条五步状态：组内全部完成→ok，有进行或部分完成→run，全部未开始→idle */
-function flowStepsOf(item) {
-  return FLOW_STEPS.map((step) => {
-    const states = step.nodes.map((k) => {
-      const p = nodeProgressOf(item, k)
-      return p >= 100 ? 'ok' : p > 0 ? 'run' : 'idle'
-    })
-    let status = 'idle'
-    if (states.every((s) => s === 'ok')) status = 'ok'
-    else if (states.some((s) => s === 'run' || s === 'ok')) status = 'run'
-    return { key: step.key, label: step.label, data: step.data, icon: step.icon, status }
-  })
-}
+function flowStepsOf(item) { return sharedFlowStepsOf(item) }
 
 function flowPercentOf(item) {
   const steps = flowStepsOf(item)
@@ -1773,72 +1728,22 @@ function scanFlowNodesOf(item) {
 }
 
 /** 表格状态列：四大类汇总 12 个节点的完成情况（校验：全绿才绿，有进行中即蓝，全未开始为灰） */
-const CATEGORY_NODE_KEYS = {
-  profile: ['profile'],
-  composition: ['sbom'],
-  tech: ['vuln', 'malware', 'sensitive'],
-  compliance: ['copyright', 'license', 'rules', 'content'],
-  resilience: ['codesize', 'eol', 'contributors'],
-}
+const CATEGORY_NODE_KEYS = Object.fromEntries(FLOW_STEPS.map(step=>[step.key,step.nodes]))
 
-function scanCategoryColsOf(item) {
-  const byKey = new Map(scanFlowNodesOf(item).map((n) => [n.key, n.status]))
-  return Object.entries(CATEGORY_NODE_KEYS).map(([key, keys]) => {
-    const states = keys.map((k) => byKey.get(k) || 'idle')
-    let status = 'idle'
-    if (states.every((s) => s === 'ok')) status = 'ok'
-    else if (states.some((s) => s === 'run' || s === 'ok')) status = 'run'
-    return { key, status }
-  })
-}
+function scanCategoryColsOf(item) { return sharedFlowStepsOf(item).map(step=>({key:step.key,status:step.status})) }
 
 /* ===== 扫描引擎选择：批量统一 + 单条覆盖 ===== */
 const scanConfigDialog = ref(null)
 
-/* ===== 扫描配置：选项预计算 + 普通草稿对象（模板里不调用动态函数、不用代理） ===== */
-/** 暂不在扫描配置弹窗里开放的节点（敏感信息、内容安全后续再上线） */
-const SCAN_CFG_HIDDEN_KEYS = ['sensitive', 'content']
-const scanCfgNodeList = SCAN_NODES.filter((node) => !SCAN_CFG_HIDDEN_KEYS.includes(node.key))
-
-/** 每个节点的可选项一次性算好，模板只做 v-for 渲染 */
-const scanCfgNodes = computed(() =>
-  scanCfgNodeList.map((node) => ({
-    key: node.key,
-    label: node.label,
-    desc: node.desc,
-    options: enginesOf(node.key).map((e) => ({ id: e.id, label: engineDisplayName(e.id) })),
-  })),
-)
-
-/** 弹窗里的配置草稿：节点键 → 工具 id */
 const cfgDraft = reactive({})
+const selectedSections = ref([])
+const chosenTools = computed(() => toolsForSelection(selectedSections.value))
 
-/** 联动节点改动后，把同组其余节点一起改成同一个工具 */
-function syncCfgGroup(nodeKey) {
-  const group = groupOfNode(nodeKey)
-  if (!group) return
-  const value = cfgDraft[nodeKey]
-  group.nodes.forEach((key) => { cfgDraft[key] = value })
-}
-
-
-
-/**
- * 扫描中不允许修改扫描设置。
- * 注意：扫描过程只更新 sca/copyright/malwareProgress，不会写 scanProgress，
- * 因此这里按「评估中状态 + 三项子进度是否处于进行中」判断。
- */
 function isScanConfigLocked(item) {
-  if (!item) return false
-  if (item.assessStatus === '评估中') return true
-  return [item.scaProgress, item.copyrightProgress, item.malwareProgress]
-    .some((p) => typeof p === 'number' && p > 0 && p < 100)
+  return item?.assessStatus === '评估中' || scanTools.some(tool => scanTaskState(item, tool.task) === 'run')
 }
-
-/** 选中项里存在扫描中的条目时，禁用批量扫描 / 批量设置扫描配置 */
 const selectedScanLocked = computed(() => stepList.value.some(i => i.selected && isScanConfigLocked(i)))
 
-/** 打开扫描配置弹窗：只负责保存配置，发起扫描由「开始扫描」按钮触发 */
 function openScanConfig(item) {
   const items = item ? [item] : stepList.value.filter(i => i.selected)
   if (!items.length) return
@@ -1846,42 +1751,50 @@ function openScanConfig(item) {
   const normalized = normalizeScanConfig(items[0].scanConfig)
   Object.keys(cfgDraft).forEach((key) => { delete cfgDraft[key] })
   Object.assign(cfgDraft, normalized)
+  selectedSections.value = []
   scanConfigDialog.value = { items }
 }
 
-/** 确认引擎配置 → 仅写入条目并记日志，不发起扫描 */
+function applyScanConfigDialog({ config, sections }) {
+  Object.assign(cfgDraft, config)
+  selectedSections.value = sections
+  confirmScanConfig()
+}
+
+/** 保存引擎配置，并按勾选范围选择是否启动扫描 */
 function confirmScanConfig() {
   const dlg = scanConfigDialog.value
   if (!dlg) return
+  const tools = chosenTools.value
+  if (!tools.length) return
   const config = normalizeScanConfig({ ...cfgDraft })
+  for (const tool of scanTools) {
+    for (const key of tool.outputs) config[key] = config[tool.key]
+  }
   const now = fmtNow()
   dlg.items.forEach((i) => {
     i.scanConfig = { ...config }
     i.logs = i.logs || []
     const prefix = dlg.items.length > 1 ? '批量配置扫描' : '配置扫描引擎'
-    i.logs.push({ time: now, level: 'info', msg: `${prefix}：${engineSummary(config)}` })
+    const scope = tools.map(t => t.label).join('、')
+    i.logs.push({ time: now, level: 'info', msg: `${prefix}：${engineSummary(config)}；本次范围：${scope}` })
   })
   const items = dlg.items.slice()
   scanConfigDialog.value = null
-  // 按钮为「保存并扫描」：保存配置后按新配置直接发起扫描，锁定条目跳过
   const scannable = items.filter((i) => !isScanConfigLocked(i))
-  if (scannable.length) runScan(scannable)
+  if (scannable.length) runScan(scannable, tools)
 }
 
-/** 开始扫描：直接按各条目已保存的扫描配置发起，不再弹配置框 */
+/** 先选择本次扫描范围和引擎，再发起扫描 */
 function startScanSelected() {
   const items = stepList.value.filter(i => i.selected)
   if (!items.length) return
   if (items.some(i => isScanConfigLocked(i))) return
-  runScan(items)
+  openScanConfig()
 }
 
-/** 工具说明文案：按节点拼接，例如「漏洞：华科 SCA，依赖：华科 SCA…」 */
-function engineSummary(config) {
-  return scanCfgNodeList.map((node) => {
-    const id = config?.[node.key] || defaultScanConfig()[node.key]
-    return `${node.short}：${engineDisplayName(id)}`
-  }).join('，')
+function engineSummary(config, tools = scanTools) {
+  return tools.map(t => `${t.label}：${engineDisplayName(config?.[t.key] || defaultScanConfig()[t.key])}`).join('，')
 }
 
 /** 扫描定时器登记：item -> 定时器集合，便于重复扫描或离开页面时统一清理 */
@@ -1899,8 +1812,8 @@ onUnmounted(() => {
   scanTimers.clear()
 })
 
-function runScan(items) {
-  const selected = items
+function runScan(selected, tools) {
+  const selectedProgress = tools.map(t => t.task)
   const now = fmtNow()
 
   // 先关闭所有展开行
@@ -1912,49 +1825,54 @@ function runScan(items) {
     clearScanTimers(item)
     item.selected = false
     item.assessStatus = '评估中'
-    item.scaProgress = 0
-    item.copyrightProgress = 0
-    item.malwareProgress = 0
+    // 先保存旧记录的独立工具状态，避免单独重扫 SCA 或版权时连带清空其他结果。
+    for (const { task } of scanTools) {
+      if (item[`${task}Progress`] == null && !['sca','copyright','malware'].includes(task)) {
+        item[`${task}Progress`] = scanTaskState(item, task) === 'ok' ? 100 : 0
+      }
+    }
+    item.scanNodeProgress ||= {}
+    selectedProgress.forEach((progress) => {
+      item[`${progress}Status`] = '扫描中'
+      item[`${progress}Progress`] = 0
+    })
+    tools.flatMap(t => t.outputs).forEach((nodeKey) => { item.scanNodeProgress[nodeKey] = 0 })
     if (idx === 0) item._scanOpen = true
-    item.logs.push({ time: now, level: 'info', msg: `启动扫描（${engineSummary(item.scanConfig)}）` })
-
-    // 三个并行扫描（不同速度模拟）
+    item.logs.push({ time: now, level: 'info', msg: `启动扫描：${engineSummary(item.scanConfig, tools)}` })
     const intervals = []
-    intervals.push(setInterval(() => {
-      if (item.scaProgress < 100) {
-        item.scaProgress = Math.min(100, (item.scaProgress || 0) + Math.floor(Math.random() * 12) + 5)
-      } else {
-        clearInterval(intervals[0])
-      }
-    }, 300 + Math.random() * 200))
-
-    intervals.push(setInterval(() => {
-      if (item.copyrightProgress < 100) {
-        item.copyrightProgress = Math.min(100, (item.copyrightProgress || 0) + Math.floor(Math.random() * 10) + 3)
-      } else {
-        clearInterval(intervals[1])
-      }
-    }, 300 + Math.random() * 200))
-
-    intervals.push(setInterval(() => {
-      if (item.malwareProgress < 100) {
-        item.malwareProgress = Math.min(100, (item.malwareProgress || 0) + Math.floor(Math.random() * 8) + 2)
-      } else {
-        clearInterval(intervals[2])
-      }
-    }, 300 + Math.random() * 200))
+    tools.forEach(({task: progress, outputs: progressNodes}, progressIndex) => {
+      const timer = setInterval(() => {
+        const key = `${progress}Progress`
+        if (scanTaskState(item, progress) === 'fail') {
+          item[`${progress}Status`] = '失败'
+          clearInterval(timer)
+          return
+        }
+        if (item[key] < 100) {
+          item[key] = Math.min(100, (item[key] || 0) + Math.floor(Math.random() * (progressIndex === 0 ? 12 : 9)) + 4)
+          if (item[key] >= 100) item[`${progress}Status`] = '成功'
+          progressNodes.forEach((nodeKey) => { item.scanNodeProgress[nodeKey] = item[key] })
+        } else clearInterval(timer)
+      }, 300 + Math.random() * 200)
+      intervals.push(timer)
+    })
 
     // 监听全部完成后更新状态
     const checkDone = setInterval(() => {
-      if ((item.scaProgress || 0) >= 100 && (item.copyrightProgress || 0) >= 100 && (item.malwareProgress || 0) >= 100) {
+      if (selectedProgress.every(key => ['ok', 'fail'].includes(scanTaskState(item, key)))) {
         clearScanTimers(item)
-        setTimeout(() => {
-          item.assessStatus = '评估完成'
-          // 记录本次扫描使用的工具与时间（可追溯），再自动判定可自动化基线项
-          SCAN_NODES.forEach((node) => recordScan(item, node.key))
-          applyAutoScores(item)
-          item.logs.push({ time: fmtNow(), level: 'ok', msg: '评估完成，生成治理报告' })
-        }, 500)
+        const states = flowStepsOf(item)
+        const failed = states.filter(step => step.status === 'fail')
+        const allDone = states.every(step => step.status === 'ok')
+        item.assessStatus = failed.length ? '评估失败' : allDone ? '评估完成' : '待评估'
+        const completedNodes = tools.filter(t => scanTaskState(item, t.task) === 'ok').flatMap(t => t.outputs)
+        completedNodes.forEach(key => recordScan(item, key))
+        if (completedNodes.length) applyAutoScores(item, completedNodes)
+        item.logs.push({
+          time: fmtNow(), level: failed.length ? 'warn' : 'ok',
+          msg: failed.length ? `扫描失败：${failed.map(step => step.label).join('、')}`
+            : allDone ? '评估完成，生成治理报告' : '本次选中扫描节点已完成，其他节点结果保持不变',
+        })
       }
     }, 200)
 

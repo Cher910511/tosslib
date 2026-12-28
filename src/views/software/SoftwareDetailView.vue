@@ -1147,6 +1147,7 @@ import BaselineCheckSidebar from '../admin/governance-latest/components/Baseline
 import { softwareList } from '../admin/governance-latest/data/governanceStore.js'
 import * as echarts from 'echarts'
 
+const props = defineProps({ inspectionSnapshot: Object })
 const route = useRoute()
 const router = useRouter()
 
@@ -1180,6 +1181,15 @@ const compId = computed(() => {
 const comp = computed(() => getComponentMock(compId.value))
 
 const displayPkg = computed(() => {
+  const snapshot=props.inspectionSnapshot
+  if(snapshot)return {
+    name:snapshot.name,version:snapshot.version,language:snapshot.lang,score:snapshot.score,
+    vulnCount:snapshot.vulnCount,author:snapshot.developer,released:snapshot.publishTime,
+    description:snapshot.desc || '',license:{names:snapshot.license?[snapshot.license]:[]},
+    scm:snapshot.repoUrl,codeLines:snapshot.codeSize,industry:snapshot.industry,
+    vitality:snapshot.vitality,eolDate:snapshot.eolDate,
+  }
+
   const c = comp.value
   if (!c) return {}
   return {

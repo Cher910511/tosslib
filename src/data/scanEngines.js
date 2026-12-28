@@ -15,8 +15,8 @@
 export const SCAN_NODES = [
   {
     key: 'profile',
-    label: '基础画像',
-    short: '基础画像',
+    label: '画像',
+    short: '画像',
     data: 'README、开发商、版本描述',
     desc: 'README、主语言、开发商、发布日期、版本描述',
     tools: ['github-api'],

@@ -89,7 +89,7 @@
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/openapi-tools" active-class="is-active">
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-shield" /></svg>
-          Open API
+          治理工具
         </RouterLink>
         <!-- 安全情报中心（带二级菜单） -->
         <div class="admin-nav-group">
@@ -168,16 +168,6 @@
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
           软件治理（回退）
         </RouterLink>
-        <!-- 软件治理最新版：五步版 12 节点扫描的独立副本 -->
-        <RouterLink
-          v-if="isOwner || isSuperAdmin"
-          class="admin-nav-item"
-          to="/software/admin-flow-steps-latest"
-          active-class="is-active"
-        >
-          <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
-          软件治理（最新版）
-        </RouterLink>
         <!-- 软件治理（组件入库）：复制最新版流程，在流程内选择组件入库 -->
         <RouterLink
           v-if="isOwner || isSuperAdmin"
@@ -187,16 +177,6 @@
         >
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-box" /></svg>
           软件治理（组件入库）
-        </RouterLink>
-        <!-- 组件治理任务：全局共享的任务中心 -->
-        <RouterLink
-          v-if="isOwner || isSuperAdmin"
-          class="admin-nav-item"
-          to="/software/admin-component-tasks"
-          active-class="is-active"
-        >
-          <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
-          组件治理
         </RouterLink>
         <!-- 我的待治理清单（一级菜单，库主可用） -->
         <RouterLink
@@ -208,8 +188,19 @@
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
           我的待治理清单
         </RouterLink>
+        <div v-if="isOwner || isSuperAdmin || canGovern(currentUser) || canApprove(currentUser)" class="admin-nav-group">
+          <div class="admin-nav-item admin-nav-item--group" :class="{'is-open':careOpen}" @click="careOpen=!careOpen">
+            <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
+            <span class="nav-label">看护与治理</span><span class="nav-caret" aria-hidden="true">{{ careOpen?'▾':'▸' }}</span>
+          </div>
+          <div v-show="careOpen" class="admin-nav-submenu">
+            <RouterLink v-if="isOwner || isSuperAdmin || canGovern(currentUser)" class="admin-nav-item admin-nav-item--sub" :to="{name:'admin-gov-steps-latest',query:{user:currentUser.id}}" active-class="is-active"><span class="nav-label">软件治理（最新版）</span></RouterLink>
+            <RouterLink v-if="isOwner || isSuperAdmin || canGovern(currentUser)" class="admin-nav-item admin-nav-item--sub" :to="{name:'admin-component-tasks',query:{user:currentUser.id}}" active-class="is-active"><span class="nav-label">组件治理（最新版）</span></RouterLink>
+            <RouterLink v-if="canGovern(currentUser) || canApprove(currentUser)" class="admin-nav-item admin-nav-item--sub" :to="{name:'governance-inspection',query:{user:currentUser.id}}" active-class="is-active"><span class="nav-label">治理巡检</span></RouterLink>
+          </div>
+        </div>
         <!-- 后台管理（仅平台管理员可见） -->
-        <div v-if="isSuperAdmin" class="admin-nav-group">
+        <div v-if="isSuperAdmin || isInspectionAdmin(currentUser) || canApprove(currentUser)" class="admin-nav-group">
           <div
             class="admin-nav-item admin-nav-item--group"
             :class="{ 'is-open': versionTrainOpen }"
@@ -220,6 +211,8 @@
             <span class="nav-caret" aria-hidden="true">{{ versionTrainOpen ? '▾' : '▸' }}</span>
           </div>
           <div v-show="versionTrainOpen" class="admin-nav-submenu">
+            <RouterLink v-if="canApprove(currentUser)" class="admin-nav-item admin-nav-item--sub" :to="{name:'inspection-approval',query:{user:currentUser.id}}" active-class="is-active"><span class="nav-label">更新审批</span></RouterLink>
+            <template v-if="isSuperAdmin || isInspectionAdmin(currentUser)">
             <RouterLink
               class="admin-nav-item admin-nav-item--sub"
               to="/software/board"
@@ -234,12 +227,20 @@
             >
               <span class="nav-label">软件出入库</span>
             </RouterLink>
+            <RouterLink class="admin-nav-item admin-nav-item--sub" :to="{name:'inspection-request',query:{user:currentUser.id}}" active-class="is-active"><span class="nav-label">巡检需求</span></RouterLink>
             <RouterLink
               class="admin-nav-item admin-nav-item--sub"
               to="/software/scan-details"
               active-class="is-active"
             >
               <span class="nav-label">扫描明细</span>
+            </RouterLink>
+            <RouterLink
+              class="admin-nav-item admin-nav-item--sub"
+              to="/software/external-scan-import"
+              active-class="is-active"
+            >
+              <span class="nav-label">外部扫描结果上传</span>
             </RouterLink>
             <RouterLink
               class="admin-nav-item admin-nav-item--sub"
@@ -269,6 +270,7 @@
             >
               <span class="nav-label">权限设置</span>
             </RouterLink>
+            </template>
           </div>
         </div>
       </nav>
@@ -560,6 +562,7 @@ import {
   SOFTWARE_CATALOG,
   COMPONENT_CATALOG,
 } from '../composables/useAdminSearch'
+import { canGovern, canApprove, isInspectionAdmin } from '../data/inspectionStore.js'
 import { USERS } from '../data/orgData.js'
 import { getMessages, getUnreadCount, markMessageRead, markAllRead } from '../data/messagesStore.js'
 import SearchSelect from '../components/common/SearchSelect.vue'
@@ -624,7 +627,12 @@ function handleLogout() {
 const softwareManageOpen = ref(false)
 
 // 版本火车二级菜单展开状态
-const versionTrainOpen = ref(false)
+const versionTrainOpen = ref(['external-scan-import','patch-plan','inspection-approval','inspection-request'].includes(route.name))
+const careOpen = ref(['admin-gov-steps-latest','admin-component-tasks','governance-inspection','inspection-software-detail'].includes(route.name))
+watch(()=>route.name,name=>{
+  if(['admin-gov-steps-latest','admin-component-tasks','governance-inspection','inspection-software-detail'].includes(name))careOpen.value=true
+  if(['inspection-approval','inspection-request'].includes(name))versionTrainOpen.value=true
+})
 
 // 安全情报中心二级菜单展开状态
 const intelOpen = ref(false)
@@ -656,8 +664,12 @@ const breadcrumbConfig = {
   'detection-report': { currentLabel: '检测报告' },
   'version-train-tree': { currentLabel: '版本火车信息树' },
   'version-train-release': { currentLabel: '版本火车发车' },
+  'governance-inspection': { currentLabel: '治理巡检' },
+  'inspection-approval': { currentLabel: '更新审批' },
+  'inspection-request': { currentLabel: '巡检需求' },
+  'inspection-software-detail': { currentLabel: '软件详情' },
   'patch-plan':       { currentLabel: '软件出入库' },
-  'openapi-tools':    { currentLabel: 'OpenAPI 工具集' },
+  'openapi-tools':    { currentLabel: '治理工具' },
   'sbom-generate':    { parentLabel: '工具集', parentTo: { name: 'toolset' }, currentLabel: 'SBOM 生成' },
   'sbom-analysis':    { parentLabel: '工具集', parentTo: { name: 'toolset' }, currentLabel: '详情分析' },
   'inbound-request': { currentLabel: '软件入库需求反馈' },

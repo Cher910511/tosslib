@@ -176,6 +176,8 @@ export const MENU_PERMISSIONS = [
   // 我的待治理清单：治理人员查看分配给自己的治理任务；平台管理员可见
   { id: 'my-governance-tasks', name: '软件看护-我的待治理清单', desc: '治理人员查看分配给自己的治理任务', grants: ['governor'] },
   { id: 'care-govern', name: '软件看护-软件看护与治理', desc: '软件更新感知与治理，上传治理成果', grants: ['governor'] },
+  { id: 'governance-inspection', name: '治理巡检', desc: '处理存量软件版本巡检，执行扫描并提交更新审批', grants: ['governor', 'audit-expert'] },
+  { id: 'inspection-approval', name: '更新审批', desc: '审核存量软件版本的更新结果并保留历史入库数据', grants: ['audit-expert'] },
   { id: 'care-approve', name: '软件看护-审批入库', desc: '对治理成果进行验收并确认入库', grants: ['audit-expert'] },
   { id: 'admin-console', name: '后台管理', desc: '超级管理员操作界面：软件出入库管理、企业认证审核等', grants: [] },
   { id: 'admin-alert', name: '后台管理-漏洞预警', desc: '发起风险预警，提交软件出入库申请', grants: ['governor'] },

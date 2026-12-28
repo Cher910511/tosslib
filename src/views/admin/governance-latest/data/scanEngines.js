@@ -21,7 +21,7 @@ export const SCAN_NODES = [
     short: '基础画像',
     data: 'README、开发商、版本描述',
     desc: 'README、主语言、开发商、发布日期、版本描述',
-    tools: ['github-api'],
+    tools: ['tosslib-tools'],
     progress: 'sca',
   },
   {
@@ -44,11 +44,11 @@ export const SCAN_NODES = [
   },
   {
     key: 'eol',
-    label: '社区 EOL 日期',
+    label: '停服断供风险',
     short: 'EOL',
     data: '停止维护日期',
     desc: '开源软件社区版停止官方维护与支持的截止日期',
-    tools: ['eol-db'],
+    tools: ['tosslib-tools'],
     progress: 'copyright',
   },
   {
@@ -89,11 +89,11 @@ export const SCAN_NODES = [
   },
   {
     key: 'contributors',
-    label: '贡献者信息',
+    label: '开源社区支持情况',
     short: '贡献者',
     data: '国家及组织分布',
     desc: '贡献者国家分布与组织分布',
-    tools: ['contributor'],
+    tools: ['tosslib-tools'],
     progress: 'copyright',
   },
   {
@@ -111,12 +111,12 @@ export const SCAN_NODES = [
     short: '敏感信息',
     data: '硬编码凭证、密钥泄露',
     desc: '扫描源码中的硬编码密钥、口令与敏感配置泄露',
-    tools: ['sensitive-scan'],
+    tools: ['qianxin-code-guard'],
     progress: 'malware',
   },
   {
     key: 'content',
-    label: '内容安全',
+    label: '违法和不良信息',
     short: '内容安全',
     data: '意识形态、不良信息',
     desc: '不良信息与意识形态风险检测',
@@ -127,6 +127,7 @@ export const SCAN_NODES = [
 
 /** 工具注册表 */
 export const SCAN_ENGINES = [
+  {id:'tosslib-tools',name:'可信开源代码库工具',vendor:'自建',version:'1.0',nodes:['profile','rules','codesize','eol','contributors'],capabilities:['基础画像','综合画像','代码量'],note:'统一获取基础画像及相关统计结果'},
   {
     id: 'github-api',
     name: '第三方公共 API',
@@ -204,7 +205,7 @@ export const SCAN_ENGINES = [
     name: '华为云恶意代码扫描',
     vendor: '华为云',
     version: '2.0',
-    nodes: ['malware'],
+    nodes: ['malware','sensitive'],
     capabilities: ['恶意代码检测', '后门检测', '供应链投毒检测'],
     note: '当前唯一可用引擎；并发能力受限，大批量需排队',
   },
@@ -213,8 +214,8 @@ export const SCAN_ENGINES = [
     name: '奇安信代码安全卫士',
     vendor: '奇安信',
     version: '1.0',
-    nodes: ['malware'],
-    capabilities: ['恶意代码检测', '后门检测', '供应链投毒检测'],
+    nodes: ['malware', 'sensitive'],
+    capabilities: ['恶意代码检测', '后门检测', '供应链投毒检测', '敏感数据安全'],
     note: '奇安信代码安全卫士，恶意代码扫描默认工具',
   },
   {
@@ -258,6 +259,8 @@ export const SCAN_ENGINES = [
 /** 各节点的默认工具 */
 /** 默认工具指定：SCA 联动组（漏洞 / 物料清单 / 许可证）默认选中「链图 SBOM 平台」 */
 const DEFAULT_ENGINE_BY_KEY = {
+  copyright: 'scancode',
+  sensitive: 'qianxin-code-guard',
   vuln: 'liantu',
   sbom: 'liantu',
   license: 'liantu',

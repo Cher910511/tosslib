@@ -59,6 +59,10 @@ import OrgListView from '../views/org/OrgListView.vue'
 import OrgDetailView from '../views/org/OrgDetailView.vue'
 import InboundRequestView from '../views/software/InboundRequestView.vue'
 import FeedbackAuditView from '../views/admin/FeedbackAuditView.vue'
+import InspectionSoftwareDetailView from '../views/admin/InspectionSoftwareDetailView.vue'
+import GovernanceInspectionView from '../views/admin/GovernanceInspectionView.vue'
+import InspectionRequestView from '../views/admin/InspectionRequestView.vue'
+import ExternalScanImportView from '../views/admin/ExternalScanImportView.vue'
 import { DETAIL_LANG_KEYS } from '../data/componentDetailLang.js'
 
 const legacyLangDetailRedirects = DETAIL_LANG_KEYS.map((key) => ({
@@ -211,7 +215,7 @@ const routes = [
         path: 'openapi-tools',
         name: 'openapi-tools',
         component: OpenApiToolsView,
-        meta: { adminTitle: 'OpenAPI' },
+        meta: { adminTitle: '治理工具' },
       },
       {
         path: 'openapi-doc/:docId?',
@@ -291,6 +295,26 @@ const routes = [
         meta: { adminTitle: '版本火车发车' },
       },
       {
+        path: 'inspection-detail',
+        name: 'inspection-software-detail',
+        component: InspectionSoftwareDetailView,
+        meta: { adminTitle: '软件详情' },
+      },
+      {
+        path: 'governance-inspection',
+        name: 'governance-inspection',
+        component: GovernanceInspectionView,
+        meta: { adminTitle: '治理巡检' },
+      },
+      {
+        path: 'inspection-approval',
+        name: 'inspection-approval',
+        component: WarehouseApprovalView,
+        props: { inspectionMode: true },
+        meta: { adminTitle: '更新审批' },
+      },
+      {path:'inspection-request',name:'inspection-request',component:InspectionRequestView,meta:{adminTitle:'巡检需求'}},
+      {
         path: 'patch-plan',
         name: 'patch-plan',
         component: PatchPlanView,
@@ -301,6 +325,12 @@ const routes = [
         name: 'scan-details',
         component: ScanDetailsView,
         meta: { adminTitle: '扫描明细' },
+      },
+      {
+        path: 'external-scan-import',
+        name: 'external-scan-import',
+        component: ExternalScanImportView,
+        meta: { adminTitle: '外部扫描结果上传' },
       },
       {
         path: 'vulnerability-alert',

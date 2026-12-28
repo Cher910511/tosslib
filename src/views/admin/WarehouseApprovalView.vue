@@ -1,7 +1,7 @@
 <template>
   <div class="wav-page">
     <!-- 待入库类型切换：软件 / 组件 -->
-    <div class="wav-tabs">
+    <div v-if="!inspectionMode" class="wav-tabs">
       <button
         type="button"
         class="wav-tab"
@@ -16,6 +16,7 @@
       >组件入库</button>
     </div>
 
+    <p v-if="inspectionMode && !inspectionAuthorized" class="wav-confirm-hint wav-confirm-hint--warn">当前账号无权查看更新审批。</p>
     <!-- 筛选信息 -->
     <section class="wav-card wav-filter-card">
       <header class="wav-card-hd">
@@ -69,21 +70,21 @@
     <!-- 审批列表 -->
     <section v-if="activeTab === 'software'" class="wav-card wav-table-card">
       <header class="wav-card-hd wav-table-hd">
-        <h2 class="wav-table-title">审批入库列表</h2>
+        <h2 class="wav-table-title">{{ inspectionMode ? '更新审批列表' : '审批入库列表' }}</h2>
         <div class="wav-table-actions">
           <span v-if="selectedCount > 0" class="wav-selected-tip">已选 {{ selectedCount }} 项</span>
           <button
             type="button"
             class="wav-btn wav-btn--primary"
-            :disabled="selectedCount === 0"
+            :disabled="inspectionMode ? approvableItems.length === 0 : selectedCount === 0"
             @click="askBatchApprove"
-          >批量审核入库</button>
+          >{{ inspectionMode ? '批量审核更新' : '批量审核入库' }}</button>
           <button
             type="button"
             class="wav-btn wav-btn--danger"
             :disabled="selectedCount === 0"
             @click="askBatchReject"
-          >批量拒绝</button>
+          >{{ inspectionMode ? '批量退回治理' : '批量拒绝' }}</button>
         </div>
       </header>
 
@@ -107,7 +108,7 @@
               <th>漏洞数</th>
               <th>基线指标</th>
               <th>提交时间</th>
-              <th>入库时间</th>
+              <th>{{ inspectionMode ? '更新入库时间' : '入库时间' }}</th>
               <th>审核状态</th>
               <th>操作</th>
             </tr>
@@ -117,7 +118,7 @@
               <td class="wav-td-chk">
                 <input
                   type="checkbox"
-                  :disabled="item.warehouseStatus === '已入库'"
+                  :disabled="!isSelectable(item)"
                   :checked="selectedIds.includes(item.id)"
                   @change="toggleSelect(item)"
                 />
@@ -141,7 +142,7 @@
                   type="button"
                   class="wav-score wav-score--link"
                   :class="scoreTone(item)"
-                  :title="baselineBlockReason(item) || '基线指标全部合格'"
+                  :title="baselineHint(item)"
                   @click="openScore(item)"
                 >
                   {{ baselineStatusText(item) }}
@@ -151,6 +152,16 @@
               <td>{{ item.warehouseTime || '—' }}</td>
               <td><span class="wav-status" :class="'wav-status--' + item.warehouseStatus">{{ item.warehouseStatus }}</span></td>
               <td class="wav-td-op">
+                <template v-if="inspectionMode">
+                  <template v-if="item.warehouseStatus === '待审批'">
+                    <button type="button" class="wav-op wav-op--approve" @click="askApprove(item)">审核更新</button>
+                    <span class="wav-sep">|</span>
+                    <button type="button" class="wav-op" @click="askReturn(item)">退回治理</button>
+                    <span class="wav-sep">|</span>
+                  </template>
+                  <button type="button" class="wav-op" @click="historyItem={name:item.name,version:item.version}">治理历史</button>
+                </template>
+                <template v-else>
                 <template v-if="item.warehouseStatus === '待审批'">
                   <button type="button" class="wav-op wav-op--approve" @click="askApprove(item)">审核入库</button>
                   <span class="wav-sep">|</span>
@@ -162,10 +173,11 @@
                   <button type="button" class="wav-op wav-op--approve" @click="askReapprove(item)">重新审核入库</button>
                 </template>
                 <span v-else class="wav-muted">—</span>
+                </template>
               </td>
             </tr>
             <tr v-if="!paginatedList.length">
-              <td colspan="12" class="wav-empty">暂无符合条件的软件，库主在软件治理中提交入库审核后会在此展示</td>
+              <td colspan="12" class="wav-empty">{{ inspectionMode ? '暂无符合条件的更新申请，治理人员提交更新审批后会在此展示' : '暂无符合条件的软件，库主在软件治理中提交入库审核后会在此展示' }}</td>
             </tr>
           </tbody>
         </table>
@@ -245,34 +257,48 @@
 
     <!-- 只读基线核查弹窗：查看 15 项基线是否全部合格 -->
     <BaselineCheckDialog
+      v-if="!inspectionMode"
       :visible="!!scoreViewItem"
       :item="scoreViewItem"
       readonly
       @update:visible="(v) => { if (!v) scoreViewItem = null }"
     />
 
+    <InspectionBaselineCheckDialog v-if="inspectionMode" :visible="!!scoreViewItem" :item="scoreViewItem" readonly inspect-locally
+      @update:visible="!$event && (scoreViewItem=null)" @inspect="inspectBaselineDetail" />
+    <InspectionHistoryDialog v-if="inspectionMode" :row="historyItem" @close="historyItem=null" />
+
     <!-- 二次确认弹窗 -->
     <div v-if="confirmTarget" class="wav-overlay" @click.self="cancelConfirm">
       <div class="wav-modal wav-modal--sm" role="dialog" aria-modal="true" aria-labelledby="wav-confirm-title">
         <header class="wav-modal-hd">
           <h3 id="wav-confirm-title" class="wav-modal-title">
-            {{ confirmTarget.action === 'approve' ? (confirmTarget.batch ? '批量审核入库' : '确认审核入库')
-              : confirmTarget.action === 'return' ? '退回治理' : (confirmTarget.batch ? '批量拒绝' : '确认拒绝') }}
+            {{ confirmationTitle }}
           </h3>
           <button type="button" class="wav-modal-close" aria-label="关闭" @click="cancelConfirm">✕</button>
         </header>
         <div class="wav-confirm-body">
+          <p v-if="confirmationError" role="alert" class="wav-confirm-hint wav-confirm-hint--warn">{{ confirmationError }}</p>
           <template v-if="confirmTarget.batch">
             <p class="wav-confirm-text">
-              确定要<strong>{{ confirmTarget.action === 'approve' ? '审核入库' : '拒绝' }}</strong>选中的
+              确定要<strong>{{ confirmationVerb }}</strong>选中的
               <strong>{{ confirmTarget.items.length }} 个软件</strong> 吗？
             </p>
             <p class="wav-confirm-sub">{{ confirmTarget.items.map((i) => i.name).join('、') }}</p>
           </template>
           <p v-else class="wav-confirm-text">
-            确定要<strong>{{ confirmTarget.action === 'approve' ? '审核入库' : confirmTarget.action === 'return' ? '退回治理' : '拒绝' }}</strong>软件
+            确定要<strong>{{ confirmationVerb }}</strong>软件
             <strong>{{ confirmTarget.items[0].name }} v{{ confirmTarget.items[0].version }}</strong> 吗？
           </p>
+          <template v-if="inspectionMode">
+            <p class="wav-confirm-hint">{{ confirmTarget.action === 'approve' ? '通过后发布本轮治理结果，更新对应软件版本，并保留历史入库数据。' : '退回后由治理负责人补充处理，再次提交更新审批。' }}</p>
+            <div class="wav-field wav-confirm-reason">
+              <label class="wav-label">{{ confirmTarget.action === 'approve' ? '审批意见' : '退回原因' }} <span class="wav-required">*</span></label>
+              <textarea v-model.trim="rejectReasonInput" class="wav-input wav-textarea" rows="3" maxlength="500"
+                :placeholder="confirmTarget.action === 'approve' ? '请填写审批意见' : '请填写退回原因'"></textarea>
+            </div>
+          </template>
+          <template v-else>
           <template v-if="confirmTarget.action === 'return'">
             <p class="wav-confirm-hint">
               退回后该软件回到「待提交审批」，对应入库需求清单解除锁定，治理负责人可修正回传数据后重新提交审核。
@@ -306,16 +332,16 @@
                 placeholder="请填写拒绝原因"
               ></textarea>
             </div>
-          </template>
+          </template>          </template>
         </div>
         <footer class="wav-modal-ft">
           <button
             type="button"
             class="wav-btn"
             :class="confirmTarget.action === 'approve' ? 'wav-btn--primary' : 'wav-btn--danger'"
-            :disabled="confirmTarget.action === 'reject' && !rejectReasonInput.trim()"
+            :disabled="(inspectionMode || confirmTarget.action === 'reject') && !rejectReasonInput.trim()"
             @click="confirmAction"
-          >{{ confirmTarget.action === 'approve' ? '确认入库' : confirmTarget.action === 'return' ? '确认退回' : '确认拒绝' }}</button>
+          >{{ confirmTarget.action === 'approve' ? (inspectionMode ? '确认更新' : '确认入库') : confirmTarget.action === 'return' ? '确认退回' : '确认拒绝' }}</button>
           <button type="button" class="wav-btn wav-btn--outline" @click="cancelConfirm">取消</button>
         </footer>
       </div>
@@ -402,14 +428,25 @@
 
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { softwareList, approveWarehouse, rejectWarehouse, baselineStats, isBaselinePassed, baselineBlockReason } from '../../data/governanceStore.js'
 import { componentTasks, storeTask, rejectWarehouse as rejectComponentWarehouse } from './governance-components/data/componentTasks.js'
 import { getInboundRequests, updateInboundStatus, lockInboundReview, unlockInboundReview } from '../../data/inboundRequests.js'
 import { sendMessage } from '../../data/messagesStore.js'
 import { USERS } from '../../data/orgData.js'
 import BaselineCheckDialog from '../../components/gov/BaselineCheckDialog.vue'
+import InspectionHistoryDialog from '../../components/gov/InspectionHistoryDialog.vue'
+import InspectionBaselineCheckDialog from './governance-latest/components/BaselineCheckDialog.vue'
+import { inspectionScanReady, inspections, copy, canApprove, reviewInspections } from '../../data/inspectionStore.js'
+import { isBaselinePassed as inspectionBaselinePassed, baselineStats as inspectionBaselineStats, baselineBlockReason as inspectionBaselineHint } from './governance-latest/data/governanceStore.js'
 import SearchSelect from '../../components/common/SearchSelect.vue'
+
+const props = defineProps({ inspectionMode: Boolean })
+const route = useRoute()
+const inspectionActor = computed(() => USERS.find(user => user.id === route.query.user) || USERS[0])
+const inspectionAuthorized = computed(() => canApprove(inspectionActor.value))
+const historyItem = ref(null)
+const confirmationError = ref('')
 
 /** 待入库类型：软件 / 组件 */
 const activeTab = ref('software')
@@ -493,12 +530,16 @@ function closeComponentDetail() {
 const filterOpen = ref(true)
 const filters = reactive({ name: '', owner: '', status: '' })
 
-const STATUS_OPTIONS = [
+const ENTRY_STATUS_OPTIONS = [
   { value: '待审批', label: '待审批' },
   { value: '已入库', label: '已入库' },
   { value: '已拒绝', label: '已拒绝' },
   { value: '已作废', label: '已作废' },
 ]
+const STATUS_OPTIONS = computed(() => props.inspectionMode
+  ? ['待审批','已更新','已退回'].map(value => ({ value, label: value }))
+  : ENTRY_STATUS_OPTIONS)
+
 const PAGE_SIZE_OPTIONS = [
   { value: 10, label: '10条/页' },
   { value: 20, label: '20条/页' },
@@ -506,9 +547,18 @@ const PAGE_SIZE_OPTIONS = [
 ]
 
 /** 审批列表：软件治理中已进入第 2 步（软件入库）的全部软件（新流程：治理结果随模板回传并提交审批后进入） */
-const allApprovalItems = computed(() =>
-  softwareList.value.filter((i) => i.currentStep === 4),
-)
+const allApprovalItems = computed(() => {
+  if (!props.inspectionMode) return softwareList.value.filter(item => item.currentStep === 4)
+  if (!inspectionAuthorized.value) return []
+  return inspections.rounds.filter(round => round.submission).map(round => ({
+    ...copy(round.submission.snapshot),
+    id:round.id,
+    govOwner:round.owner,
+    createdAt:round.submission.at,
+    warehouseTime:round.status === '已更新' ? round.review?.at : '',
+    warehouseStatus:round.status,
+  }))
+})
 
 const filteredList = computed(() => {
   let list = allApprovalItems.value
@@ -568,7 +618,7 @@ watch(pageSize, () => {
 
 /** 基线列色调：全合格绿 / 有不合格红 / 未完成灰 */
 function scoreTone(item) {
-  const s = baselineStats(item)
+  const s = props.inspectionMode ? inspectionBaselineStats(item) : baselineStats(item)
   if (s.fail) return 'wav-score--bad'
   if (s.pass === s.total) return 'wav-score--ok'
   return 'wav-score--empty'
@@ -576,7 +626,7 @@ function scoreTone(item) {
 
 /** 基线状态文案：不合格 > 待核查 > 合格（列表只显示结论，不显示计数） */
 function baselineStatusText(item) {
-  const s = baselineStats(item)
+  const s = props.inspectionMode ? inspectionBaselineStats(item) : baselineStats(item)
   if (s.fail) return '不合格'
   if (s.pass === s.total) return '合格'
   return '待核查'
@@ -585,12 +635,24 @@ function baselineStatusText(item) {
 /* —— 只读基线核查弹窗：点击基线列查看 15 项结论 —— */
 const scoreViewItem = ref(null)
 function openScore(item) {
-  scoreViewItem.value = item
+  scoreViewItem.value = props.inspectionMode ? copy(item) : item
 }
 
 /* —— 版本跳转软件详情 —— */
 const router = useRouter()
-function goSoftwareDetail(item) {
+function baselineHint(item) {
+  return (props.inspectionMode ? inspectionBaselineHint(item) : baselineBlockReason(item)) || '基线指标全部合格'
+}
+function inspectBaselineDetail(jump) {
+  const item=scoreViewItem.value
+  scoreViewItem.value=null
+  goSoftwareDetail(item,jump?.tab || 'intro')
+}
+function goSoftwareDetail(item,tab='intro') {
+  if (props.inspectionMode) {
+    router.push({name:'inspection-software-detail',query:{round:item.id,source:'submitted',from:'approval',user:inspectionActor.value.id,tab}})
+    return
+  }
   router.push({ name: 'software-detail', query: { name: item.name, version: item.version } })
 }
 
@@ -598,11 +660,18 @@ function goSoftwareDetail(item) {
 const selectedIds = ref([])
 
 const selectedItems = computed(() =>
-  allApprovalItems.value.filter((i) => selectedIds.value.includes(i.id) && i.warehouseStatus !== '已入库'),
+  allApprovalItems.value.filter((i) => selectedIds.value.includes(i.id) && isSelectable(i)),
 )
 const selectedCount = computed(() => selectedItems.value.length)
+function inspectionApprovable(item) {
+  const round=inspections.rounds.find(round=>round.id===item.id)
+  const asset=round && inspections.assets[round.key]
+  return item.warehouseStatus==='待审批' && inspectionScanReady(round) && inspectionBaselinePassed(item)
+    && asset?.shelfStatus==='已入库' && asset.revision===round.baseRevision
+}
+const approvableItems = computed(() => props.inspectionMode ? selectedItems.value.filter(inspectionApprovable) : selectedItems.value)
 
-const pageSelectable = computed(() => paginatedList.value.filter((i) => i.warehouseStatus !== '已入库'))
+const pageSelectable = computed(() => paginatedList.value.filter((i) => isSelectable(i)))
 const isAllSelected = computed(() =>
   pageSelectable.value.length > 0 && pageSelectable.value.every((i) => selectedIds.value.includes(i.id)),
 )
@@ -621,7 +690,11 @@ function toggleAll(e) {
   }
 }
 
+function isSelectable(item) {
+  return props.inspectionMode ? inspectionAuthorized.value && item.warehouseStatus === '待审批' : item.warehouseStatus !== '已入库'
+}
 function toggleSelect(item) {
+  if (!isSelectable(item)) return
   const idx = selectedIds.value.indexOf(item.id)
   if (idx === -1) selectedIds.value.push(item.id)
   else selectedIds.value.splice(idx, 1)
@@ -691,6 +764,8 @@ const confirmTarget = ref(null) // { items, action: 'approve' | 'reject', batch 
 const rejectReasonInput = ref('')
 
 function askApprove(item) {
+  rejectReasonInput.value = ''
+  confirmationError.value = ''
   confirmTarget.value = { items: [item], action: 'approve', batch: false }
 }
 function askReject(item) {
@@ -703,28 +778,53 @@ function askReapprove(item) {
 }
 /** 退回治理：退回后解除清单锁定，治理负责人可修正回传数据后再次提交 */
 function askReturn(item) {
+  confirmationError.value = ''
   rejectReasonInput.value = ''
   confirmTarget.value = { items: [item], action: 'return', batch: false }
 }
 /** 批量审核入库 */
 function askBatchApprove() {
-  if (!selectedCount.value) return
-  confirmTarget.value = { items: selectedItems.value, action: 'approve', batch: true }
+  rejectReasonInput.value = ''
+  confirmationError.value = ''
+  if (!approvableItems.value.length) return
+  confirmTarget.value = { items: approvableItems.value, action: 'approve', batch: true }
 }
 /** 批量拒绝（仅对待审批生效，已拒绝的无需重复拒绝） */
 function askBatchReject() {
+  confirmationError.value = ''
+  if (props.inspectionMode) {
+    if (!selectedCount.value) return
+    rejectReasonInput.value = ''
+    confirmTarget.value = {items:selectedItems.value, action:'return', batch:true}
+    return
+  }
   const items = selectedItems.value.filter((i) => i.warehouseStatus === '待审批')
   if (!items.length) return
   rejectReasonInput.value = ''
   confirmTarget.value = { items, action: 'reject', batch: true }
 }
 function cancelConfirm() {
+  confirmationError.value = ''
   confirmTarget.value = null
   rejectReasonInput.value = ''
 }
 function confirmAction() {
   if (!confirmTarget.value) return
   const { items, action } = confirmTarget.value
+  if (props.inspectionMode) {
+    try {
+      const selected=new Set(items.map(item=>item.id))
+      const eligible=allApprovalItems.value.filter(item=>selected.has(item.id)
+        && (action==='approve'?inspectionApprovable(item):isSelectable(item)))
+      if(!eligible.length)throw new Error('申请状态已变化，暂无符合条件的数据。')
+      reviewInspections(eligible.map(item=>item.id),action === 'approve',rejectReasonInput.value,inspectionActor.value)
+      cancelConfirm()
+      clearSelection()
+    } catch (error) {
+      confirmationError.value = error.message
+    }
+    return
+  }
   if (action === 'reject' && !rejectReasonInput.value.trim()) return
   if (action === 'approve') items.forEach((item) => approveItem(item))
   else if (action === 'return') items.forEach((item) => returnToGovernance(item, rejectReasonInput.value.trim()))
@@ -743,6 +843,23 @@ function syncInboundStatus(item) {
     if (hit) updateInboundStatus(r.id, '已入库')
   })
 }
+
+const confirmationVerb = computed(() => {
+  if (confirmTarget.value?.action === 'approve') return props.inspectionMode ? '更新入库' : '审核入库'
+  return confirmTarget.value?.action === 'return' ? '退回治理' : '拒绝'
+})
+const confirmationTitle = computed(() => (confirmTarget.value?.batch ? '批量' : '确认') + confirmationVerb.value)
+watch([() => props.inspectionMode, () => route.query.user], () => {
+  activeTab.value='software'
+  clearFilter()
+  clearSelection()
+  cancelConfirm()
+  scoreViewItem.value=null
+})
+watch([() => filters.name, () => filters.owner, () => filters.status], () => {
+  if (props.inspectionMode) { page.value=1; clearSelection() }
+})
+watch(totalPages, total => { if (page.value>total) page.value=total })
 </script>
 
 <style scoped>
@@ -1155,8 +1272,8 @@ function syncInboundStatus(item) {
   border-color: #075bd8;
 }
 .wav-btn--primary:hover {
-  background: #c41c37;
-  border-color: #c41c37;
+  background: #064fba;
+  border-color: #064fba;
 }
 .wav-btn--danger {
   background: #fff;
@@ -1371,4 +1488,7 @@ function syncInboundStatus(item) {
   white-space: nowrap;
   border: 0;
 }
+
+.wav-status--已更新 { color:#16a34a; background:#f0fdf4; border:1px solid #bbf7d0; }
+.wav-status--已退回 { color:#dc2626; background:#fef2f2; border:1px solid #fecaca; }
 </style>

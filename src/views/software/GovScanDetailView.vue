@@ -16,7 +16,7 @@
             <span class="hero-tag">成熟期</span>
             <span class="hero-tag hero-tag--vuln">
               <em>漏洞数</em>
-              <span class="hero-tag-count">2</span>
+              <span class="hero-tag-count">{{ displayPkg.vulnCount ?? 0 }}</span>
             </span>
           </div>
         </div>
@@ -1106,6 +1106,8 @@ import { softwareList } from '../admin/governance-latest/data/governanceStore.js
 import { sbomOf, withGlobalState, dedupeByPurl, GLOBAL_STATE_LABEL } from '../admin/governance-components/data/componentSbom.js'
 import * as echarts from 'echarts'
 
+const props=defineProps({inspectionSnapshot:Object,externalBaseline:Boolean})
+const emit=defineEmits(['baseline'])
 const route = useRoute()
 const router = useRouter()
 
@@ -1142,14 +1144,16 @@ const compId = computed(() => {
 })
 /** 治理软件：从治理页带 ?id=<治理软件id> 进入时，用它的数据渲染 */
 const govItem = computed(() => {
+  if(props.inspectionSnapshot)return props.inspectionSnapshot
   const id = String(route.query.id || '')
   if (!id) return null
   return softwareList.value.find((s) => String(s.id) === id) || null
 })
 
 /** 基线核查侧栏开合：默认展开，?check=0 表示收起 */
-const checkOpen = computed(() => String(route.query.check || '1') !== '0')
+const checkOpen = computed(() => !props.externalBaseline && String(route.query.check || '1') !== '0')
 function toggleCheck() {
+  if(props.externalBaseline){emit('baseline');return}
   router.replace({ query: { ...route.query, check: checkOpen.value ? '0' : '1' } })
 }
 

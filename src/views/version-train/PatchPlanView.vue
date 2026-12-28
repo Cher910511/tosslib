@@ -36,6 +36,9 @@
           <span class="shelf-card-title">筛选信息</span>
         </button>
         <div class="shelf-card-actions">
+          <button v-if="activeTab === 'software' && inspectionAdmin" class="shelf-btn shelf-btn--primary"
+            :disabled="!canStartBatchInspection" :title="inspectionSelectionHint" @click="openBatchInspection">提交治理巡检</button>
+
           <button
             type="button"
             class="shelf-btn shelf-btn--ghost"
@@ -95,6 +98,10 @@
             <label class="shelf-label">出入库状态</label>
             <SearchSelect v-model="swFilters.shelf" class="shelf-select" :options="SHELF_OPTIONS" all-label="请选择" />
           </div>
+          <div class="shelf-field">
+            <label class="shelf-label">数据来源</label>
+            <SearchSelect v-model="swFilters.source" class="shelf-select" :options="SOURCE_OPTIONS" all-label="全部来源" aria-label="数据来源" />
+          </div>
         </div>
         <!-- 组件筛选 -->
         <div v-else class="shelf-filter-grid shelf-filter-grid--component">
@@ -134,7 +141,13 @@
     <section class="shelf-card shelf-table-card">
       <header class="shelf-card-head shelf-card-head--table">
         <h2 class="shelf-card-title shelf-card-title--static">{{ listTitle }}</h2>
+        <span v-if="activeTab === 'software' && inspectionAdmin && selectedIds.length && !canStartBatchInspection" class="shelf-muted" role="status">{{ inspectionSelectionHint }}</span>
       </header>
+      <div v-if="activeTab==='software'" class="shelf-select-bar">
+        <span>已选 {{ selectedIds.length }} 条<span v-if="selectedIds.length" class="shelf-muted">，其中 {{ eligibleInspectionRows.length }} 条可提交巡检</span></span>
+        <button type="button" class="shelf-op" :disabled="!filteredList.length || allFilteredSelected" @click="selectFilteredResults">全选全部筛选结果（{{ filteredList.length }} 条）</button>
+        <button v-if="selectedIds.length" type="button" class="shelf-op" @click="selectedIds=[]">清空选择</button>
+      </div>
       <div class="shelf-table-wrap">
         <!-- 软件表 -->
         <table v-if="activeTab === 'software'" class="shelf-table">
@@ -157,7 +170,9 @@
               <th>漏洞数</th>
               <th>开发商</th>
               <th>编程语言</th>
+              <th>数据来源</th>
               <th>出入库状态</th>
+              <th v-if="inspectionAdmin">巡检状态</th>
               <th>评审意见</th>
               <th class="shelf-th-op">操作</th>
             </tr>
@@ -169,6 +184,7 @@
                   type="checkbox"
                   :checked="selectedIds.includes(row.id)"
                   :aria-label="`选择 ${row.name}`"
+                  :title="activeRound(row) ? '该版本巡检中，不能重复提交，请点击查看巡检继续处理' : !isShelfOnline(row) ? '该版本已出库，不能提交治理巡检' : '选择该版本'"
                   @change="toggleItem(row.id)"
                 >
               </td>
@@ -195,6 +211,7 @@
               </td>
               <td class="shelf-dev" :title="row.developer">{{ row.developer }}</td>
               <td><span class="shelf-lang">{{ row.lang }}</span></td>
+              <td>{{ row.dataSource }}</td>
               <td>
                 <span
                   class="shelf-status-tag"
@@ -202,6 +219,10 @@
                 >
                   {{ getShelfLabel(row) }}
                 </span>
+              </td>
+              <td v-if="inspectionAdmin" :title="activeRound(row) ? '该版本已有进行中的巡检任务（' + activeRound(row).status + '），不能重复提交，请点击查看巡检继续处理' : ''">
+                <span v-if="activeRound(row)" class="shelf-status-tag shelf-status-tag--inspection">巡检中</span>
+                <span v-else class="shelf-muted">—</span>
               </td>
               <td class="shelf-opinion-cell">
                 <span v-if="row.reviewOpinion" class="shelf-opinion-text shelf-opinion-link" :title="row.reviewOpinion" @click="openOpinionHistory(row)">{{ row.reviewOpinion }}</span>
@@ -216,6 +237,12 @@
                 >
                   {{ shelfActionLabel(row) }}
                 </button>
+                <button v-if="inspectionAdmin && isShelfOnline(row)" type="button" class="shelf-op"
+                  @click="activeRound(row) ? router.push({name:'governance-inspection',query:{user:inspectionActor.id}}) : openInspection([row])">
+                  {{ activeRound(row) ? '查看巡检' : '治理巡检' }}
+                </button>
+                <button type="button" class="shelf-op" @click="inspectionHistoryRow=row">治理历史</button>
+
               </td>
             </tr>
           </tbody>
@@ -413,6 +440,9 @@
       </div>
     </div>
   </div>
+  <InspectionAssignmentDialog :open="!!assignmentRows.length" :rows="assignmentRows" :actor="inspectionActor"
+    @close="assignmentRows=[]" @created="inspectionCreated" />
+  <InspectionHistoryDialog :row="inspectionHistoryRow" @close="inspectionHistoryRow=null" />
 </template>
 
 <script setup>
@@ -420,9 +450,48 @@ import { ref, computed, reactive, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { reviewResults, versionTrains } from '../../data/versionTrainData.js'
 import SearchSelect from '../../components/common/SearchSelect.vue'
+import { softwareShelfRows,SOFTWARE_SOURCES } from '../../data/softwareShelfData.js'
+import InspectionAssignmentDialog from '../../components/gov/InspectionAssignmentDialog.vue'
+import InspectionHistoryDialog from '../../components/gov/InspectionHistoryDialog.vue'
+import { USERS } from '../../data/orgData.js'
+import { inspections, isInspectionAdmin, activeRound, versionKey, rememberShelfStatus } from '../../data/inspectionStore.js'
+import '../../styles/inspection.css'
 
 const route = useRoute()
 const router = useRouter()
+const inspectionActor = computed(() => USERS.find(user => user.id === route.query.user) || USERS[0])
+const inspectionAdmin = computed(() => isInspectionAdmin(inspectionActor.value))
+const assignmentRows = ref([])
+const inspectionHistoryRow = ref(null)
+const eligibleInspectionRows = computed(() => activeTab.value === 'software'
+  ? allSw.value.filter(row => selectedSet.value.has(row.id) && isShelfOnline(row) && !activeRound(row))
+  : [])
+const canStartBatchInspection = computed(() => eligibleInspectionRows.value.length > 0)
+const inspectionSelectionHint = computed(() => {
+  if (!selectedIds.value.length) return '请勾选已入库的软件版本'
+  if (canStartBatchInspection.value) return '提交符合条件的版本，自动跳过已出库或已有进行中巡检的版本'
+  return '所选版本已出库或已有进行中的巡检任务，请选择其他版本；已有任务可点击“查看巡检”继续处理'
+})
+function openInspection(rows) {
+  assignmentRows.value = rows
+}
+function openBatchInspection() {
+  openInspection(eligibleInspectionRows.value)
+}
+function inspectionCreated({created,duplicates}) {
+  const processed=new Set([...created,...duplicates].map(round=>round.key))
+  const remaining=assignmentRows.value.filter(row=>!processed.has(versionKey(row)))
+  assignmentRows.value=[]
+  selectedIds.value=remaining.map(row=>row.id)
+  if(remaining.length){
+    showToast('已提交 '+created.length+' 个版本，剩余 '+remaining.length+' 个版本可继续分批提交', 'success')
+    return
+  }
+  if (created.length || duplicates.length) router.push({
+    name:'governance-inspection',query:{user:inspectionActor.value.id},
+  })
+}
+
 const filterOpen = ref(true)
 const activeTab = ref(route.query.tab === 'component' ? 'component' : 'software')
 
@@ -439,6 +508,8 @@ const SHELF_OPTIONS = [
   { value: 'offline', label: '已出库' },
 ]
 
+const SOURCE_OPTIONS = SOFTWARE_SOURCES
+
 const PAGE_SIZE_OPTIONS = [
   { value: 10, label: '10条/页' },
   { value: 20, label: '20条/页' },
@@ -448,111 +519,6 @@ const PAGE_SIZE_OPTIONS = [
 const listTitle = computed(() => (activeTab.value === 'software' ? '软件列表' : '组件列表'))
 
 // —— 软件数据 ——
-const SEED_SW = [
-  {
-    id: 'sw-1',
-    name: 'requests',
-    version: '2.32.3',
-    score: 8.4,
-    publishTime: '2026-03-26',
-    industry: '通信,工业',
-    vulnCount: 0,
-    developer: 'Python Software Foundation',
-    lang: 'Python',
-    reviewOpinion: '许可证合规，版本稳定，准予入库',
-    shelfStatus: '已入库',
-    reviewHistory: [
-      { action: '入库', operator: 'admin', timestamp: '2026-03-26 09:00', opinion: '许可证合规，版本稳定，准予入库' },
-    ],
-  },
-  {
-    id: 'sw-2',
-    name: 'protobuf-java',
-    version: '4.28.2',
-    score: 7.6,
-    publishTime: '2026-03-25',
-    industry: '工业',
-    vulnCount: 3,
-    developer: 'Protocol Buffers',
-    lang: 'Java',
-    reviewOpinion: '存在3个已知CVE，但均为低风险，建议监控使用',
-    shelfStatus: '已入库',
-    reviewHistory: [
-      { action: '入库', operator: 'admin', timestamp: '2026-03-25 11:20', opinion: '许可证检查通过，同意入库' },
-    ],
-  },
-  {
-    id: 'sw-3',
-    name: 'openclaw',
-    version: '0.1.0',
-    score: null,
-    publishTime: '2026-03-20',
-    industry: '互联网',
-    vulnCount: 16,
-    developer: 'OpenClaw Contributors',
-    lang: 'JavaScript',
-    reviewOpinion: '漏洞过多且长期未修复，予以出库处理',
-    shelfStatus: '已出库',
-    reviewHistory: [
-      { action: '入库', operator: 'admin', timestamp: '2026-03-20 10:00', opinion: '新项目入库，版本0.1.0' },
-      { action: '出库', operator: 'admin', timestamp: '2026-04-01 16:00', opinion: '漏洞过多且长期未修复，予以出库处理' },
-    ],
-  },
-]
-
-function industriesForId(id) {
-  const a = industryOptions[id % industryOptions.length]
-  const b = industryOptions[(id + 2) % industryOptions.length]
-  return id % 2 === 0 ? `${a},${b}` : a
-}
-
-function generateSoftwareData() {
-  const list = [...SEED_SW]
-  const usedNames = new Set(SEED_SW.map((s) => s.name))
-  let seq = list.length
-
-  for (const base of reviewResults) {
-    if (usedNames.has(base.name)) continue
-    usedNames.add(base.name)
-    seq += 1
-    const month = 1 + (seq % 6)
-    const day = 1 + (seq % 28)
-    list.push({
-      id: `sw-${seq}`,
-      name: base.name,
-      version: base.version,
-      score: Math.round((6 + (base.stars % 3000) / 1000) * 10) / 10,
-      publishTime: `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
-      industry: industriesForId(seq),
-      vulnCount: base.vulnCount,
-      developer: base.developer,
-      lang: base.lang,
-      shelfStatus: seq % 5 === 0 ? '已出库' : '已入库',
-      reviewHistory: [],
-    })
-  }
-
-  while (list.length < 5075) {
-    const base = reviewResults[(list.length - 1) % reviewResults.length]
-    seq += 1
-    const suffix = Math.floor(list.length / reviewResults.length)
-    list.push({
-      id: `sw-${seq}`,
-      name: suffix > 0 ? `${base.name}-${suffix}` : base.name,
-      version: base.version,
-      score: Math.round((5 + ((seq * 7) % 40) / 10) * 10) / 10,
-      publishTime: `2026-0${1 + (seq % 6)}-${String(1 + (seq % 28)).padStart(2, '0')}`,
-      industry: industryOptions[seq % industryOptions.length] + (seq % 3 === 0 ? ',通信' : ''),
-      vulnCount: Math.max(0, base.vulnCount + (seq % 4) - 1),
-      developer: base.developer,
-      lang: base.lang,
-      shelfStatus: seq % 6 === 0 ? '已出库' : '已入库',
-      reviewHistory: [],
-    })
-  }
-  return list
-}
-
 // —— 组件数据 ——
 const COMP_SEED = [
   {
@@ -683,7 +649,8 @@ function generateComponentData() {
   return list
 }
 
-const allSw = ref(generateSoftwareData())
+const allSw = softwareShelfRows
+
 let allCompCache = null
 const allComp = ref([])
 
@@ -694,7 +661,7 @@ function ensureCompData() {
   }
 }
 
-const swFilters = reactive({ name: '', version: '', lang: '', vuln: '', industry: '', shelf: '' })
+const swFilters = reactive({ name: '', version: '', lang: '', vuln: '', industry: '', shelf: '', source: '' })
 const compFilters = reactive({ name: '', version: '', lang: '', shelf: '' })
 
 const filteredSw = ref(allSw.value)
@@ -707,6 +674,9 @@ const filteredList = computed(() =>
 const page = ref(1)
 const pageSize = ref(10)
 const selectedIds = ref([])
+const selectedSet = computed(()=>new Set(selectedIds.value))
+const allFilteredSelected = computed(()=>filteredList.value.length>0 && filteredList.value.every(row=>selectedSet.value.has(row.id)))
+function selectFilteredResults(){selectedIds.value=filteredList.value.map(row=>row.id)}
 
 function filterSoftware() {
   let list = allSw.value
@@ -714,6 +684,7 @@ function filterSoftware() {
   const v = swFilters.version.trim().toLowerCase()
   if (n) list = list.filter((s) => s.name.toLowerCase().includes(n))
   if (v) list = list.filter((s) => s.version.toLowerCase().includes(v))
+  if (swFilters.source) list = list.filter(s=>s.dataSource===swFilters.source)
   if (swFilters.lang) list = list.filter((s) => s.lang === swFilters.lang)
   if (swFilters.vuln === 'yes') list = list.filter((s) => s.vulnCount > 0)
   else if (swFilters.vuln === 'no') list = list.filter((s) => s.vulnCount === 0)
@@ -749,6 +720,7 @@ function clearFilter() {
     swFilters.vuln = ''
     swFilters.industry = ''
     swFilters.shelf = ''
+    swFilters.source = ''
   } else {
     compFilters.name = ''
     compFilters.version = ''
@@ -803,6 +775,7 @@ function confirmShelfDialog() {
   const newStatus = isShelfOnline(row) ? '已出库' : '已入库'
   const label = newStatus === '已入库' ? '入库' : '出库'
   row.shelfStatus = newStatus
+  if (activeTab.value === 'software') rememberShelfStatus(row)
   row.reviewOpinion = shelfOpinion.value
   if (!row.reviewHistory) row.reviewHistory = []
   row.reviewHistory.push({
@@ -846,6 +819,7 @@ function batchShelf(status, opinion) {
     const row = source.find((s) => s.id === id)
     if (row) {
       row.shelfStatus = status
+      if (activeTab.value === 'software') rememberShelfStatus(row)
       row.reviewOpinion = opinion
       if (!row.reviewHistory) row.reviewHistory = []
       row.reviewHistory.push({
@@ -1225,6 +1199,8 @@ function showToast(msg, type = 'info') {
   cursor: not-allowed;
 }
 
+.shelf-select-bar{display:flex;align-items:center;gap:18px;padding:0 24px 16px;font-size:13px;color:#5b6575;flex-wrap:wrap}
+
 .shelf-table-wrap {
   overflow-x: auto;
   padding: 0 20px;
@@ -1269,6 +1245,7 @@ function showToast(msg, type = 'info') {
   cursor: pointer;
 }
 
+.shelf-td-op .shelf-op + .shelf-op { margin-left:10px; }
 .shelf-th-op,
 .shelf-td-op {
   text-align: right;
@@ -1369,6 +1346,11 @@ function showToast(msg, type = 'info') {
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
+}
+
+.shelf-status-tag--inspection {
+  color: var(--color-primary, #005bd4);
+  background: #eaf2ff;
 }
 
 .shelf-status-tag--online {

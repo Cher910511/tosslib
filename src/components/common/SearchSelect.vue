@@ -48,11 +48,12 @@
             }"
             role="option"
             :aria-selected="isSelected(opt) ? 'true' : 'false'"
+            :aria-disabled="opt.disabled ? 'true' : 'false'" :title="opt.title || ''"
             @mouseenter="activeIndex = idx"
             @mousedown.prevent
             @click="select(opt)"
           >
-            <span class="ss-option-label">{{ opt.label }}</span>
+            <span class="ss-option-content"><span class="ss-option-heading"><span class="ss-option-label">{{ opt.label }}</span><span v-if="opt.tag" class="ss-option-tag">{{ opt.tag }}</span></span><span v-if="opt.description" class="ss-option-description">{{ opt.description }}</span></span>
             <span v-if="isSelected(opt)" class="ss-check">✓</span>
           </li>
         </ul>
@@ -97,7 +98,7 @@ const props = defineProps({
   allLabel: { type: String, default: '' },
 })
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits(['update:modelValue', 'change', 'disabled-select'])
 
 const rootRef = ref(null)
 const inputRef = ref(null)
@@ -155,6 +156,9 @@ const normOptions = computed(() => {
         value: rawVal,
         label: rawLabel === undefined || rawLabel === null ? String(rawVal) : String(rawLabel),
         disabled: !!o.disabled,
+        title: o.title || '',
+        description: o.description || '',
+        tag: o.tag || '',
       }
     }
     return { value: o, label: String(o), disabled: false }
@@ -220,7 +224,8 @@ function onControlClick() {
 }
 
 function select(opt) {
-  if (!opt || opt.disabled) return
+  if (!opt) return
+  if (opt.disabled) { emit('disabled-select',opt); return }
   const val = props.number ? Number(opt.value) : opt.value
   emit('update:modelValue', val)
   emit('change', val)
@@ -318,11 +323,12 @@ defineExpose({ focus })
   font-family: inherit;
   font-size: 13px;
 }
+.ss.ss { padding-inline: 0; }
 /* 默认外观放在根元素上，并用 :where() 归零优先级 —— 各页原有的 .xxx-select 样式
    （高度/内边距/边框/圆角）可直接覆盖根元素，无需逐处改样式，也不会出现双层边框。 */
-:where(.ss) {
+.ss {
   height: 32px;
-  padding: 0 8px 0 10px;
+  padding: 0;
   background: #fff;
   border: 1px solid #d9dde3;
   border-radius: 4px;
@@ -337,7 +343,8 @@ defineExpose({ focus })
   align-items: center;
   gap: 4px;
   height: 100%;
-  padding: 0;
+  padding: 0 10px 0 12px;
+  box-sizing: border-box;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -357,6 +364,7 @@ defineExpose({ focus })
   text-overflow: ellipsis;
 }
 .ss-input::placeholder { color: #9ca3af; }
+.ss-input:focus-visible { outline:none; outline-offset:0; box-shadow:none; }
 .ss-input:disabled { cursor: not-allowed; }
 
 .ss-clear {
@@ -384,6 +392,9 @@ defineExpose({ focus })
 
 /* 面板：fixed 定位（位置由 panelStyle 计算），Teleport 到 body 以避免被父级 overflow 裁剪 */
 .ss-panel {
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
   position: fixed;
   z-index: 3000;
   overflow-y: auto;
@@ -395,6 +406,8 @@ defineExpose({ focus })
 }
 .ss-list { margin: 0; padding: 0; list-style: none; }
 .ss-option {
+  font-size: 13px;
+  font-weight: 400;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -406,10 +419,14 @@ defineExpose({ focus })
   white-space: nowrap;
   overflow: hidden;
 }
-.ss-option-label { overflow: hidden; text-overflow: ellipsis; }
+.ss-option-content { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; }
+.ss-option-heading { display:flex;align-items:center;gap:8px;min-width:0; }
+.ss-option-label { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+.ss-option-tag { flex-shrink:0;display:inline-flex;padding:0 6px;border-radius:3px;background:#eef1f5;color:#8a929f;font-size:11px;font-weight:400;line-height:18px; }
+.ss-option-description { font-size:12px; color:#7b8494; line-height:1.5; white-space:normal; overflow-wrap:anywhere; }
 .ss-option.is-active { background: #f5f6f8; }
 .ss-option.is-selected { color: #075bd8; font-weight: 500; }
-.ss-option.is-disabled { color: #c4c9d0; cursor: not-allowed; }
+.ss-option.is-disabled { color: #9ca3af; cursor: not-allowed; }
 .ss-check { flex-shrink: 0; font-size: 12px; }
 .ss-empty {
   margin: 0;
@@ -420,7 +437,7 @@ defineExpose({ focus })
 }
 
 /* 紧凑尺寸 */
-.ss--sm .ss-control { height: 28px; padding: 0 6px 0 8px; }
+.ss--sm .ss-control { height: 100%; padding: 0 8px 0 10px; }
 .ss--sm .ss-input { font-size: 12px; }
 .ss--sm .ss-panel { max-height: 200px; }
 </style>
