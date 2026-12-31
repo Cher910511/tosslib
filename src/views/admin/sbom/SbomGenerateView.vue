@@ -1,7 +1,7 @@
 <template>
   <div class="sbom-gen">
     <div class="sbg-page-hd">
-      <h1 class="sbg-title">SBOM生成</h1>
+      <h1 class="sbg-title">DeepSBOM 软件物料清单扫描</h1>
       <p class="sbg-desc">上传源代码压缩包或二进制文件，配置输出标准与文件格式，自动解析依赖并生成软件物料清单。</p>
     </div>
 
@@ -301,7 +301,7 @@
             class="sbg-btn sbg-btn--primary"
             :to="{ name: 'sbom-analysis', query: { id: lastRecord.id } }"
           >
-            查看详情分析
+            查看扫描结果
           </RouterLink>
           <button type="button" class="sbg-btn sbg-btn--ghost" @click="lastRecord = null">
             继续生成

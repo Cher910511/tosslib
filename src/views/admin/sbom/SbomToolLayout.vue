@@ -1,11 +1,11 @@
 <template>
   <div class="sbom-tool">
-    <!-- 内嵌侧边栏：工具集 > 软件物料清单生成 -->
+    <!-- 内嵌侧边栏：治理工具 > 软件物料清单扫描 -->
     <aside class="sbom-aside">
       <div class="sbom-aside-hd">
-        <RouterLink class="sbom-back" :to="{ name: 'toolset' }">← 工具集</RouterLink>
-        <h2 class="sbom-aside-title">软件物料清单</h2>
-        <p class="sbom-aside-sub">SBOM 生成与分析</p>
+        <RouterLink class="sbom-back" :to="{ name: 'openapi-tools' }">← 治理工具</RouterLink>
+        <h2 class="sbom-aside-title">软件物料清单扫描</h2>
+        <p class="sbom-aside-sub">DeepSBOM · 扫描与结果分析</p>
       </div>
       <nav class="sbom-nav">
         <RouterLink
@@ -35,13 +35,13 @@
 const NAV_ITEMS = [
   {
     name: 'sbom-generate',
-    label: 'SBOM 生成',
-    desc: '上传源码包，选择格式',
+    label: '物料清单扫描',
+    desc: '上传源码包，生成 SBOM',
     icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
   },
   {
     name: 'sbom-analysis',
-    label: '详情分析',
+    label: '扫描结果',
     desc: '历史记录与清单查看',
     icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
   },

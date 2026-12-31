@@ -6,7 +6,8 @@
 // 说明：orgData.js 的 USERS/ORGS 为静态导出（无持久化），
 // 因此通过邀请注册产生的账号单独存于本模块，并由 getRegisteredUsers() 对外提供。
 
-import { addOrgMember } from './orgMembershipData.js'
+import { USERS } from './orgData.js'
+import { addOrgMember, getMembership } from './orgMembershipData.js'
 
 const INVITE_KEY = 'tosslib_invites'
 const REGISTER_KEY = 'tosslib_registered_users'
@@ -335,10 +336,14 @@ export function isEmailTaken(email) {
 }
 
 /** 组织注册链接提交：仅写入待审核申请，不创建账号、不加入组织。 */
-export function submitInviteRegistration(token, { username = '', password = '', confirmPassword = '' } = {}) {
+export function submitInviteRegistration(token, { username = '', password = '', confirmPassword = '', email = '', realName = '', emailVerified = false } = {}) {
   const check = validateInvite(token)
   if (!check.ok) return { ok: false, reason: check.reason }
   const name = String(username).trim()
+  email=String(email).trim().toLowerCase()
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!emailVerified)return {ok:false,reason:'请完成邮箱验证码验证'}
+  if(USERS.some(u=>u.username?.toLowerCase()===name.toLowerCase()))return {ok:false,reason:'该用户名已注册'}
+  if(isEmailTaken(email)||USERS.some(u=>u.email?.toLowerCase()===email))return {ok:false,reason:'该邮箱已注册'}
   if (!name) return { ok: false, reason: '请输入用户名' }
   if (name.length < 2 || name.length > 32) return { ok: false, reason: '用户名长度需为 2–32 个字符' }
   if (!password) return { ok: false, reason: '请输入密码' }
@@ -346,8 +351,9 @@ export function submitInviteRegistration(token, { username = '', password = '', 
   if (getRegisteredUsers().some((u) => (u.username || '').toLowerCase() === name.toLowerCase())) return { ok: false, reason: '该用户名已注册' }
   const requests = readStore(REQUEST_KEY)
   if (requests.some((r) => r.inviteToken === token && r.username.toLowerCase() === name.toLowerCase() && r.status === 'pending')) return { ok: false, reason: '该用户名已有待审核申请' }
+  if(requests.some(r=>r.status==='pending'&&(r.email===email||r.username.toLowerCase()===name.toLowerCase())))return {ok:false,reason:'该用户名或邮箱已有待审核申请'}
   const now = new Date()
-  const request = { id: `reg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, inviteToken: token, orgId: check.invite.orgId, orgName: check.invite.orgName, orgRole: check.invite.orgRole || 'member', platformRoles: check.invite.platformRoles || [], username: name, password, status: 'pending', createdAt: fmt(now) }
+  const request = { id: `reg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, inviteToken: token, orgId: check.invite.orgId, orgName: check.invite.orgName, orgRole: check.invite.orgRole || 'member', platformRoles: check.invite.platformRoles || [], username: name, password, email, realName:realName.trim(), emailVerified:true, status: 'pending', createdAt: fmt(now) }
   requests.push(request)
   writeStore(REQUEST_KEY, requests)
   return { ok: true, request }
@@ -365,7 +371,7 @@ export function reviewRegistration(requestId, approved) {
   request.reviewedAt = fmt(new Date())
   if (approved) {
     if (getRegisteredUsers().some((u) => (u.username || '').toLowerCase() === request.username.toLowerCase())) return { ok: false, reason: '该用户名已注册' }
-    const user = { id: `user-invited-${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`, name: request.username, username: request.username, password: request.password, email: '', phone: '', avatar: '', role: 'member', orgId: request.orgId, orgIds: request.orgId ? [request.orgId] : [], orgMemberships: request.orgId ? [{ orgId: request.orgId, orgRole: request.orgRole }] : [], platformRoles: request.platformRoles || [], createdBy: '邀请注册', createdAt: request.createdAt, updatedBy: '组织管理员', updatedAt: request.reviewedAt }
+    const user = { id: `user-invited-${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`, name: request.username, username: request.username, password: request.password, email: request.email || '', realName:request.realName || '', emailVerified:!!request.emailVerified, phone: '', avatar: '', role: 'member', orgId: request.orgId, orgIds: request.orgId ? [request.orgId] : [], orgMemberships: request.orgId ? [{ orgId: request.orgId, orgRole: request.orgRole }] : [], platformRoles: request.platformRoles || [], createdBy: '邀请注册', createdAt: request.createdAt, updatedBy: '组织管理员', updatedAt: request.reviewedAt }
     const users = getRegisteredUsers(); users.push(user); writeStore(REGISTER_KEY, users)
     if (request.orgId) addOrgMember(user.id, request.orgId, request.orgRole, '注册审核通过')
     const payload = readInvitePayload(); const idx = payload.list.findIndex((i) => i.token === request.inviteToken)
@@ -448,4 +454,22 @@ export function buildInviteUrl(token) {
   const base = (import.meta.env?.BASE_URL || '/').replace(/\/$/, '')
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   return `${origin}${base}/invite/${token}`
+}
+
+/** 已有账号验证身份后加入组织，不需要重复注册或审核。 */
+export function joinExistingViaInvite(token,userId){
+ const check=validateInvite(token)
+ if(!check.ok)return check
+ const user=[...USERS,...getRegisteredUsers()].find(u=>u.id===userId)
+ if(!user)return {ok:false,reason:'账号不存在'}
+ if(user.disabled||['disabled','禁用'].includes(user.status))return {ok:false,reason:'账号已禁用，请联系管理员'}
+ const invite=check.invite
+ if(getMembership(userId,invite.orgId))return {ok:true}
+ const result=addOrgMember(userId,invite.orgId,invite.orgRole || 'member','已有账号通过邀请加入')
+ if(!result.ok)return result
+ const payload=readInvitePayload();const idx=payload.list.findIndex(i=>i.token===token)
+ const updated={...invite,usedCount:invite.usedCount+1,updatedBy:user.username || user.name,updatedAt:fmt(new Date())}
+ if(idx>=0)payload.list[idx]=updated;else payload.list.push(updated)
+ writeInvitePayload(payload)
+ return {ok:true}
 }

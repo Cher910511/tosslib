@@ -1,5 +1,5 @@
 <template>
-  <div class="admin-shell" :class="{ 'is-embed': isEmbed }">
+  <div class="admin-shell" :class="{ 'is-embed': isEmbed, 'is-nav-collapsed': navCollapsed }">
     <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="nav-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
       <symbol id="nav-code" viewBox="0 0 24 24"><path d="m8 5-7 7 7 7M16 5l7 7-7 7M14 3l-4 18"/></symbol>
@@ -11,20 +11,23 @@
       <symbol id="nav-org" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
       <symbol id="nav-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m10 10-4-4m8 4 4-4m-8 8-4 4m8-4 4 4"/></symbol>
       <symbol id="nav-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19 13.5 2 1.5-2 3-2.4-1a8 8 0 0 1-2 1.2L14 21h-4l-.6-2.8a8 8 0 0 1-2-1.2L5 18l-2-3 2-1.5a8 8 0 0 1 0-2L3 10l2-3 2.4 1a8 8 0 0 1 2-1.2L10 4h4l.6 2.8a8 8 0 0 1 2 1.2L19 7l2 3-2 1.5a8 8 0 0 1 0 2Z"/></symbol>
+      <symbol id="nav-book" viewBox="0 0 24 24"><path d="m3 4 9 2 9-2v16l-9 2-9-2V4ZM12 6v16"/></symbol>
+      <symbol id="nav-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 6 2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Z"/></symbol>
+      <symbol id="nav-toolbox" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="1"/><path d="M8 7V3h8v4M8 11v6m8-6v6"/></symbol>
     </svg>
     <aside class="admin-aside">
       <div class="admin-brand">
-        <svg class="admin-brand-mark" xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none"><path fill="#075bd8" d="M16 0c8.837 0 16 7.163 16 16s-7.163 16-16 16c-3.567 0-6.86-1.168-9.52-3.14L9 13.643H4.775L2.96 25.273A15.93 15.93 0 0 1 0 16c0-1.381.175-2.722.504-4h11.56l-.476 3h4.05l.477-3h6.465l-.9 9h-6.994l.635-4h-4.05l-.72 4.53A3 3 0 0 0 13.514 25h9.071a3 3 0 0 0 2.943-2.418l.042-.283 1.1-11A3 3 0 0 0 23.685 8H2.142C4.908 3.218 10.078 0 16 0"></path></svg>
+        <img class="admin-brand-mark" src="/images/brand/logo.svg" alt="" />
         <span class="admin-brand-text">可信开源代码库</span>
       </div>
-      <nav class="admin-nav">
+      <nav class="admin-nav" aria-label="主导航">
         <RouterLink class="admin-nav-item" to="/software/home" active-class="is-active">
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-home" /></svg>
-          首页
+          <span class="nav-label">首页</span>
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/library" active-class="is-active">
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-code" /></svg>
-          软件库
+          <span class="nav-label">软件库</span>
         </RouterLink>
         <RouterLink
           class="admin-nav-item"
@@ -32,28 +35,27 @@
           :class="{ 'is-active': route.name === 'component-library' || route.name === 'component-detail' }"
         >
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-box" /></svg>
-          组件库
+          <span class="nav-label">组件库</span>
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/assistant" active-class="is-active">
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-spark" /></svg>
-          AI 助手
+          <span class="nav-label">AI 助手</span>
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/signature-verify" active-class="is-active">
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-shield" /></svg>
-          签名验证
+          <span class="nav-label">签名验证</span>
         </RouterLink>
         <RouterLink
           class="admin-nav-item"
           to="/software/toolset"
           active-class="is-active"
-          :class="{ 'is-active': String(route.name || '').startsWith('sbom-') }"
         >
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
-          工具集
+          <span class="nav-label">研发工具</span>
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/detection-report" active-class="is-active">
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
-          检测报告
+          <span class="nav-label">检测报告</span>
         </RouterLink>
         <!-- 软件管理（带二级菜单） -->
         <div class="admin-nav-group">
@@ -64,7 +66,7 @@
           >
             <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
             <span class="nav-label">软件管理</span>
-            <span class="nav-caret" aria-hidden="true">{{ softwareManageOpen ? '▾' : '▸' }}</span>
+            <span class="nav-caret" :class="{ 'is-open': softwareManageOpen }" aria-hidden="true"></span>
           </div>
           <div v-show="softwareManageOpen" class="admin-nav-submenu">
             <RouterLink
@@ -85,11 +87,11 @@
         </div>
         <RouterLink class="admin-nav-item" to="/software/org" active-class="is-active">
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-org" /></svg>
-          组织管理
+          <span class="nav-label">组织管理</span>
         </RouterLink>
-        <RouterLink class="admin-nav-item" to="/software/openapi-tools" active-class="is-active">
+        <RouterLink class="admin-nav-item" to="/software/openapi-tools" active-class="is-active" :class="{ 'is-active': /^(sbom|malware)-/.test(String(route.name || '')) }">
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-shield" /></svg>
-          治理工具
+          <span class="nav-label">治理工具</span>
         </RouterLink>
         <!-- 安全情报中心（带二级菜单） -->
         <div class="admin-nav-group">
@@ -100,7 +102,7 @@
           >
             <svg class="nav-ico" aria-hidden="true"><use href="#nav-network" /></svg>
             <span class="nav-label">安全情报中心</span>
-            <span class="nav-caret" aria-hidden="true">{{ intelOpen ? '▾' : '▸' }}</span>
+            <span class="nav-caret" :class="{ 'is-open': intelOpen }" aria-hidden="true"></span>
           </div>
           <div v-show="intelOpen" class="admin-nav-submenu">
             <RouterLink
@@ -126,7 +128,7 @@
         </RouterLink>
         <RouterLink class="admin-nav-item" to="/software/standard-build" active-class="is-active">
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
-          指标配置
+          <span class="nav-label">指标配置</span>
         </RouterLink>
         <!-- 软件治理（一级菜单，库主可用） -->
         <RouterLink
@@ -136,7 +138,7 @@
           active-class="is-active"
         >
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-shield" /></svg>
-          软件治理
+          <span class="nav-label">软件治理</span>
         </RouterLink>
         <!-- 软件治理（五步版，历史版本页面） -->
         <RouterLink
@@ -146,7 +148,7 @@
           active-class="is-active"
         >
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
-          软件治理（五步版）
+          <span class="nav-label">软件治理（五步版）</span>
         </RouterLink>
         <!-- 软件治理旧版留档：扫描配置只有三类下拉 -->
         <RouterLink
@@ -156,7 +158,7 @@
           active-class="is-active"
         >
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
-          软件治理（三类扫描）
+          <span class="nav-label">软件治理（三类扫描）</span>
         </RouterLink>
         <!-- 软件治理新需求版：基于三类扫描另开一版，供新需求迭代 -->
         <RouterLink
@@ -166,7 +168,7 @@
           active-class="is-active"
         >
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
-          软件治理（回退）
+          <span class="nav-label">软件治理（回退）</span>
         </RouterLink>
         <!-- 软件治理（组件入库）：复制最新版流程，在流程内选择组件入库 -->
         <RouterLink
@@ -176,7 +178,7 @@
           active-class="is-active"
         >
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-box" /></svg>
-          软件治理（组件入库）
+          <span class="nav-label">软件治理（组件入库）</span>
         </RouterLink>
         <!-- 我的待治理清单（一级菜单，库主可用） -->
         <RouterLink
@@ -186,12 +188,12 @@
           active-class="is-active"
         >
           <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg>
-          我的待治理清单
+          <span class="nav-label">我的待治理清单</span>
         </RouterLink>
         <div v-if="isOwner || isSuperAdmin || canGovern(currentUser) || canApprove(currentUser)" class="admin-nav-group">
           <div class="admin-nav-item admin-nav-item--group" :class="{'is-open':careOpen}" @click="careOpen=!careOpen">
             <svg class="nav-ico" aria-hidden="true"><use href="#nav-tool" /></svg>
-            <span class="nav-label">看护与治理</span><span class="nav-caret" aria-hidden="true">{{ careOpen?'▾':'▸' }}</span>
+            <span class="nav-label">看护与治理</span><span class="nav-caret" :class="{ 'is-open': careOpen }" aria-hidden="true"></span>
           </div>
           <div v-show="careOpen" class="admin-nav-submenu">
             <RouterLink v-if="isOwner || isSuperAdmin || canGovern(currentUser)" class="admin-nav-item admin-nav-item--sub" :to="{name:'admin-gov-steps-latest',query:{user:currentUser.id}}" active-class="is-active"><span class="nav-label">软件治理（最新版）</span></RouterLink>
@@ -208,7 +210,7 @@
           >
             <svg class="nav-ico" aria-hidden="true"><use href="#nav-settings" /></svg>
             <span class="nav-label">后台管理</span>
-            <span class="nav-caret" aria-hidden="true">{{ versionTrainOpen ? '▾' : '▸' }}</span>
+            <span class="nav-caret" :class="{ 'is-open': versionTrainOpen }" aria-hidden="true"></span>
           </div>
           <div v-show="versionTrainOpen" class="admin-nav-submenu">
             <RouterLink v-if="canApprove(currentUser)" class="admin-nav-item admin-nav-item--sub" :to="{name:'inspection-approval',query:{user:currentUser.id}}" active-class="is-active"><span class="nav-label">更新审批</span></RouterLink>
@@ -275,6 +277,9 @@
         </div>
       </nav>
       <div class="admin-aside-footer">
+        <RouterLink class="admin-footer-manual" to="/software/openapi-doc" title="治理工具文档">
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-file" /></svg><span>治理工具文档</span>
+        </RouterLink>
         <a
           class="admin-footer-manual"
           :href="manualPageUrl"
@@ -284,8 +289,15 @@
           <span class="admin-footer-manual-ico" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
           </span>
-          使用手册
+          <span>使用手册</span>
         </a>
+        <button type="button" class="admin-footer-manual" @click="noticeDialog.showModal()" title="用户须知">
+          <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v1"/></svg><span>用户须知</span>
+        </button>
+        <button type="button" class="admin-footer-manual" @click="navCollapsed = !navCollapsed" :title="navCollapsed ? '展开菜单' : '收起菜单'" :aria-expanded="!navCollapsed">
+          <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path :d="navCollapsed ? 'm9 6 6 6-6 6' : 'm15 6-6 6 6 6M20 6l-6 6 6 6'" /></svg>
+          <span>{{ navCollapsed ? '展开菜单' : '收起菜单' }}</span>
+        </button>
         <p class="admin-footer-icp">
           <a
             href="https://beian.miit.gov.cn/"
@@ -295,6 +307,12 @@
         </p>
       </div>
     </aside>
+    <dialog ref="noticeDialog" class="admin-notice-dialog" @click.self="noticeDialog.close()">
+      <h2>用户须知</h2>
+      <p>请参阅使用手册，了解软件检索、治理流程和检测工具的使用方式。</p>
+      <a :href="manualPageUrl" target="_blank" rel="noopener noreferrer">查看使用手册</a>
+      <button type="button" @click="noticeDialog.close()">关闭</button>
+    </dialog>
 
     <div class="admin-main">
       <header class="admin-header">
@@ -302,7 +320,7 @@
           <template v-for="(c, i) in breadcrumbSegments" :key="i">
             <RouterLink v-if="c.to" :to="c.to">{{ c.label }}</RouterLink>
             <span v-else class="current">{{ c.label }}</span>
-            <span v-if="i < breadcrumbSegments.length - 1" class="sep">/</span>
+            <span v-if="i < breadcrumbSegments.length - 1" class="sep">›</span>
           </template>
         </nav>
         <div v-if="route.name === 'software-home'" class="admin-header-spacer" aria-hidden="true" />
@@ -437,24 +455,9 @@
           target="_blank"
           rel="noopener noreferrer"
         >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="m7 12 3-3 3 2 4-5M9 21l3-4 3 4"/></svg>
           数据大屏
         </a>
-        <a
-          class="admin-dash-pill admin-dash-pill--regulator"
-          :href="regulatorScreenUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          态势综合分析
-        </a>
-        <RouterLink
-          class="admin-help-btn"
-          to="/software/workbench"
-          title="工作台"
-          aria-label="进入工作台"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        </RouterLink>
         <a
           class="admin-help-btn"
           :href="manualPageUrl"
@@ -463,67 +466,24 @@
           title="使用手册（新标签页打开）"
           aria-label="在新标签页打开使用手册"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <svg class="nav-ico" aria-hidden="true"><use href="#nav-book" /></svg>
         </a>
         <div class="admin-user" ref="userMenuRef">
-          <!-- 站内信入口 -->
-          <button
-            type="button"
-            class="admin-bell"
-            aria-label="站内信"
-            title="站内信"
-            @click.stop="toggleMessagePanel"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span v-if="unreadCount > 0" class="admin-bell-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
-          </button>
-          <Transition name="dropdown">
-            <div v-if="messagePanelOpen" class="admin-message-panel" @mousedown.stop>
-              <header class="admin-message-hd">
-                <span class="admin-message-title">站内信</span>
-                <button
-                  v-if="messages.length"
-                  type="button"
-                  class="admin-message-readall"
-                  @click="markAllReadNow"
-                >全部已读</button>
-              </header>
-              <div class="admin-message-list">
-                <div
-                  v-for="m in messages"
-                  :key="m.id"
-                  class="admin-message-item"
-                  :class="{ 'is-unread': !m.read }"
-                  @click="markReadNow(m)"
-                >
-                  <span class="admin-message-dot" aria-hidden="true" />
-                  <div class="admin-message-body">
-                    <span class="admin-message-text">{{ m.content }}</span>
-                    <span class="admin-message-time">{{ m.time }}</span>
-                  </div>
-                </div>
-                <p v-if="!messages.length" class="admin-message-empty">
-                  暂无消息<br />
-                  <span class="admin-message-empty-hint">订阅的软件 / 组件有新版本入库时会在这里提醒</span>
-                </p>
-              </div>
-            </div>
-          </Transition>
           <div class="admin-user-trigger" @click="toggleUserMenu">
-            <div class="admin-avatar" aria-hidden="true">会</div>
+            <img class="admin-avatar" src="/images/brand/avatar.jpeg" alt="用户头像" />
             <div class="admin-user-meta">
-              <span class="admin-user-name">会饮简</span>
-              <span class="admin-user-mail">xluo6019@gmail.com</span>
+              <span class="admin-user-name">{{ profileDisplayName }}</span>
+              <span class="admin-user-mail">{{ profileDisplayEmail }}</span>
             </div>
             <span class="admin-user-caret" aria-hidden="true">{{ userMenuOpen ? '▴' : '▾' }}</span>
           </div>
           <Transition name="dropdown">
             <div v-if="userMenuOpen" class="admin-user-dropdown">
               <div class="dropdown-header">
-                <div class="dropdown-avatar">会</div>
+                <img class="dropdown-avatar" src="/images/brand/avatar.jpeg" alt="用户头像" />
                 <div class="dropdown-meta">
-                  <span class="dropdown-name">会饮简</span>
-                  <span class="dropdown-mail">xluo6019@gmail.com</span>
+                  <span class="dropdown-name">{{ profileDisplayName }}</span>
+                  <span class="dropdown-mail">{{ profileDisplayEmail }}</span>
                 </div>
               </div>
               <div class="dropdown-divider" />
@@ -531,7 +491,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                 密钥管理
               </RouterLink>
-              <RouterLink class="dropdown-item" to="/software/personal-settings" @click="userMenuOpen = false">
+              <RouterLink class="dropdown-item" :to="{name:'personal-settings',query:{user:currentUser.id}}" @click="userMenuOpen = false">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 个人设置
               </RouterLink>
@@ -553,6 +513,7 @@
 </template>
 
 <script setup>
+import { accounts } from '../data/emailAuth.js'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import {
@@ -572,7 +533,11 @@ const isEmbed = computed(() => String(route.query.embed || '') === '1')
 const router = useRouter()
 
 /* —— 演示角色：与工作台共用 route.query.user，默认平台管理员 —— */
-const currentUser = computed(() => USERS.find((u) => u.id === route.query.user) || USERS[0])
+const navCollapsed = ref(false)
+const noticeDialog = ref(null)
+const profileDisplayName = '会饮篇'
+const profileDisplayEmail = 'xluo6019@gmail.com'
+const currentUser = computed(() => accounts().find((u) => u.id === route.query.user) || USERS[0])
 const isSuperAdmin = computed(() => currentUser.value?.role === 'superadmin')
 const isOwner = computed(() => currentUser.value?.role === 'owner')
 
@@ -620,7 +585,8 @@ function toggleUserMenu() {
 
 function handleLogout() {
   userMenuOpen.value = false
-  // 后续集成真实登出逻辑
+  sessionStorage.removeItem('tosslib-auth-user')
+  router.push({name:'auth-login'})
 }
 
 // 软件管理二级菜单展开状态
@@ -670,8 +636,10 @@ const breadcrumbConfig = {
   'inspection-software-detail': { currentLabel: '软件详情' },
   'patch-plan':       { currentLabel: '软件出入库' },
   'openapi-tools':    { currentLabel: '治理工具' },
-  'sbom-generate':    { parentLabel: '工具集', parentTo: { name: 'toolset' }, currentLabel: 'SBOM 生成' },
-  'sbom-analysis':    { parentLabel: '工具集', parentTo: { name: 'toolset' }, currentLabel: '详情分析' },
+  'sbom-generate':    { parentLabel: '治理工具', parentTo: { name: 'openapi-tools' }, currentLabel: '软件物料清单扫描' },
+  'sbom-analysis':    { parentLabel: '治理工具', parentTo: { name: 'openapi-tools' }, currentLabel: '扫描结果' },
+  'malware-upload':   { parentLabel: '治理工具', parentTo: { name: 'openapi-tools' }, currentLabel: '上传检测' },
+  'malware-history':  { parentLabel: '治理工具', parentTo: { name: 'openapi-tools' }, currentLabel: '检测记录' },
   'inbound-request': { currentLabel: '软件入库需求反馈' },
   'feedback-audit': { currentLabel: '反馈与审核' },
   'warehouse-approval': { currentLabel: '审批入库' },
@@ -871,22 +839,23 @@ const manualPageUrl = computed(() => {
 }
 
 .admin-aside {
-  width: 220px;
+  width: 240px;
   flex-shrink: 0;
-  background: linear-gradient(180deg, #2f64cc 0%, #2055bd 100%);
+  background: linear-gradient(180deg, #2b62d6 0%, #2054c3 100%);
   border-right: 1px solid rgba(255,255,255,.1);
   display: flex;
   flex-direction: column;
-  padding: 20px 0 24px;
+  padding: 0;
 }
 
 .admin-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 20px 24px;
+  gap: 9px;
+  min-height: 60px;
+  padding: 0 16px;
   border-bottom: 1px solid rgba(255,255,255,.18);
-  margin-bottom: 8px;
+  margin-bottom: 24px;
 }
 
 .admin-logo {
@@ -899,18 +868,18 @@ const manualPageUrl = computed(() => {
 }
 
 .admin-brand-text {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: #fff;
   line-height: 1.3;
 }
-.admin-brand-mark { flex: 0 0 32px; padding: 4px; border-radius: 8px; background: #fff; }
+.admin-brand-mark { width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; }
 
 .admin-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 0 12px;
+  gap: 2px;
+  padding: 0 8px 16px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -925,12 +894,12 @@ const manualPageUrl = computed(() => {
 .admin-aside-footer {
   flex-shrink: 0;
   margin-top: auto;
-  padding: 14px 16px 16px;
+  padding: 18px 20px;
   border-top: 1px solid rgba(255,255,255,.18);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  align-items: stretch;
+  gap: 14px;
 }
 
 .admin-footer-manual {
@@ -973,8 +942,9 @@ const manualPageUrl = computed(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 14px;
-  border-radius: 8px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 10px;
   font-size: 14px;
   color: rgba(255,255,255,.82);
   text-decoration: none;
@@ -987,7 +957,7 @@ const manualPageUrl = computed(() => {
   color: #fff;
 }
 .admin-nav-item.is-active {
-  background: rgba(255,255,255,.17);
+  background: rgba(255,255,255,.18);
   color: #fff;
   font-weight: 600;
 }
@@ -1003,6 +973,30 @@ const manualPageUrl = computed(() => {
   color: var(--admin-primary);
 }
 
+.admin-nav .nav-label { flex: 1; min-width: 0; }
+.admin-nav-item--group { cursor: pointer; width: 100%; border: 0; background: transparent; text-align: left; font-family: inherit; }
+.admin-nav .nav-caret { width: 7px; height: 7px; padding: 0; margin-right: 4px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
+.admin-nav .nav-caret.is-open { transform: rotate(225deg); }
+.admin-notice-dialog { width: min(440px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 1px solid #dfe6ef; border-radius: 10px; color: #303946; }
+.admin-notice-dialog::backdrop { background: #182c4a55; }
+.admin-notice-dialog h2 { margin: 0 0 16px; font-size: 18px; }
+.admin-notice-dialog p { line-height: 1.8; font-size: 14px; color: #6b7584; }
+.admin-notice-dialog a { color: #075bd8; }
+.admin-notice-dialog button { float: right; background: #075bd8; color: #fff; border: 0; border-radius: 4px; padding: 7px 16px; cursor: pointer; }
+.admin-footer-manual { border: 0; padding: 0; background: none; font-family: inherit; cursor: pointer; }
+.admin-footer-manual .nav-ico { width: 16px; height: 16px; flex-basis: 16px; }
+.is-nav-collapsed .admin-aside { width: 64px; }
+.is-nav-collapsed .admin-brand { justify-content: center; padding-inline: 8px; }
+.is-nav-collapsed .admin-brand-text, .is-nav-collapsed .admin-nav .nav-label,
+.is-nav-collapsed .admin-nav .nav-caret, .is-nav-collapsed .admin-nav-submenu,
+.is-nav-collapsed .admin-footer-manual span, .is-nav-collapsed .admin-footer-icp { display: none; }
+.is-nav-collapsed .admin-nav-item { justify-content: center; padding-inline: 10px; }
+.is-nav-collapsed .admin-aside-footer { padding-inline: 22px; }
+.admin-nav-submenu { padding: 4px 0 6px; }
+.admin-nav-item.admin-nav-item--sub { min-height: 36px; padding: 8px 12px 8px 48px; font-size: 13px; border-radius: 8px; color: rgba(255,255,255,.75); }
+.admin-nav-item.admin-nav-item--sub.is-active { color: #fff; background: rgba(255,255,255,.14); }
+.admin-nav .nav-caret { margin-left: auto; }
+.admin-nav-item:focus-visible, .admin-footer-manual:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .nav-ico { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 
@@ -1043,6 +1037,7 @@ const manualPageUrl = computed(() => {
 }
 
 .admin-main {
+  background: linear-gradient(180deg, #b5d6ff 0, #e6f1fc 220px, #f6f8fa 380px);
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -1058,8 +1053,8 @@ const manualPageUrl = computed(() => {
   align-items: center;
   gap: 24px;
   padding: 0 24px;
-  background: linear-gradient(105deg, #d8eaff 0%, #eff7ff 52%, #d8eaff 100%);
-  border-bottom: 1px solid #d5e6f8;
+  background: transparent;
+  border-bottom: 1px solid transparent;
 }
 
 .admin-breadcrumb {
@@ -1103,13 +1098,15 @@ const manualPageUrl = computed(() => {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  padding: 8px 16px;
-  margin-right: 12px;
+  padding: 10px 16px;
+  gap: 8px;
+  margin-right: 0;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   color: #374151;
-  background: #f3f4f6;
+  background: rgba(255,255,255,.5);
+  border: 1px solid rgba(255,255,255,.85);
   text-decoration: none;
   transition:
     background 0.15s ease,
@@ -1125,11 +1122,13 @@ const manualPageUrl = computed(() => {
   background: #004aa6;
 }
 .admin-dash-pill:hover {
-  background: #fee2e2;
+  background: rgba(255,255,255,.85);
   color: #075bd8;
 }
 
 .admin-help-btn {
+  background: rgba(255,255,255,.45);
+  border: 1px solid rgba(255,255,255,.85);
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -1153,7 +1152,7 @@ const manualPageUrl = computed(() => {
 
 .admin-search-wrap {
   position: relative;
-  max-width: 480px;
+  max-width: 440px;
   width: 100%;
 }
 
@@ -1162,10 +1161,10 @@ const manualPageUrl = computed(() => {
   align-items: stretch;
   min-height: 36px;
   width: 100%;
-  border: 1px solid var(--admin-border);
+  border: 1px solid rgba(255,255,255,.9);
   border-radius: 999px;
   overflow: hidden;
-  background: #fafafa;
+  background: #fff;
 }
 
 .admin-search-panel {
@@ -1464,6 +1463,7 @@ const manualPageUrl = computed(() => {
   padding: 14px 16px;
 }
 .dropdown-avatar {
+  object-fit: cover;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -1549,6 +1549,8 @@ const manualPageUrl = computed(() => {
   transform: translateY(-4px);
 }
 .admin-avatar {
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,.9);
   width: 40px;
   height: 40px;
   border-radius: 50%;

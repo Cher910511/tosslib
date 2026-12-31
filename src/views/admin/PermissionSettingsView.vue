@@ -382,6 +382,11 @@
                   <input v-model.trim="accountForm.username" type="text" class="perm-input perm-input--wide" placeholder="即登录账号，平台唯一" />
                 </div>
                 <div class="perm-field">
+                  <label class="perm-label">邮箱 <span class="perm-req">*</span></label>
+                  <input v-model.trim="accountForm.email" type="email" maxlength="254" class="perm-input perm-input--wide" placeholder="用户本人邮箱，首次登录需验证" />
+                  <span class="perm-form-group-hint">由用户本人验证邮箱，管理员无需接收验证码。</span>
+                </div>
+                <div class="perm-field">
                   <label class="perm-label">密码 <span class="perm-req">*</span></label>
                   <input
                     v-model.trim="accountForm.password"
@@ -995,6 +1000,7 @@
 </template>
 
 <script setup>
+import {validEmail,validPassword,findAccount} from '../../data/emailAuth.js'
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import SearchSelect from '../../components/common/SearchSelect.vue'
 import { getOrgs, createOrg, deleteOrgRaw, INDUSTRY_OPTIONS } from '../../data/orgStore.js'
@@ -1559,8 +1565,8 @@ const createOpen = ref(false)
 const accountMsg = ref('')
 const accountMsgError = ref(false)
 const accountForm = reactive({
-  // 新建账号只填用户名 + 密码；姓名/手机邮箱为可选，表单未提供
   username: '',
+  email: '',
   password: '',
   // 二次确认密码：仅前端校验，不落库
   confirmPassword: '',
@@ -2115,6 +2121,7 @@ function closeCreateDialog() {
 
 function resetAccountForm() {
   accountForm.username = ''
+  accountForm.email = ''
   accountForm.password = ''
   accountForm.confirmPassword = ''
   accountForm.platformRoles = []
@@ -2126,6 +2133,9 @@ function resetAccountForm() {
 
 /** 创建账号：基本信息 + 平台角色 + 组织归属（至少一项） */
 function doCreateAccount() {
+  if(!validEmail(accountForm.email)){accountMsgError.value=true;accountMsg.value='请输入正确的用户邮箱';return}
+  if(findAccount(accountForm.email)){accountMsgError.value=true;accountMsg.value='该邮箱已被占用';return}
+  if(!validPassword(accountForm.password)){accountMsgError.value=true;accountMsg.value='密码需8–32位，大小写字母、数字、符号至少三类';return}
   // 密码必填且两次一致（createAccount 侧仍保留留空自动生成的能力，仅本表单强制填写）
   if (!accountForm.password) {
     accountMsgError.value = true
@@ -2166,6 +2176,7 @@ function doCreateAccount() {
   }
   const res = createAccount({
     username: accountForm.username,
+    email: accountForm.email,
     password: accountForm.password,
     platformRoles: accountForm.platformRoles,
     orgMemberships: accountForm.orgMemberships,

@@ -419,7 +419,7 @@ function genPassword() {
  */
 export function createAccount(opts = {}) {
   const {
-    name = '', username = '', password = '', avatar = '',
+    name = '', username = '', password = '', avatar = '', email = '',
     platformRoles = [], institution = null,
     orgMemberships, orgId = null, orgRole = null, operator = '系统',
   } = opts
@@ -429,6 +429,9 @@ export function createAccount(opts = {}) {
     ? orgMemberships.filter((m) => m && m.orgId)
     : (orgId ? [{ orgId, orgRole: orgRole || 'member' }] : [])
 
+  const normalizedEmail=String(email).trim().toLowerCase()
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))return {ok:false,reason:'请填写正确的邮箱'}
+  if(getAllAccounts().some(u=>u.email?.toLowerCase()===normalizedEmail))return {ok:false,reason:'该邮箱已被占用'}
   // 用户名即登录账号，必填且平台唯一
   if (!String(username).trim()) return { ok: false, reason: '请填写用户名' }
   if (isLoginNameTaken(username)) return { ok: false, reason: '用户名已存在，请更换' }
@@ -455,6 +458,7 @@ export function createAccount(opts = {}) {
     // 姓名可选：未填时用用户名充当展示名（成员列表/组织成员等处均以 name 渲染）
     name: String(name).trim() || String(username).trim(),
     username: String(username).trim(),
+    email:normalizedEmail, emailVerified:false,
     // 密码留空时自动生成，与表单「留空则系统生成」的承诺一致，
     // 也保证「已新建账号」列表的密码列始终可复制
     password: String(password || '').trim() || genPassword(),

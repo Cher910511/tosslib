@@ -9,104 +9,88 @@
       <symbol id="api-malware" viewBox="0 0 24 24"><path d="M8 8V5m8 3V5M5 12H2m20 0h-3M6 17H3m18 0h-3M9 21v-4m6 4v-4"/><rect x="6" y="8" width="12" height="10" rx="4"/><path d="M9 12h.01m6 0h.01"/></symbol>
       <symbol id="api-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
       <symbol id="api-report" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 13h8m-8 4h8"/></symbol>
+      <symbol id="api-connect" viewBox="0 0 24 24"><path d="m8 3 3 3-5 5-3-3m10 13-3-3 5-5 3 3M2 12l3-3m7-7-3 3m3 17 3-3m7-7-3 3M8 8l8 8M6 14l4 4M14 6l4 4"/></symbol>
+      <symbol id="api-wrench" viewBox="0 0 24 24"><path d="M20.8 3.2a6 6 0 0 1-7.3 8.4l-8.1 8.1a2.1 2.1 0 0 1-3-3l8.1-8.1A6 6 0 0 1 19 1.3l-4 4 3 3 4-4"/></symbol>
+      <symbol id="api-puzzle" viewBox="0 0 24 24"><path d="M4 5h5V3a3 3 0 0 1 6 0v2h5v6h2a3 3 0 0 1 0 6h-2v5H4v-6h3a3 3 0 0 0 0-6H4V5Z"/></symbol>
     </svg>
 
     <header class="hero">
-      <div>
+      <img class="hero-element" src="/images/governance-tools/element.png" alt="" aria-hidden="true">
+      <div class="hero-content">
         <h1>治理工具</h1>
         <p>汇聚在线治理工具与开放接口，覆盖开源软件选型、检测、分析及安全合规场景，赋能研发与治理体系建设。</p>
-      </div>
-      <div class="hero-stats">
-        <div><strong>1</strong><span>在线工具</span></div>
-        <div><strong>{{ tools.length }}</strong><span>治理接口</span></div>
+        <div class="hero-stats">
+          <span>在线工具<span class="stat-number">{{ onlineTools.length }}</span></span>
+          <span>治理接口<span class="stat-number">{{ tools.length }}</span></span>
+        </div>
       </div>
     </header>
 
     <div class="tool-view-tabs" role="tablist" aria-label="治理工具类型" @keydown="onTabKeydown">
-      <button id="online-tools-tab" type="button" role="tab" :aria-selected="activeTab==='online'" aria-controls="online-tools-panel" :tabindex="activeTab==='online'?0:-1" :class="{active:activeTab==='online'}" @click="activeTab='online'">在线工具</button>
-      <button id="api-tools-tab" type="button" role="tab" :aria-selected="activeTab==='api'" aria-controls="api-tools-panel" :tabindex="activeTab==='api'?0:-1" :class="{active:activeTab==='api'}" @click="activeTab='api'">API 接口</button>
+      <button id="api-tools-tab" type="button" role="tab" :aria-selected="activeTab==='api'" aria-controls="api-tools-panel" :tabindex="activeTab==='api'?0:-1" :class="{active:activeTab==='api'}" @click="activeTab='api'">
+        <span class="view-icon api-view-icon"><svg aria-hidden="true"><use href="#api-wrench"/></svg></span>
+        <span class="view-copy"><strong>API接口丨治理能力开放平台</strong><small>开放平台数据服务与独立治理检测，支持按需集成至研发流水线及企业治理系统。</small></span>
+      </button>
+      <button id="online-tools-tab" type="button" role="tab" :aria-selected="activeTab==='online'" aria-controls="online-tools-panel" :tabindex="activeTab==='online'?0:-1" :class="{active:activeTab==='online'}" @click="activeTab='online'">
+        <span class="view-icon online-view-icon"><svg aria-hidden="true"><use href="#api-puzzle"/></svg></span>
+        <span class="view-copy"><strong>在线工具</strong><small>平台集成实用工具，满足不同场景下的使用需求，无需安装，点击即可直接使用。</small></span>
+      </button>
     </div>
 
-    <section v-show="activeTab==='online'" id="online-tools-panel" class="section online-section" role="tabpanel" aria-labelledby="online-tools-tab">
-      <div class="section-heading">
-        <h2 id="online-heading">在线工具</h2>
-        <p>平台集成实用工具，满足不同场景下的使用需求，无需安装，点击即可直接使用。</p>
-      </div>
-      <div class="online-grid">
-        <a class="online-card" href="https://cntoss.cn/sbom/analysis" target="_blank" rel="noopener noreferrer">
-          <div class="card-heading">
-            <span class="tool-icon"><svg aria-hidden="true"><use href="#api-sbom"/></svg></span>
-            <span class="badge available">在线</span>
-          </div>
-          <h3>软件物料清单分析</h3>
-          <p>查看历史清单与组件依赖关系，定位许可证风险与漏洞影响范围，支持按组件、许可证与风险等级快速筛选。</p>
-          <div class="card-footer">
-            <div class="tags"><span>依赖分析</span><span>许可证风险</span><span>漏洞定位</span></div>
-            <span class="action">立即使用 ↗</span>
-          </div>
-        </a>
-        <article class="online-card soon-card">
-          <div class="card-heading"><span class="tool-icon soon-icon">+</span><span class="badge">敬请期待</span></div>
-          <h3>更多在线工具</h3>
-          <p>在线能力持续接入中，后续将持续上线更多无需安装的在线工具。</p>
-        </article>
-      </div>
-    </section>
-
-    <section v-show="activeTab==='api'" id="api-tools-panel" class="section api-section" role="tabpanel" aria-labelledby="api-tools-tab">
-      <div class="section-heading">
-        <h2 id="api-heading">治理能力开放平台 <span class="heading-label">OpenAPI</span></h2>
-        <p>提供标准 RESTful API 接口，开放平台数据服务与独立治理检测能力，支持按需集成至研发流水线及企业治理系统。</p>
-      </div>
+    <section v-show="activeTab==='api'" id="api-tools-panel" class="api-section" role="tabpanel" aria-labelledby="api-tools-tab">
       <div class="catalog">
-        <div class="catalog-top">
-          <div class="type-tabs" aria-label="接口类型">
-            <button v-for="type in types" :key="type" type="button" :class="{active: selectedType === type}" :aria-pressed="selectedType === type" @click="selectedType = type">
-              {{ type }} <span>{{ countType(type) }}</span>
-            </button>
-          </div>
-          <div class="search">
-            <svg aria-hidden="true"><use href="#api-search"/></svg>
-            <input v-model="keyword" aria-label="搜索治理接口" placeholder="搜索接口名称、标签或描述" />
-            <button v-if="keyword" type="button" class="clear" aria-label="清空搜索" @click="keyword = ''">×</button>
-          </div>
+        <div class="category-tabs" aria-label="能力分类">
+          <button v-for="category in categories" :key="category" type="button" :class="{active: selectedCategory === category}" :aria-pressed="selectedCategory === category" @click="selectedCategory = category">{{ category }}</button>
         </div>
         <div class="filter-row">
-          <span class="filter-label">能力分类</span>
-          <div class="category-options">
-            <button v-for="category in categories" :key="category" type="button" :class="{active: selectedCategory === category}" :aria-pressed="selectedCategory === category" @click="selectedCategory = category">{{ category }}</button>
-          </div>
-        </div>
-        <div class="filter-row status-row">
-          <span class="filter-label">接入状态</span>
-          <div class="category-options">
-            <button v-for="status in statuses" :key="status" type="button" :class="{active: selectedStatus === status}" :aria-pressed="selectedStatus === status" @click="selectedStatus = status">{{ status }}</button>
-          </div>
-          <button v-if="hasFilters" type="button" class="reset" @click="resetFilters">重置筛选</button>
+          <select v-model="selectedType" aria-label="接口类型">
+            <option v-for="type in types" :key="type">{{ type }}</option>
+          </select>
+          <button type="button" class="reset" @click="resetFilters">重置</button>
+          <label class="search">
+            <svg aria-hidden="true"><use href="#api-search"/></svg>
+            <input v-model="keyword" aria-label="搜索治理接口" placeholder="请输入接口名称进行搜索">
+            <button v-if="keyword" type="button" class="clear" aria-label="清空搜索" @click="keyword = ''">×</button>
+          </label>
         </div>
       </div>
-      <div class="result-line" aria-live="polite">共 <strong>{{ filteredTools.length }}</strong> 项治理接口 <span v-if="hasFilters">（已筛选）</span></div>
+      <p class="sr-only" aria-live="polite">共 {{ filteredTools.length }} 项治理接口</p>
       <div v-if="filteredTools.length" class="api-grid">
-        <article v-for="tool in filteredTools" :key="tool.id" class="api-card" :class="{'pending-card': tool.pending}">
-          <div class="card-heading">
-            <span class="tool-icon"><svg aria-hidden="true"><use :href="'#api-' + tool.icon"/></svg></span>
-            <span class="card-heading-right"><span v-if="tool.vendor" class="vendor-tag">{{ tool.vendor }}</span><span class="badge" :class="{available: !tool.pending}">{{ tool.pending ? '暂未接入' : '已接入' }}</span></span>
-          </div>
-          <h3>{{ tool.name }}</h3>
-          <div class="metadata">{{ tool.type }} <span>·</span> {{ toolCategories(tool).join(' / ') }}</div>
-          <p>{{ tool.desc }}</p>
+        <article v-for="tool in filteredTools" :key="tool.id" class="api-card" :class="{ 'is-pending': tool.pending }">
+          <span class="tool-icon"><svg aria-hidden="true"><use href="#api-connect"/></svg></span>
+          <div class="card-title"><h3>{{ tool.name }}</h3><span v-if="tool.vendor" class="vendor-tag">{{ tool.vendor }}</span></div>
           <div class="tags"><span v-for="tag in tool.tags" :key="tag">{{ tag }}</span></div>
-          <div class="api-footer">
-            <button v-if="!tool.pending" class="action" type="button" @click="openDetail(tool)">查看接口详情 <span aria-hidden="true">›</span></button>
-            <span v-else class="unavailable">敬请期待</span>
-          </div>
+          <p>{{ tool.desc }}</p>
+          <button v-if="!tool.pending" class="card-entry" type="button" :aria-label="'查看' + tool.name" @click="openDetail(tool)"><span>查看详情</span></button>
+          <span v-else class="pending-label">即将上线</span>
         </article>
       </div>
       <div v-else class="empty">
-        <span class="tool-icon"><svg aria-hidden="true"><use href="#api-search"/></svg></span>
+        <svg aria-hidden="true"><use href="#api-search"/></svg>
         <h3>未找到符合条件的接口</h3>
         <p>试试其他关键词，或调整筛选条件。</p>
-        <button class="action" type="button" @click="resetFilters">重置筛选</button>
+        <button class="primary" type="button" @click="resetFilters">重置筛选</button>
+      </div>
+    </section>
+
+    <section v-show="activeTab==='online'" id="online-tools-panel" class="online-section" role="tabpanel" aria-labelledby="online-tools-tab">
+      <div class="online-grid">
+        <RouterLink v-for="tool in onlineTools" :key="tool.route" class="online-card" :to="{name:tool.route}">
+          <div class="online-card-heading">
+            <span class="tool-icon"><svg aria-hidden="true"><use :href="tool.icon"/></svg></span>
+            <h3>{{ tool.name }}</h3>
+          </div>
+          <p>{{ tool.desc }}</p>
+          <div class="card-footer">
+            <div class="tags"><span v-for="tag in tool.tags" :key="tag">{{ tag }}</span></div>
+            <span class="online-entry">进入</span>
+          </div>
+        </RouterLink>
+        <article class="online-card soon-card">
+          <div class="online-card-heading"><span class="tool-icon soon-icon">＋</span><h3>更多在线工具</h3></div>
+          <p>在线能力持续接入中，后续将陆续上线更多无需安装的在线工具。</p>
+          <div class="card-footer"><div class="tags"><span>敬请期待</span></div></div>
+        </article>
       </div>
     </section>
 
@@ -134,12 +118,30 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
 
-const activeTab = ref('online')
+/** 在线工具：点击进入对应工具页（左侧保留工具侧边栏） */
+const onlineTools = [
+  {
+    route: 'sbom-generate',
+    icon: '#api-sbom',
+    name: 'DeepSBOM 软件物料清单扫描',
+    desc: '上传源码包，自动解析依赖关系并生成符合 SPDX / CycloneDX 标准的软件物料清单，支持多格式导出、许可证分析与漏洞查看。',
+    tags: ['SPDX', 'CycloneDX', '多格式导出'],
+  },
+  {
+    route: 'malware-upload',
+    icon: '#api-malware',
+    name: '奇安信恶意代码检测',
+    desc: '借助奇安信代码卫士扫描源码中的恶意与后门特征，输出风险类型、文件位置及严重程度，支持按风险等级与命中规则复核。',
+    tags: ['恶意代码检测', '后门筛查', '投毒风险'],
+  },
+]
+
+const activeTab = ref('api')
 function onTabKeydown(event) {
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return
   event.preventDefault()
-  activeTab.value=event.key==='Home'?'online':event.key==='End'?'api':activeTab.value==='online'?'api':'online'
-  event.currentTarget.querySelector('#'+(activeTab.value==='online'?'online-tools-tab':'api-tools-tab'))?.focus()
+  activeTab.value=event.key==='Home'?'api':event.key==='End'?'online':activeTab.value==='api'?'online':'api'
+  event.currentTarget.querySelector('#'+(activeTab.value==='api'?'api-tools-tab':'online-tools-tab'))?.focus()
 }
 
 const tools = [
@@ -386,36 +388,6 @@ const tools = [
     "pending": false
   },
   {
-    "id": 18,
-    "name": "奇安信敏感信息检测工具",
-    "category": "安全与内容检测",
-    "icon": "license",
-    "tags": [
-      "敏感信息",
-      "硬编码凭证",
-      "密钥泄露"
-    ],
-    "desc": "通过奇安信代码卫士检测引擎，识别源代码中硬编码的账号密码、访问令牌及密钥等敏感信息，排查潜在的信息泄露风险。",
-    "vendor": "奇安信",
-    "type": "独立工具接口",
-    "pending": true
-  },
-  {
-    "id": 19,
-    "name": "数美内容安全检查工具",
-    "category": "安全与内容检测",
-    "icon": "license",
-    "tags": [
-      "内容安全",
-      "违规内容",
-      "敏感词检测"
-    ],
-    "desc": "识别软件中的敏感词及违法违规内容，排查潜在的内容安全风险，保障开源软件内容安全合规。",
-    "vendor": "数美",
-    "type": "独立工具接口",
-    "pending": true
-  },
-  {
     "id": 20,
     "name": "华科软件成分分析工具",
     "category": "依赖与物料清单",
@@ -486,10 +458,8 @@ const tools = [
 ]
 const types = ['全部接口', '平台接口', '独立工具接口']
 const categories = ['全部', '软件信息与选型', '依赖与物料清单', '漏洞检测与处置', '安全与内容检测', '许可证与版权合规', '来源与签名验证']
-const statuses = ['全部', '已接入', '暂未接入']
 const selectedType = ref(types[0])
 const selectedCategory = ref(categories[0])
-const selectedStatus = ref(statuses[0])
 const keyword = ref('')
 const activeTool = ref(null)
 const detailDialog = ref(null)
@@ -498,20 +468,18 @@ const docs = import.meta.glob('../../docs/manual/openapi-*.md')
 const hasDoc = tool => !!tool.doc && !!docs['../../docs/manual/' + tool.doc + '.md']
 const toolCategories = tool => tool.categories || [tool.category]
 const countType = type => type === types[0] ? tools.length : tools.filter(tool => tool.type === type).length
-const hasFilters = computed(() => selectedType.value !== types[0] || selectedCategory.value !== categories[0] || selectedStatus.value !== statuses[0] || !!keyword.value.trim())
+const hasFilters = computed(() => selectedType.value !== types[0] || selectedCategory.value !== categories[0] || !!keyword.value.trim())
 const filteredTools = computed(() => {
   const query = keyword.value.trim().toLowerCase()
   return tools.filter(tool =>
     (selectedType.value === types[0] || tool.type === selectedType.value) &&
     (selectedCategory.value === categories[0] || toolCategories(tool).includes(selectedCategory.value)) &&
-    (selectedStatus.value === statuses[0] || (tool.pending ? '暂未接入' : '已接入') === selectedStatus.value) &&
     (!query || [tool.name, tool.desc, tool.type, toolCategories(tool).join(' '), ...tool.tags].join(' ').toLowerCase().includes(query))
   )
 })
 function resetFilters() {
   selectedType.value = types[0]
   selectedCategory.value = categories[0]
-  selectedStatus.value = statuses[0]
   keyword.value = ''
 }
 async function openDetail(tool) {
@@ -525,86 +493,109 @@ function closeDetail() {
 </script>
 
 <style scoped>
-.governance-tools { --brand: #005bcb; --muted: #64748b; margin: -24px; padding: 28px 28px 48px; background: #f5f7fa; min-height: calc(100vh - 72px); color: #1e293b; font-family: inherit; }
-.api-icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.hero { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 28px 32px; margin-bottom: 28px; background: linear-gradient(105deg,#e6f1ff,#f0f6ff 65%,#e8f1ff); border: 1px solid #dbe8fa; border-radius: 12px; }
-.hero h1 { font-size: 30px; margin: 0 0 12px; color: #17355e; font-weight: 750; }
-.hero p { margin: 0; line-height: 1.75; font-size: 14px; color: #526987; max-width: 720px; }
-.hero-stats { display: flex; gap: 24px; flex: 0 0 auto; padding-left: 24px; border-left: 1px solid #c8d9ef; }
-.hero-stats div { min-width: 72px; display: grid; gap: 5px; text-align: center; }
-.hero-stats strong { color: var(--brand); font-size: 28px; line-height: 1.2; }
-.hero-stats span { font-size: 13px; color: #526987; }
-.tool-view-tabs{display:flex;gap:28px;border-bottom:1px solid #dce3ec;margin-bottom:24px}
-.tool-view-tabs button{border:0;border-bottom:3px solid transparent;background:transparent;color:#64748b;padding:12px 2px;font:inherit;font-size:15px;cursor:pointer}
-.tool-view-tabs button.active{border-bottom-color:var(--brand);color:var(--brand);font-weight:600}
-.tool-view-tabs button:hover{color:var(--brand)}
-.section { margin: 0 0 32px; }
-.section-heading { margin-bottom: 17px; }
-.section-heading h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 21px; font-weight: 700; margin: 0 0 8px; }
-.section-heading h2::before { content: ''; width: 4px; height: 20px; border-radius: 2px; background: var(--brand); }
-.section-heading p { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 0; }
-.heading-label { color: var(--brand); font-size: 12px; font-weight: 600; background: #e7f0fc; padding: 4px 9px; border-radius: 4px; }
-.online-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
-.online-card, .api-card { min-width: 0; padding: 20px; background: white; border: 1px solid #e1e7ef; border-radius: 10px; display: flex; flex-direction: column; gap: 12px; color: inherit; text-decoration: none; }
-.online-card:hover, .api-card:not(.pending-card):hover { border-color: #a7c8f1; box-shadow: 0 4px 15px #005bcb0a; }
-.soon-card { background: #f9fbfd; border: 1px dashed #cdd7e4; color: #66758a; }
-.soon-card:hover { border-color: #cdd7e4; box-shadow: none; }
-.card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.card-heading-right { display: flex; align-items: center; gap: 8px; }
-.tool-icon { width: 42px; height: 42px; flex: 0 0 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; color: var(--brand); background: #eaf2ff; }
-.tool-icon svg, .search svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.soon-icon { background: #eef2f6; color: #94a3b8; font-size: 27px; }
-.badge { font-size: 12px; color: #718096; background: #f1f4f7; border-radius: 4px; padding: 4px 8px; white-space: nowrap; }
-.badge.available { color: #19824f; background: #eaf7ef; }
-.online-card h3, .api-card h3 { font-size: 16px; line-height: 1.5; margin: 0; font-weight: 650; }
-.online-card p, .api-card p { color: #536277; font-size: 14px; line-height: 1.7; margin: 0; flex: 1; }
-.card-footer { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.tags span { padding: 3px 7px; border-radius: 4px; background: #f0f4f9; color: #56677d; font-size: 12px; line-height: 1.5; }
-.tags span.vendor-tag { color: var(--brand); background: #e7f0fc; font-weight: 600; }
-.action, .reset { border: 0; padding: 0; background: transparent; text-decoration: none; color: var(--brand); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.action:hover, .reset:hover { text-decoration: underline; }
-.catalog { background: #fff; border: 1px solid #e1e7ef; border-radius: 10px; padding: 0 20px 14px; }
-.catalog-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #e7edf4; }
-.type-tabs { display: flex; flex-wrap: wrap; gap: 22px; }
-.type-tabs button { border: 0; border-bottom: 2px solid transparent; color: #526174; background: none; padding: 18px 2px 15px; font-size: 14px; cursor: pointer; font-weight: 500; }
-.type-tabs button.active { color: var(--brand); font-weight: 650; border-bottom-color: var(--brand); }
-.type-tabs button span { font-size: 12px; background: #eff3f8; border-radius: 4px; padding: 2px 5px; margin-left: 4px; }
-.type-tabs button.active span { background: #e7f0fd; }
-.search { display: flex; align-items: center; gap: 8px; border: 1px solid #dce3ec; border-radius: 6px; padding: 8px 10px; width: min(100%, 280px); }
-.search:focus-within { border-color: var(--brand); }
-.search svg { width: 17px; height: 17px; color: #8493a7; }
-.search input { border: 0; outline: none; min-width: 0; flex: 1; font-size: 13px; color: #26354a; background: transparent; }
-.search input::placeholder { color: #8794a6; }
-.clear, .close { border: 0; background: transparent; color: #64748b; cursor: pointer; font-size: 22px; line-height: 1; padding: 0 4px; }
-.filter-row { display: flex; align-items: flex-start; gap: 14px; padding-top: 14px; }
-.filter-label { color: #66758a; font-size: 13px; line-height: 30px; white-space: nowrap; }
-.category-options { display: flex; flex-wrap: wrap; gap: 6px 8px; }
-.category-options button { border: 1px solid transparent; padding: 6px 10px; border-radius: 5px; color: #526174; background: transparent; font-size: 13px; cursor: pointer; }
-.category-options button.active { color: var(--brand); border-color: #d5e5fc; background: #edf4ff; font-weight: 600; }
-.category-options button:hover { color: var(--brand); }
-.status-row { align-items: center; }
-.reset { margin-left: auto; }
-.result-line { margin: 17px 0 12px; font-size: 13px; color: #64748b; }
-.result-line strong { color: var(--brand); }
-.api-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
-.api-card { gap: 10px; }
-.metadata { color: #75859a; font-size: 12px; line-height: 1.5; }
-.metadata span { padding: 0 4px; }
-.api-footer { border-top: 1px solid #edf0f4; padding-top: 12px; margin-top: 5px; display: flex; justify-content: flex-end; }
-.unavailable { color: #8391a2; font-size: 13px; }
-.pending-card .tool-icon { background: #f0f3f6; color: #8a98ab; }
-.empty { text-align: center; border: 1px solid #e1e7ef; background: white; border-radius: 10px; padding: 48px 16px; }
-.empty h3 { font-size: 17px; margin: 12px 0 8px; }.empty p { font-size: 14px; color: var(--muted); }
-.detail-dialog { width: min(500px, calc(100vw - 32px)); max-height: calc(100vh - 40px); border: 1px solid #e1e7ef; border-radius: 12px; padding: 24px; color: #1e293b; background: #fff; }
+.governance-tools { overflow-x: clip; --brand: #005bcb; color: #17191c; padding: 0 28px 48px; min-height: calc(100vh - 120px); }
+.api-icon-defs, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hero { position: relative; min-height: 290px; display: flex; align-items: flex-start; padding-top: 30px; isolation: isolate; }
+.hero-element { position: absolute; right: -52px; top: -32px; width: 59%; max-width: 642px; height: auto; pointer-events: none; z-index: -1; }
+.hero-content { width: 58%; position: relative; }
+.hero h1 { display: inline-block; margin: 0 0 22px; font-size: 32px; font-weight: 700; letter-spacing: 1px; background: linear-gradient(105deg, #354bff 10%, #7146d2 55%, #ec2c6a 100%); background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p { max-width: 640px; margin: 0; font-size: 15px; line-height: 1.7; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 34px; }
+.hero-stats > span { padding: 7px 16px; border-radius: 8px; color: #5035f4; background: linear-gradient(110deg, #dfe4fb, #f5dfe6); font-size: 14px; }
+.stat-number { margin-left: 12px; color: #f22f64; }
+.tool-view-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 22px; border-radius: 12px; overflow: hidden; background: #fff; }
+.tool-view-tabs button { position: relative; display: flex; align-items: center; gap: 10px; padding: 20px 24px; border: 0; background: #fff; text-align: left; font: inherit; cursor: pointer; color: inherit; }
+.tool-view-tabs button + button { border-left: 1px solid #e0e7f2; }
+.tool-view-tabs button:first-child.active { background: linear-gradient(170deg, #e2e7ff, #f8e8f3 24%, #fff 70%); }
+.tool-view-tabs button:last-child.active { background: linear-gradient(170deg, #dce2fa, #dcf2ff 24%, #fff 70%); }
+.view-icon { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 9px; }
+.view-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.api-view-icon { background: linear-gradient(#dfd3fa, #f5f1ff); color: #7750ff; }
+.online-view-icon { background: linear-gradient(#d4e5fa, #eff5fc); color: #005bcb; }
+.online-view-icon svg { fill: currentColor; stroke: none; }
+.view-copy { min-width: 0; display: grid; gap: 4px; }
+.view-copy strong { font-weight: 500; font-size: 16px; }
+.view-copy small { font-size: 12px; line-height: 1.6; color: #8d929b; }
+.catalog { padding: 0 24px 20px; border: 1px solid #dfe6f0; border-radius: 12px; background: #fff; margin-bottom: 24px; }
+.category-tabs { display: flex; gap: 26px; overflow-x: auto; border-bottom: 1px solid #e7ecf4; }
+.category-tabs button { position: relative; flex: none; border: 0; padding: 21px 0 16px; background: none; color: #282b30; font: inherit; font-size: 15px; cursor: pointer; }
+.category-tabs button.active { color: var(--brand); font-weight: 600; }
+.category-tabs button.active::after { content: ''; height: 4px; border-radius: 3px; background: var(--brand); position: absolute; bottom: 0; left: 0; right: 0; }
+.filter-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.filter-row select, .reset { height: 34px; padding: 0 16px; border: 1px solid #d8dfeb; border-radius: 5px; background: #fff; color: #34373e; font: inherit; font-size: 14px; cursor: pointer; }
+.filter-row select { min-width: 160px; }
+.search { display: flex; align-items: center; gap: 10px; margin-left: auto; width: 39%; height: 38px; padding: 0 14px; border-radius: 8px; background: #f5f5f7; }
+.search svg { width: 18px; height: 18px; fill: none; stroke: #667286; stroke-width: 1.5; }
+.search input { width: 100%; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; outline: none; color: #34373e; }
+.search input::placeholder { color: #a7afbd; }
+.search:focus-within { outline: 1px solid #8cb7f4; }
+.clear, .close { padding: 0; border: 0; background: transparent; color: #858d99; font-size: 22px; cursor: pointer; }
+.api-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.api-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 18px 20px; min-width: 0; min-height: 246px; border: 1px solid #fff; border-radius: 12px; background: linear-gradient(155deg, #eeeefe 0, #fff 90px); transition: box-shadow .18s, border-color .18s, transform .18s; }
+.tool-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 8px; background: linear-gradient(135deg, #cf70ff, #647aff); color: #fff; }
+.tool-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.card-title { display: flex; align-items: center; gap: 6px; width: 100%; }
+.api-card h3, .online-card h3 { margin: 0; font-size: 16px; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
+.vendor-tag { margin-left: auto; padding: 3px 9px; border-radius: 14px; font-size: 12px; background: #dce2ff; color: #364dff; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags span { padding: 3px 7px; border-radius: 4px; color: #3b3b40; background: #f0f0f1; font-size: 12px; line-height: 1.4; }
+.api-card p, .online-card p { color: #8b919b; font-size: 14px; line-height: 1.8; margin: 0; overflow-wrap: anywhere; }
+.api-card p { flex: 1; }
+.api-card:hover, .api-card:focus-within { border-color: #c4c8fc; box-shadow: 0 8px 24px #5363af12; transform: translateY(-2px); }
+.card-entry { position: absolute; inset: 0; border: 0; border-radius: inherit; padding: 0; background: transparent; cursor: pointer; }
+.card-entry span { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); padding: 8px 22px; border-radius: 20px; color: #fff; background: linear-gradient(100deg, #527cff, #bd69ee); opacity: 0; transition: opacity .15s; white-space: nowrap; font-size: 14px; }
+.card-entry:hover, .card-entry:focus-visible { background: linear-gradient(transparent 50%, #ffffffed); }
+.card-entry:hover span, .card-entry:focus-visible span { opacity: 1; }
+.pending-label { color: #7a5dfb; font-size: 13px; }
+.online-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 22px; }
+.online-card { display: flex; flex-direction: column; gap: 14px; padding: 24px 20px 16px; min-width: 0; min-height: 220px; border: 1px solid transparent; border-radius: 14px; background: #fff; color: #16181d; text-decoration: none; box-shadow: 0 5px 20px #6a7c9b04; }
+.online-card-heading { display: flex; align-items: center; gap: 12px; }
+.online-card .tool-icon { background: linear-gradient(#005bcb, #348bff); }
+.online-card p { flex: 1; line-height: 1.5; }
+.card-footer { position: relative; display: flex; align-items: center; min-height: 44px; border-top: 1px solid #edf0f6; padding-top: 12px; }
+.online-entry { display: none; margin: 0 auto; background: var(--brand); color: #fff; border-radius: 8px; min-width: 92px; padding: 9px 20px; text-align: center; font-size: 14px; }
+.online-card:hover, .online-card:focus-visible { border-color: #d1e0f7; box-shadow: 0 8px 24px #47699b0b; }
+.online-card:hover .card-footer .tags, .online-card:focus-visible .card-footer .tags { display: none; }
+.online-card:hover .online-entry, .online-card:focus-visible .online-entry { display: inline-block; }
+.soon-card { color: #737d8c; }
+.soon-card .soon-icon { color: #687486; background: #f5f5f6; font-size: 26px; font-weight: 300; }
+.empty { padding: 48px; text-align: center; background: white; border-radius: 12px; color: #7b8595; }
+.empty > svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.empty h3 { color: #424d5f; font-size: 16px; }
+.primary { background: var(--brand); color: #fff; border: 0; border-radius: 5px; padding: 8px 20px; cursor: pointer; }
+.detail-dialog { margin: auto; width: min(500px, calc(100vw - 32px)); max-height: calc(100vh - 40px); padding: 24px; border: 1px solid #e1e7ef; border-radius: 12px; background: #fff; color: #252c36; }
 .detail-dialog::backdrop { background: #17263b66; }
-.detail-head { display: flex; align-items: center; justify-content: space-between; }
-.detail-dialog h2 { font-size: 22px; margin: 14px 0 8px; }
-.detail-body { border-top: 1px solid #e1e7ef; margin-top: 20px; }
-.detail-body h3 { font-size: 14px; margin: 18px 0 8px; }.detail-body p { font-size: 14px; color: #536277; line-height: 1.7; margin: 0; }
-.detail-bottom { display: flex; justify-content: flex-end; margin-top: 28px; }
-.primary { background: var(--brand); border: 0; color: white; border-radius: 6px; padding: 9px 20px; cursor: pointer; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-@media (max-width: 1200px) { .online-grid,.api-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 760px) { .governance-tools { padding: 18px; }.hero { padding: 20px; flex-direction: column; align-items: flex-start; }.hero-stats { padding-left: 0; border: 0; }.online-grid,.api-grid { grid-template-columns: minmax(0,1fr); }.catalog-top { padding-bottom: 12px; }.type-tabs { gap: 12px; }.filter-row { gap: 8px; }.reset { margin-left: 0; } }
+.detail-head { display: flex; justify-content: space-between; align-items: center; }
+.detail-dialog h2 { font-size: 22px; margin: 16px 0 8px; }
+.metadata { font-size: 12px; color: #8590a1; }
+.detail-body { border-top: 1px solid #e6ebf3; margin-top: 20px; }
+.detail-body h3 { font-size: 14px; margin: 18px 0 8px; }
+.detail-body p { color: #6e7b8e; font-size: 14px; line-height: 1.8; }
+.action { color: var(--brand); font-size: 14px; text-decoration: none; }
+.detail-bottom { display: flex; justify-content: flex-end; margin-top: 24px; }
+button:focus-visible, a:focus-visible { outline: 2px solid #5486ee; outline-offset: 3px; }
+@media (min-width: 1650px) { .hero { min-height: 310px; } }
+@media (max-width: 1250px) { .governance-tools { padding-inline: 4px; } .api-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; } .category-tabs { gap: 20px; } .hero-content { width: 62%; } .tool-view-tabs button { padding: 18px; } }
+@media (max-width: 1050px) { .api-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .online-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .hero-content { width: 72%; } .hero-element { opacity: .6; } }
+@media (max-width: 700px) { .governance-tools { padding: 0 0 24px; } .hero { min-height: 310px; padding-top: 16px; } .hero h1 { font-size: 28px; margin-bottom: 16px; } .hero p { font-size: 14px; } .hero-content { width: 100%; } .hero-element { top: 40px; right: -20px; width: 100%; opacity: .2; } .hero-stats { gap: 12px; margin-top: 24px; } .tool-view-tabs { grid-template-columns: 1fr; } .tool-view-tabs button + button { border-left: 0; border-top: 1px solid #e0e7f2; } .view-copy small { font-size: 11px; } .catalog { padding-inline: 16px; } .filter-row { flex-wrap: wrap; } .filter-row .search { width: 100%; } .api-grid, .online-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (hover: none) { .card-entry span { opacity: 1; bottom: 10px; font-size: 12px; padding: 5px 14px; } .api-card { padding-bottom: 50px; } .online-entry { display: inline-block; margin-left: auto; min-width: auto; padding: 6px 12px; } }
+</style>
+
+<style>
+.admin-main:has(.governance-tools) { background: #f4f6f8; background-image: linear-gradient(#f4f6f8b8, #f4f6f8b8), url('/images/governance-tools/background.png'); background-size: 100% 400px; background-repeat: no-repeat; }
+.admin-main:has(.governance-tools) .admin-header { background: transparent; }
+.admin-content:has(> .governance-tools) { overflow-x: clip; }
+@media (max-width: 700px) {
+  .admin-shell:has(.governance-tools) { flex-direction: column; }
+  .admin-shell:has(.governance-tools) .admin-aside { width: 100%; }
+  .admin-shell:has(.governance-tools) .admin-brand { min-height: 52px; margin: 0; }
+  .admin-shell:has(.governance-tools) .admin-nav { flex: none; flex-direction: row; padding: 6px 8px; max-height: 150px; overflow-x: auto; }
+  .admin-shell:has(.governance-tools) .admin-nav > .admin-nav-item { flex: none; white-space: nowrap; }
+  .admin-shell:has(.governance-tools) .admin-nav-group { flex: none; min-width: 150px; }
+  .admin-shell:has(.governance-tools) .admin-aside-footer { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 10px 16px; }
+  .admin-shell:has(.governance-tools) .admin-footer-icp { display: none; }
+  .admin-shell:has(.governance-tools) .admin-header { height: auto; min-height: 72px; padding: 12px; gap: 12px; flex-wrap: wrap; }
+  .admin-shell:has(.governance-tools) .admin-header-center { min-width: 180px; }
+  .admin-content:has(> .governance-tools) { padding: 16px; }
+}
 </style>

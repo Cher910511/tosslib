@@ -233,36 +233,16 @@
             <button v-if="s2Version" type="button" class="gov-filter-clear" @click="s2Version = ''">&times;</button>
           </span>
         </div>
-        <div class="gov-filter-field">
-          <label class="gov-filter-label">SCA检测</label>
+        <div v-for="section in flowSections" :key="'fl-'+section.key" class="gov-filter-field">
+          <label class="gov-filter-label">{{ section.label }}状态</label>
           <span class="gov-filter-wrap">
-            <select v-model="s2Sca" class="gov-filter-input">
+            <select v-model="s2Status[section.key]" class="gov-filter-input">
               <option value="">全部</option>
               <option value="待扫描">待扫描</option>
               <option value="扫描中">扫描中</option>
               <option value="成功">成功</option>
-            </select>
-          </span>
-        </div>
-        <div class="gov-filter-field">
-          <label class="gov-filter-label">版权检测</label>
-          <span class="gov-filter-wrap">
-            <select v-model="s2Copyright" class="gov-filter-input">
-              <option value="">全部</option>
-              <option value="待扫描">待扫描</option>
-              <option value="扫描中">扫描中</option>
-              <option value="成功">成功</option>
-            </select>
-          </span>
-        </div>
-        <div class="gov-filter-field">
-          <label class="gov-filter-label">恶意代码检测</label>
-          <span class="gov-filter-wrap">
-            <select v-model="s2Malware" class="gov-filter-input">
-              <option value="">全部</option>
-              <option value="待扫描">待扫描</option>
-              <option value="扫描中">扫描中</option>
-              <option value="成功">成功</option>
+              <option value="部分完成">部分完成</option>
+              <option value="失败">失败</option>
             </select>
           </span>
         </div>
@@ -478,11 +458,7 @@
               <th v-if="activeStep === 3">验收时间</th>
               <th v-if="activeStep === 4">审核时间</th>
               <th v-if="activeStep === 1">备份状态</th>
-              <th v-if="activeStep === 2">基础画像</th>
-              <th v-if="activeStep === 2">软件成分分析</th>
-              <th v-if="activeStep === 2">恶意软件</th>
-              <th v-if="activeStep === 2">合法合规</th>
-              <th v-if="activeStep === 2">供应链韧性</th>
+              <th v-for="section in flowSections" :key="'sc-'+section.key">{{ section.label }}</th>
               <th v-if="activeStep === 3">审核状态</th>
               <th v-if="activeStep === 3">审核意见</th>
               <th v-if="activeStep === 4">审核状态</th>
@@ -1272,9 +1248,7 @@ const s1Backup = ref('')
 const s2Name = ref('')
 const s2Version = ref('')
 const s2Date = ref('')
-const s2Sca = ref('')
-const s2Copyright = ref('')
-const s2Malware = ref('')
+const s2Status = ref(Object.fromEntries(flowSections.map(s => [s.key, ''])))
 const s2Baseline = ref('')
 
 // 步骤4筛选：治理成果验收
@@ -1317,13 +1291,6 @@ watch(
 
 // ===== 数据模型：使用共享 store（审批入库页复用同一份软件列表） =====
 import { softwareList, genId, voidSoftware } from '../governance-latest/data/governanceStore.js'
-
-// 当前步骤的列表
-function scanStage(progress, threshold) {
-  if (progress === undefined || progress === null) return '待扫描'
-  if (progress < threshold) return '扫描中'
-  return '成功'
-}
 
 /**
  * 五步模型下的步骤号（仅用于本页展示，不改动共享 store 数据）。
@@ -1370,16 +1337,16 @@ const stepList = computed(() => {
     const name = s2Name.value.trim().toLowerCase()
     const version = s2Version.value.trim().toLowerCase()
     const date = s2Date.value
-    const sca = s2Sca.value
-    const copyright = s2Copyright.value
-    const malware = s2Malware.value
+    const statusFilters = s2Status.value
     const baseline = s2Baseline.value
     if (name) list = list.filter(i => i.name.toLowerCase().includes(name))
     if (version) list = list.filter(i => i.version.toLowerCase().includes(version))
     if (date) list = list.filter(i => i.createdAt && i.createdAt.startsWith(date))
-    if (sca) list = list.filter(i => scanStage(i.scanProgress, 33) === sca)
-    if (copyright) list = list.filter(i => scanStage(i.scanProgress, 66) === copyright)
-    if (malware) list = list.filter(i => scanStage(i.scanProgress, 100) === malware)
+    for (const section of flowSections) {
+      const want = statusFilters[section.key]
+      if (!want) continue
+      list = list.filter(i => statusTextOfState(sharedFlowStepsOf(i).find(s => s.key === section.key)?.status) === want)
+    }
     if (baseline) list = list.filter(i => baselineStatusText(i) === baseline)
   }
 
@@ -1539,7 +1506,7 @@ function badgeClass(status) {
 watch([
   filterName, filterVersion, filterDate,
   s1Name, s1Version, s1Date, s1Backup,
-  s2Name, s2Version, s2Date, s2Sca, s2Copyright, s2Malware, s2Baseline,
+  s2Name, s2Version, s2Date, s2Baseline,
   s3Name, s3Version, s3Date, s3Review,
   s4Name, s4Version, s4Date, s4Warehouse,
 ], () => {

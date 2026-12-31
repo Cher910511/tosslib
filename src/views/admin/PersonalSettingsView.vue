@@ -1,11 +1,5 @@
 <template>
   <div class="settings-page">
-    <div class="page-header">
-      <div class="page-header-text">
-        <h1 class="page-title">个人设置</h1>
-      </div>
-    </div>
-
     <!-- ========== 标签页导航 ========== -->
     <div class="settings-tabs">
       <button
@@ -20,87 +14,16 @@
       </button>
     </div>
 
-    <div class="settings-card">
+    <div class="settings-card" :class="{'is-profile':activeTab==='profile'}">
       <!-- ========== 个人信息 ========== -->
       <div v-if="activeTab === 'profile'" class="settings-form">
-        <!-- 头像 -->
-        <div class="form-row">
-          <span class="form-label">头像</span>
-          <div class="form-control">
-            <div class="avatar-upload">
-              <div class="avatar-preview">
-                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              </div>
-              <button type="button" class="btn btn-sm btn-ghost">上传头像</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 昵称 -->
-        <div class="form-row">
-          <span class="form-label">昵称 <span class="required">*</span></span>
-          <div class="form-control">
-            <div class="form-field-row">
-              <input
-                v-model="form.nickname"
-                type="text"
-                class="form-input"
-                placeholder="请输入昵称"
-              />
-              <button type="button" class="btn-edit-icon" aria-label="编辑昵称" title="编辑">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 邮件 -->
-        <div class="form-row">
-          <span class="form-label">邮件 <span class="required">*</span></span>
-          <div class="form-control">
-            <div class="form-field-row">
-              <input
-                v-model="form.email"
-                type="email"
-                class="form-input"
-                placeholder="请输入邮箱地址"
-              />
-              <button type="button" class="btn-edit-icon" aria-label="编辑邮箱" title="编辑">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 电话 -->
-        <div class="form-row">
-          <span class="form-label">电话 <span class="required">*</span></span>
-          <div class="form-control">
-            <div class="form-field-row">
-              <input
-                v-model="form.phone"
-                type="tel"
-                class="form-input"
-                placeholder="请输入电话号码"
-              />
-              <button type="button" class="btn-edit-icon" aria-label="编辑电话" title="编辑">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 密码 -->
-        <div class="form-row">
-          <span class="form-label">密码</span>
-          <div class="form-control">
-            <button type="button" class="btn-link" @click="handleResetPwd">重置密码</button>
-          </div>
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn btn-primary" @click="handleSave">保存修改</button>
-        </div>
+        <div class="form-row profile-avatar-row"><span class="form-label">头像</span><div class="form-control"><div class="avatar-preview"><img v-if="currentUser.avatar" :src="currentUser.avatar" alt="用户头像"><svg v-else width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div></div>
+        <div class="form-row"><span class="form-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>昵称 <span class="required">*</span></span><div class="form-control"><div class="form-field-row"><input v-if="editingField==='nickname'" v-model.trim="form.nickname" class="form-input profile-edit" maxlength="32" aria-label="昵称" placeholder="请输入昵称"><span v-else class="profile-value">{{ form.nickname }}</span><button v-if="!editingField" type="button" class="btn-edit-icon" aria-label="编辑昵称" @click="editingField='nickname'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6zM14 5l5 5"/></svg></button></div></div></div>
+        <div class="form-row"><span class="form-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>邮件 <span class="required">*</span></span><div class="form-control"><div class="form-field-row"><span class="profile-value">{{ maskEmail(form.email) }}</span><button type="button" class="btn-edit-icon" aria-label="编辑邮箱" @click="openEmail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6zM14 5l5 5"/></svg></button></div></div></div>
+        <div class="form-row"><span class="form-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 3 4 1 2 5-3 2a15 15 0 0 0 6 6l2-3 5 2 1 4c-8 4-21-9-17-17z"/></svg>电话 <span class="required">*</span></span><div class="form-control"><div class="form-field-row"><input v-if="editingField==='phone'" v-model.trim="form.phone" class="form-input profile-edit" maxlength="11" inputmode="tel" aria-label="电话" placeholder="请输入电话"><span v-else class="profile-value">{{ maskPhone(form.phone) }}</span><button v-if="!editingField" type="button" class="btn-edit-icon" aria-label="编辑电话" @click="editingField='phone'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6zM14 5l5 5"/></svg></button></div></div></div>
+        <div class="form-row"><span class="form-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>密码</span><div class="form-control"><button type="button" class="btn-link" @click="handleResetPwd">重置密码</button></div></div>
+        <p v-if="profileMessage" class="profile-feedback" :class="{error:profileError}" role="status">{{ profileMessage }}</p>
+        <div v-if="editingField" class="form-actions"><button type="button" class="btn btn-ghost" @click="cancelProfileEdit">取消</button><button type="button" class="btn btn-primary" @click="handleSave">保存</button></div>
       </div>
 
       <!-- ========== 我的治理清单 ========== -->
@@ -302,6 +225,7 @@
         <p class="empty-text">暂无预警信息设置</p>
       </div>
     </div>
+    <AccountSecurityDialog :open="!!securityMode" :mode="securityMode || 'password'" :user="currentUser" @close="securityMode=''" @updated="refreshProfile" />
   </div>
 </template>
 
@@ -313,37 +237,43 @@ import { softwareList, voidedList, reopenGovernance } from '../../data/governanc
 import { sbomOf, dedupeByPurl } from './governance-components/data/componentSbom.js'
 import { createTasks } from './governance-components/data/componentTasks.js'
 import { USERS } from '../../data/orgData.js'
+import AccountSecurityDialog from '../../components/gov/AccountSecurityDialog.vue'
+import {accounts,saveDemoProfile} from '../../data/emailAuth.js'
+import {maskEmail,maskPhone} from '../../data/securityPolicy.js'
 import SearchSelect from '../../components/common/SearchSelect.vue'
 
 const route = useRoute()
 const router = useRouter()
+const profileVersion=ref(0)
+const currentUser=computed(()=>{void profileVersion.value;return accounts().find(u=>u.id===(route.query.user||sessionStorage.getItem('tosslib-auth-user'))) || accounts()[0]})
 
 const activeTab = ref('profile')
 
 const tabs = [
   { key: 'profile', label: '个人信息' },
-  { key: 'my-governance', label: '我的治理清单' },
   { key: 'subscription', label: '订阅列表' },
   { key: 'alert', label: '预警信息' },
   { key: 'alert-settings', label: '预警信息设置' },
+  { key: 'my-governance', label: '我的治理清单' },
 ]
 
-const form = reactive({
-  nickname: '会饮篇',
-  email: 'xluo6019@gmail.com',
-  phone: '137****8230',
-})
-
-function handleResetPwd() {
-  // 后续集成重置密码逻辑
-}
-
-function handleSave() {
-  // 后续集成保存逻辑
+const form=reactive({nickname:'',email:'',phone:''})
+const editingField=ref(''),securityMode=ref(''),profileMessage=ref(''),profileError=ref(false)
+function loadProfile(){form.nickname=currentUser.value.name || currentUser.value.username;form.email=currentUser.value.email || '';form.phone=currentUser.value.phone || ''}
+watch(()=>currentUser.value.id,()=>{loadProfile();editingField.value='';securityMode.value='';profileMessage.value=''}, {immediate:true})
+function refreshProfile(){profileVersion.value++;loadProfile()}
+function cancelProfileEdit(){loadProfile();editingField.value='';profileMessage.value=''}
+function handleResetPwd(){profileMessage.value='';securityMode.value='password'}
+function openEmail(){profileMessage.value='';securityMode.value='email'}
+function handleSave(){
+ profileError.value=false;profileMessage.value=''
+ if(!form.nickname || form.nickname.length>32){profileError.value=true;profileMessage.value='昵称需为1–32个字符';return}
+ if(editingField.value==='phone'&&!/^1\d{10}$/.test(form.phone)){profileError.value=true;profileMessage.value='请输入正确的11位手机号码';return}
+ saveDemoProfile(currentUser.value.id,{name:form.nickname,phone:form.phone})
+ refreshProfile();editingField.value='';profileMessage.value='已保存'
 }
 
 /* —— 我的治理清单：当前用户上传的清单及其中软件数据情况 —— */
-const currentUser = computed(() => USERS.find((u) => u.id === route.query.user) || USERS[0])
 const isSuperAdmin = computed(() => currentUser.value?.role === 'superadmin')
 
 const userOrgIds = computed(() => {
@@ -1253,4 +1183,17 @@ watch(govPageSize, () => { govPage.value = 1 })
 }
 .mg-comp-check.is-on { background: #075bd8; border-color: #075bd8; color: #fff; }
 .mg-comp-pager { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.settings-card.is-profile{padding:24px 32px 30px}
+.is-profile .form-row{align-items:center;border:0;padding:20px 0;min-height:36px}
+.is-profile .profile-avatar-row{align-items:flex-start;padding:0 0 26px}
+.is-profile .form-label{width:128px;display:flex;align-items:center;gap:8px;color:#606266;font-weight:600;font-size:14px;line-height:36px}
+.is-profile .form-label svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.is-profile .avatar-preview{width:72px;height:72px;border:0;background:#edf4fb}.avatar-preview img{width:100%;height:100%;object-fit:cover}
+.profile-value{font-size:15px;line-height:36px;color:#1f2329;overflow-wrap:anywhere}
+.is-profile .btn-edit-icon{border:0;border-radius:0;background:none;width:28px;height:30px;padding:5px}
+.is-profile .btn-edit-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.is-profile .profile-edit{max-width:none;width:100%;height:36px;background:white;box-sizing:border-box}
+.is-profile .form-actions{justify-content:flex-end;border-top:1px solid #edf0f5;margin-top:16px}
+.profile-feedback{font-size:13px;color:#059669}.profile-feedback.error{color:#c7334b}
+@media(max-width:640px){.settings-tabs{overflow-x:auto}.settings-tab{white-space:nowrap;padding:12px 16px}.settings-card.is-profile{padding:20px 16px}.is-profile .form-label{width:88px}.profile-value{font-size:13px}}
 </style>

@@ -51,7 +51,7 @@ function install(server) {
       }
       if (remark.length > 300) return fail(400, '上传备注不能超过 300 个字符')
       const author = url.searchParams.get('author')?.trim()
-      if (!/\.xlsx?$/i.test(name) || name.length > 255 || !['软件','组件'].includes(type)
+      if (!/\.(xlsx?|csv)$/i.test(name) || name.length > 255 || !['软件','组件'].includes(type)
           || !Number.isSafeInteger(rows) || rows < 1 || !author || author.length > 64) {
         return fail(400, '请检查文件和上传信息')
       }
@@ -59,11 +59,10 @@ function install(server) {
       let size = 0
       for await (const chunk of req) {
         size += chunk.length
-        if (size > 100 * 1024 * 1024) return fail(413, '文件不能超过 100 MB')
         chunks.push(chunk)
       }
       const data = Buffer.concat(chunks)
-      if (!['504b0304','d0cf11e0'].includes(data.subarray(0,4).toString('hex'))) {
+      if (!data.length || (!/\.csv$/i.test(name) && !['504b0304','d0cf11e0'].includes(data.subarray(0,4).toString('hex')))) {
         return fail(400, '请上传有效的 Excel 工作簿')
       }
       const id = randomUUID()

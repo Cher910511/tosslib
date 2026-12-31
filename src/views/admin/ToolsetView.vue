@@ -4,10 +4,10 @@
     <section class="ts-hero">
       <div class="ts-hero-bg" aria-hidden="true" />
       <div class="ts-hero-body">
-        <h1 class="ts-title">工具集</h1>
+        <h1 class="ts-title">研发工具</h1>
         <div class="ts-hero-tag">全链路开源治理工具</div>
         <p class="ts-subtitle">
-          从桌面端与编辑器插件，到本地开源软件盘点，再到浏览器中即可完成的在线工具——覆盖开源治理的每一个环节。连接可信开源代码库，一站式完成组件选型、安全扫描、许可证合规与物料清单生成。
+          从桌面端与编辑器插件，到本地开源软件盘点——覆盖开源治理的每一个环节。连接可信开源代码库，一站式完成组件选型、安全扫描、许可证合规与物料清单生成。在线工具请前往「治理工具」页使用。
         </p>
       </div>
       <div class="ts-overview">
@@ -23,19 +23,6 @@
           </div>
           <p class="ts-card-desc">下载安装包，在本地完成开源治理。支持超级工厂、VSCode 插件与开源软件摸底工具，覆盖 macOS、Windows、Linux。</p>
           <span class="ts-card-foot">{{ DOWNLOAD_TOOLS.length }} 个工具 · 安装包下载</span>
-        </div>
-        <div class="ts-card" @click="scrollTo('sec-online')">
-          <div class="ts-card-header">
-            <span class="ts-card-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>
-            </span>
-            <div>
-              <h3 class="ts-card-title">在线工具</h3>
-              <span class="ts-card-badge">浏览器即用 · 无需安装</span>
-            </div>
-          </div>
-          <p class="ts-card-desc">打开网页即可使用的在线能力，无需下载安装。包括软件物料清单生成等工具，并持续接入更多在线服务。</p>
-          <span class="ts-card-foot">{{ ONLINE_TOOLS.length }} 个工具 · 持续接入中</span>
         </div>
       </div>
     </section>
@@ -117,64 +104,11 @@
       </div>
     </section>
 
-    <!-- 模块二：在线工具 -->
-    <section id="sec-online" class="ts-section">
-      <div class="ts-inner">
-        <div class="ts-sec-header">
-          <div class="ts-sec-index">02</div>
-          <h2 class="ts-section-title">在线工具</h2>
-          <span class="ts-section-badge">浏览器即用</span>
-          <p class="ts-section-desc">
-            平台集成实用工具，满足不同场景下的使用需求，无需安装，点击即可直接使用。
-          </p>
-        </div>
-
-        <div class="ts-online-grid">
-          <article
-            v-for="tool in ONLINE_TOOLS"
-            :key="tool.key"
-            class="ts-online-card"
-            role="link"
-            tabindex="0"
-            @click="openOnlineTool(tool)"
-            @keydown.enter="openOnlineTool(tool)"
-            @keydown.space.prevent="openOnlineTool(tool)"
-          >
-            <div class="ts-online-hd">
-              <span class="ts-tool-icon ts-tool-icon--online" v-html="tool.icon" />
-              <span class="ts-online-flag">在线</span>
-            </div>
-            <h3 class="ts-online-title">{{ tool.name }}</h3>
-            <p class="ts-online-desc">{{ tool.desc }}</p>
-            <div class="ts-online-foot">
-              <span class="ts-online-tags">
-                <span v-for="tag in tool.tags" :key="tag" class="ts-tag ts-tag--sm">{{ tag }}</span>
-              </span>
-              <span class="ts-online-enter">进入 →</span>
-            </div>
-          </article>
-
-          <!-- 占位：后续在线工具接入 -->
-          <div class="ts-online-card ts-online-card--soon">
-            <span class="ts-soon-icon">+</span>
-            <h3 class="ts-online-title">更多在线工具</h3>
-            <p class="ts-online-desc">在线能力持续接入中，后续将陆续上线更多无需安装的在线工具。</p>
-            <div class="ts-online-foot">
-              <span class="ts-online-tags"><span class="ts-tag ts-tag--sm">敬请期待</span></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="ts-footer"><p class="ts-footer-text">工具集 · 持续更新中 · 连接可信开源代码库</p></div>
+    <div class="ts-footer"><p class="ts-footer-text">研发工具 · 持续更新中 · 连接可信开源代码库</p></div>
   </div>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
-
-const router = useRouter()
 
 /* ============================================================
  * 工具下载（安装包类工具）
@@ -241,23 +175,8 @@ const DOWNLOAD_TOOLS = [
 ]
 
 /* ============================================================
- * 在线工具（浏览器内打开，跳转到工具集下的子页面）
- * 新增工具：在 ONLINE_TOOLS 中追加一项并补充 route 即可
+ * 在线工具（浏览器内打开）已迁移到「治理工具」页，此处不再展示。
  * ============================================================ */
-const ONLINE_TOOLS = [
-  {
-    key: 'sbom',
-    name: '软件物料清单生成',
-    desc: '上传源码包，自动解析依赖关系并生成符合 SPDX / CycloneDX 标准的软件物料清单，支持多格式导出、许可证分析与漏洞查看。',
-    tags: ['SPDX', 'CycloneDX', '多格式导出'],
-    route: { name: 'sbom-generate' },
-    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>',
-  },
-]
-
-function openOnlineTool(tool) {
-  if (tool.route) router.push(tool.route)
-}
 
 function scrollTo(id) {
   const el = document.getElementById(id)
@@ -334,33 +253,11 @@ function scrollTo(id) {
 .ts-dl-text small { font-size: 10px; color: #aaa; font-weight: 500; letter-spacing: .03em; }
 .ts-dl-text strong { font-size: 11.5px; color: #1a1a1a; font-weight: 600; white-space: nowrap; }
 
-/* 在线工具卡片 */
-.ts-online-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.ts-online-card { display: flex; flex-direction: column; padding: 22px; border-radius: 10px; background: #fff; border: 1px solid #eee; cursor: pointer; outline: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
-.ts-online-card:hover, .ts-online-card:focus-visible { border-color: rgba(7, 91, 216,0.4); box-shadow: 0 6px 24px rgba(0,0,0,0.07); transform: translateY(-2px); }
-.ts-online-card:hover .ts-online-enter { color: #075bd8; }
-.ts-online-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.ts-tool-icon--online { width: 38px; height: 38px; border-radius: 10px; background: rgba(7, 91, 216,0.07); color: #075bd8; display: flex; align-items: center; justify-content: center; }
-.ts-online-flag { padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; color: #2f9e57; background: rgba(47,158,87,0.08); letter-spacing: .04em; }
-.ts-online-title { font-size: 15px; font-weight: 700; color: #0f0f0f; margin: 0 0 8px; letter-spacing: -.01em; }
-.ts-online-desc { font-size: 12px; line-height: 1.7; color: #999; margin: 0 0 auto; }
-.ts-online-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #f2f2f2; }
-.ts-online-tags { display: flex; gap: 5px; flex-wrap: wrap; }
-.ts-online-enter { font-size: 11px; font-weight: 600; color: #c9c9c9; white-space: nowrap; transition: color .2s; }
-.ts-online-card--soon { cursor: default; border-style: dashed; background: #fcfcfc; }
-.ts-online-card--soon:hover { border-color: #e5e5e5; box-shadow: none; transform: none; }
-.ts-soon-icon { width: 38px; height: 38px; margin-bottom: 14px; border-radius: 10px; background: #f4f4f4; color: #c9c9c9; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; }
-.ts-online-card--soon .ts-online-title { color: #b5b5b5; }
-.ts-online-card--soon .ts-online-desc { color: #c9c9c9; }
-
 /* Footer */
 .ts-footer { padding: 36px 0; text-align: center; }
 .ts-footer-text { font-size: 12px; color: #ccc; margin: 0; letter-spacing: .04em; }
 
 /* Responsive */
-@media (max-width: 1100px) {
-  .ts-online-grid { grid-template-columns: repeat(2, 1fr); }
-}
 @media (max-width: 1024px) {
   .ts-overview { grid-template-columns: 1fr; }
   .ts-hero { padding: 40px 32px 36px; }
@@ -370,7 +267,7 @@ function scrollTo(id) {
   .ts-hero { padding: 32px 20px 28px; }
   .ts-title { font-size: 26px; }
   .ts-inner { padding: 0 20px; }
-  .ts-overview, .ts-online-grid { grid-template-columns: 1fr; }
+  .ts-overview { grid-template-columns: 1fr; }
   .ts-dl-card { flex-direction: column; gap: 16px; }
   .ts-dl-editions { grid-template-columns: 1fr; }
   .ts-dl-btns { width: 100%; }

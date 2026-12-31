@@ -49,11 +49,14 @@ import ToolsetView from '../views/admin/ToolsetView.vue'
 import SbomToolLayout from '../views/admin/sbom/SbomToolLayout.vue'
 import SbomGenerateView from '../views/admin/sbom/SbomGenerateView.vue'
 import SbomAnalysisView from '../views/admin/sbom/SbomAnalysisView.vue'
+import MalwareToolLayout from '../views/admin/sbom/MalwareToolLayout.vue'
+import MalwareAnalysisView from '../views/admin/sbom/MalwareAnalysisView.vue'
 import PersonalSettingsView from '../views/admin/PersonalSettingsView.vue'
 import StandardBuildView from '../views/standard/StandardBuildView.vue'
 import IntelVulnView from '../views/intel/IntelVulnView.vue'
 import IntelOpiView from '../views/intel/IntelOpiView.vue'
 import UserManualView from '../views/manual/UserManualView.vue'
+import AuthView from '../views/auth/AuthView.vue'
 import InviteRegisterView from '../views/auth/InviteRegisterView.vue'
 import OrgListView from '../views/org/OrgListView.vue'
 import OrgDetailView from '../views/org/OrgDetailView.vue'
@@ -71,6 +74,9 @@ const legacyLangDetailRedirects = DETAIL_LANG_KEYS.map((key) => ({
 }))
 
 const routes = [
+  {path:'/login',name:'auth-login',component:AuthView,meta:{title:'登录'}},
+  {path:'/register',name:'auth-register',component:AuthView,meta:{title:'注册账号'}},
+  {path:'/forgot-password',name:'auth-reset',component:AuthView,meta:{title:'找回密码'}},
   /* 登录后默认进入「工作台」（按当前用户角色渲染普通成员/库主视图） */
   { path: '/', redirect: '/software/workbench' },
   {
@@ -229,18 +235,18 @@ const routes = [
         component: ApiKeyManageView,
         meta: { adminTitle: '密钥管理' },
       },
-      // ==================== 工具集 ====================
+      // ==================== 研发工具 ====================
       {
         path: 'toolset',
         name: 'toolset',
         component: ToolsetView,
-        meta: { adminTitle: '工具集' },
+        meta: { adminTitle: '研发工具' },
       },
-      // 工具集 · 在线工具：软件物料清单（SBOM）
+      // 研发工具 · 软件物料清单扫描（SBOM）
       {
         path: 'toolset/sbom',
         component: SbomToolLayout,
-        meta: { adminTitle: '软件物料清单' },
+        meta: { adminTitle: '软件物料清单扫描' },
         children: [
           {
             path: '',
@@ -250,13 +256,37 @@ const routes = [
             path: 'generate',
             name: 'sbom-generate',
             component: SbomGenerateView,
-            meta: { adminTitle: 'SBOM 生成' },
+            meta: { adminTitle: '软件物料清单扫描' },
           },
           {
             path: 'analysis',
             name: 'sbom-analysis',
             component: SbomAnalysisView,
-            meta: { adminTitle: '详情分析' },
+            meta: { adminTitle: '扫描结果' },
+          },
+        ],
+      },
+      // 工具集 · 在线工具：奇安信恶意代码检测
+      {
+        path: 'toolset/malware',
+        component: MalwareToolLayout,
+        meta: { adminTitle: '奇安信恶意代码检测' },
+        children: [
+          {
+            path: '',
+            redirect: { name: 'malware-upload' },
+          },
+          {
+            path: 'upload',
+            name: 'malware-upload',
+            component: MalwareAnalysisView,
+            meta: { adminTitle: '上传检测' },
+          },
+          {
+            path: 'history',
+            name: 'malware-history',
+            component: MalwareAnalysisView,
+            meta: { adminTitle: '历史记录' },
           },
         ],
       },
@@ -468,7 +498,7 @@ const routes = [
     path: '/invite/:token',
     name: 'invite-register',
     component: InviteRegisterView,
-    meta: { title: '邀请注册' },
+    meta: { title: '组织邀请注册' },
   },
   /* 态势综合分析大屏：独立于后台布局（全屏 1920×1080 等比缩放），
      与旧大屏 /dash（HomeView）并存，互不影响 */

@@ -13,7 +13,7 @@
       <div v-if="pendingRegistrations.length" class="org-registration-list">
         <div v-for="request in pendingRegistrations" :key="request.id" class="org-registration-row">
           <span class="org-registration-avatar" aria-hidden="true">{{ request.username.slice(0, 1) }}</span>
-          <strong>{{ request.username }}</strong>
+          <strong>{{ request.username }}<span v-if="request.realName">（{{ request.realName }}）</span></strong>
           <span class="org-registration-spacer"></span>
           <button type="button" class="org-registration-approve" @click="reviewRequest(request, true)">通过</button>
           <button type="button" class="org-registration-reject" @click="reviewRequest(request, false)">拒绝</button>

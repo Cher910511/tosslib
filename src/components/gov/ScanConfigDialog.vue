@@ -1,13 +1,9 @@
 <template>
   <InspectionModal :open="visible" title="扫描配置" width="820px" @close="$emit('close')">
-    <div class="cfg-toolbar"><span>已选 <b>{{ selected.length }}</b> 项扫描工具，仅更新所选工具对应的结果</span>
-      <button type="button" @click="selected = scanTools.map(tool => tool.selectionKey)">全选</button>
-      <button type="button" @click="selected = []">清空选择</button>
-    </div>
-    <ScanToolCards v-model:selected="selected" v-model:config="draft" />
+    <ScanToolCards v-model:selected="selected" v-model:config="draft" hide-checkbox />
     <template #footer>
       <button class="gov-btn" type="button" @click="$emit('close')">取消</button>
-      <button class="gov-btn gov-btn--primary" type="button" :disabled="!selected.length" @click="confirm()">保存并扫描<span v-if="selected.length">（{{ selected.length }}）</span></button>
+      <button class="gov-btn gov-btn--primary" type="button" @click="confirm()">保存并扫描</button>
     </template>
   </InspectionModal>
 </template>
@@ -23,10 +19,10 @@ const selected=ref([]),draft=ref({})
 watch(()=>props.visible, visible=>{
   if (!visible) return
   draft.value=normalizeScanConfig(props.config)
-  selected.value=[]
+  // 不再逐项勾选：默认扫描全部可用工具（scanTools 已排除暂未接入的内容安全）。
+  selected.value=scanTools.map(tool => tool.selectionKey)
 }, { immediate:true })
 function confirm() {
-  if(!selected.value.length)return
   const config=normalizeScanConfig(draft.value)
   for(const tool of scanTools) for(const output of tool.outputs)config[output]=config[tool.key]
   emit('confirm', { scanNow:true, sections:[...selected.value], config })
@@ -34,7 +30,5 @@ function confirm() {
 </script>
 <style scoped src="../../styles/governance.css"></style>
 <style scoped>
-.cfg-toolbar{display:flex;align-items:center;gap:16px;margin-bottom:16px;font-size:13px;color:#657287}
-.cfg-toolbar span{margin-right:auto}.cfg-toolbar b,.cfg-toolbar button{color:var(--btn-bg,#075bd8)}
-.cfg-toolbar button{border:0;background:none;padding:0;cursor:pointer;font:inherit;white-space:nowrap}
+.cfg-tip{margin:0 0 14px;padding:9px 12px;border-radius:8px;background:#f3f7fd;color:#52657f;font-size:12px;line-height:1.6}
 </style>
